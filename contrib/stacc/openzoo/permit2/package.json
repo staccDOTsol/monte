@@ -1,0 +1,7 @@
+{
+  "name": "@stacc/openzoo-permit2",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test permit2.test.mjs" },
+  "dependencies": { "viem": "2.57.4" }
+}
