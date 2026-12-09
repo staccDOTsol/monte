@@ -1,0 +1,102 @@
+# rgb402 bridge on Phala Cloud (dstack, Intel TDX): bridge service + RGB Lightning Node.
+#
+# Images must be built and pushed beforehand (dstack pulls images; it does not build):
+#   docker build -t $BRIDGE_IMAGE ./bridge
+#   docker build -t $RLN_IMAGE <rgb-lightning-node checkout>      (upstream Dockerfile)
+# and pinned by digest (image@sha256:...) so the attested compose hash covers the exact code.
+#
+# Security properties of this file:
+#  - RLN publishes NO ports (no `ports:` entry): its REST API (3001) and LN peer port are reachable
+#    only from other containers in this CVM, i.e. the bridge. RLN keeps outbound access (bitcoind,
+#    indexer, RGB proxy, LN peers). The bridge exposes no passthrough to any RLN endpoint.
+#  - Only the bridge HTTP API (8402) is published.
+#  - Keys never leave the CVM: the bridge derives them from /var/run/dstack.sock.
+#  - Volumes live on the CVM's encrypted disk.
+#
+# Bitcoin backends (bitcoind RPC / electrum indexer / RGB proxy / esplora) are external services
+# configured through env (regtest: the RLN regtest stack; testnet: public endpoints).
+
+services:
+  # One-shot: give uid 1000 (bridge and RLN users) ownership of the shared volumes.
+  volume-init:
+    image: ${BRIDGE_IMAGE:-rgb402/bridge:dev}
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown -R 1000:1000 /data /rln-backup /RLNdata"]
+    volumes:
+      - bridge-data:/data
+      - rln-backup:/rln-backup
+      - rln-data:/RLNdata
+    restart: "no"
+
+  rln:
+    image: ${RLN_IMAGE:-rgb-lightning-node:local}
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+    command:
+      - --daemon-listening-port
+      - "3001"
+      - --ldk-peer-listening-port
+      - "9735"
+      - --network
+      - ${BITCOIN_NETWORK:-regtest}
+      # Reachable only by the bridge inside this CVM (no published ports). Biscuit auth can be
+      # layered on with RLN_TOKEN once token minting inside the TEE is in place.
+      - --disable-authentication
+      - /RLNdata
+    volumes:
+      - rln-data:/RLNdata
+      - rln-backup:/backup
+    expose:
+      - "3001"
+    restart: unless-stopped
+
+  bridge:
+    image: ${BRIDGE_IMAGE:-rgb402/bridge:dev}
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+      rln:
+        condition: service_started
+    ports:
+      - "8402:8402"
+    volumes:
+      - /var/run/dstack.sock:/var/run/dstack.sock
+      - bridge-data:/data
+      - rln-backup:/rln-backup
+    restart: unless-stopped
+    environment:
+      DSTACK_SOCKET: /var/run/dstack.sock
+      PORT: "8402"
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATA_DIR: /data
+      RLN_BACKUP_DIR: /rln-backup
+      RLN_BACKUP_DIR_IN_RLN: /backup
+      RLN_URL: http://rln:3001
+      EVM_RPC_URL: ${EVM_RPC_URL:-https://sepolia.base.org}
+      CHAIN_ID: ${CHAIN_ID:-84532}
+      FACTORY_ADDRESS: ${FACTORY_ADDRESS:?set FACTORY_ADDRESS}
+      USDC_ADDRESS: ${USDC_ADDRESS:-}
+      FACTORY_DEPLOY_BLOCK: ${FACTORY_DEPLOY_BLOCK:-0}
+      BASE_CONFIRMATIONS: ${BASE_CONFIRMATIONS:-2}
+      FACILITATOR_URL: ${FACILITATOR_URL:-https://x402.org/facilitator}
+      BRIDGE_PARAMS_JSON: ${BRIDGE_PARAMS_JSON:-}
+      RGB_PROXY_ENDPOINT: ${RGB_PROXY_ENDPOINT:?set RGB_PROXY_ENDPOINT}
+      LDK_CHAIN_SYNC: ${LDK_CHAIN_SYNC:-BlockSync}
+      BITCOIND_RPC_USERNAME: ${BITCOIND_RPC_USERNAME:-}
+      BITCOIND_RPC_PASSWORD: ${BITCOIND_RPC_PASSWORD:-}
+      BITCOIND_RPC_HOST: ${BITCOIND_RPC_HOST:-}
+      BITCOIND_RPC_PORT: ${BITCOIND_RPC_PORT:-}
+      LDK_INDEXER_URL: ${LDK_INDEXER_URL:-}
+      INDEXER_URL: ${INDEXER_URL:?set INDEXER_URL}
+      ANNOUNCE_ADDRESSES: ${ANNOUNCE_ADDRESSES:-}
+      ESPLORA_URL: ${ESPLORA_URL:-}
+      BTC_MIN_CONFIRMATIONS: ${BTC_MIN_CONFIRMATIONS:-1}
+      CODE_VERSION: ${CODE_VERSION:-}
+
+volumes:
+  bridge-data: {}
+  rln-data: {}
+  rln-backup: {}
+

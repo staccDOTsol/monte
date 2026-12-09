@@ -1,0 +1,45 @@
+{
+  "name": "@rgb402/bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "rgb402 TEE bridge service: RGB assets and BTC on Bitcoin <-> Base, every user-facing operation x402-paid",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "node --enable-source-maps --disable-warning=ExperimentalWarning dist/index.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "abi:sync": "node scripts/sync-abi.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.4",
+    "@noble/hashes": "1.8.0",
+    "@phala/dstack-sdk": "0.5.8",
+    "@scure/base": "1.2.6",
+    "@x402/core": "2.28.0",
+    "@x402/evm": "2.28.0",
+    "@x402/extensions": "2.28.0",
+    "@x402/hono": "2.28.0",
+    "hono": "4.13.13",
+    "viem": "2.57.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "dist/module.js",
+  "exports": {
+    ".": "./dist/module.js",
+    "./standalone": "./dist/index.js"
+  }
+}
+
