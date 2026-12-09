@@ -83,3 +83,104 @@ class ComposerWiringTests(unittest.TestCase):
         summary = composer.summarize_simulation({"value": {"err": None, "logs": ["ok"], "unitsConsumed": 1}})
         assert summary is not None
         self.assertTrue(summary.ok)
+
+    def test_review_normalizes_a_published_idl_value(self) -> None:
+        instruction, receipt = _shape(4, 100)
+        review = composer.review_run(
+            receipt_slot=100,
+            last_deploy_slot=100,
+            instruction=instruction,
+            receipt=receipt,
+            bars=frozenset(Bar),
+            accounting=Accounting(caller_delta=-1, vault_deltas=(1,)),
+            published_type="u32",
+            published_value="7",
+            idl_source="anchor-published",
+        )
+        self.assertEqual(review.normalized_value, 7)
+        self.assertIsNone(review.input_error)
+        self.assertEqual(review.route_class.value, "conserved_negative")
+
+    def test_review_rejects_an_out_of_range_published_value(self) -> None:
+        instruction, receipt = _shape(4, 100)
+        review = composer.review_run(
+            receipt_slot=100,
+            last_deploy_slot=100,
+            instruction=instruction,
+            receipt=receipt,
+            bars=frozenset(Bar),
+            accounting=Accounting(caller_delta=10, vault_deltas=(-10,)),
+            published_type="u8",
+            published_value="256",
+        )
+        self.assertIsNone(review.normalized_value)
+        self.assertIn("between", review.input_error or "")
+        self.assertEqual(review.route_class.value, "incomplete")
+
+    def test_review_maps_a_market_list_source_and_keeps_that_venues_pools(self) -> None:
+        instruction, receipt = _shape(4, 100)
+        sol = "So11111111111111111111111111111111111111112"
+        usdt = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+        usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+
+        class Response:
+            ok = True
+
+            @staticmethod
+            def json() -> dict:
+                return {
+                    "data": {
+                        "items": [
+                            {
+                                "address": "7XawhbbxtsRcQA8KTkHT9f9nc6d69UwqCDh6U5EEbEmX",
+                                "source": "Raydium",
+                                "liquidity": 9_000_000,
+                                "base": {"address": sol},
+                                "quote": {"address": usdt},
+                            },
+                            {
+                                "address": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+                                "source": "Raydium Clamm",
+                                "liquidity": 800_000,
+                                "base": {"address": sol},
+                                "quote": {"address": usdt},
+                            },
+                            {
+                                "address": "HRYEjwdo3bZ1TpXKWKcezqiwSV2Ywuh4LxMa2PzoCnG6",
+                                "source": "Meteora DLMM",
+                                "liquidity": 5_000_000,
+                                "base": {"address": sol},
+                                "quote": {"address": usdc},
+                            },
+                        ]
+                    }
+                }
+
+        from monte.composer.venues import clear_cache
+
+        clear_cache()
+        review = composer.review_run(
+            receipt_slot=100,
+            last_deploy_slot=100,
+            instruction=instruction,
+            receipt=receipt,
+            bars=frozenset(Bar),
+            accounting=Accounting(caller_delta=-1, vault_deltas=(1,)),
+            market_source="Raydium Clamm",
+            pool_query={
+                "input_mint": sol,
+                "output_mint": usdt,
+                "api_key": "test-key",
+                "fetcher": lambda *_args, **_kwargs: Response(),
+            },
+        )
+        self.assertEqual(review.venue, "raydium-clmm")
+        self.assertEqual([pool.address for pool in review.pools], ["3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF"])
+        unknown = composer.review_run(
+            receipt_slot=100,
+            last_deploy_slot=100,
+            bars=frozenset(Bar),
+            accounting=Accounting(caller_delta=-1, vault_deltas=(1,)),
+            market_source="Raydium",
+        )
+        self.assertIsNone(unknown.venue)
