@@ -348,6 +348,10 @@ const config = withMermaid({
             text: "Signal Research Best Practices",
             link: "/core-workflow/signal-research-best-practices",
           },
+          {
+            text: "Side-Pool Anomaly Detector",
+            link: "/research/the-book-side-pool-detector",
+          },
           { text: "Feed Replay", link: "/core-workflow/feed-replay" },
           { text: "Profiling", link: "/core-workflow/profiling" },
           { text: "Testing", link: "/core-workflow/testing" },
