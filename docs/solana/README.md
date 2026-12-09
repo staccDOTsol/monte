@@ -1,18 +1,12 @@
-# Solana execution notes
+# Solana flash execution
 
-Offline builders in `crates/solana` and classifiers in `tools/solana-jit`.
-They do not record a market, quote a queue, or submit a transaction, so they
-are not rows in the venue table.
+`SolanaFlashVenue` in `crates/execution` is the monte entry point. It
+implements `ExecutionVenue`. The codecs it calls live in `crates/solana`.
 
-- [Rent float](rent-float.md): 99/1 quote, lamport borrow/repay, market instruction.
-- [Transaction v1](transaction-v1.md): SIMD-0385 wire format.
-- [Address lookup tables](address-lookup-tables.md): version 0 lookup tail.
-- [Flash loop](flash-loop.md): one-transaction borrow and repay, including a 0% fee.
-- [JIT exits](jit-exits.md): Orca, Meteora, and Raydium exit instruction bytes.
-- [Held out](held-out.md): files from the export that were not folded in.
+- [Transaction v1](transaction-v1.md): the wire `poll` compiles.
+- [Flash loop](flash-loop.md): borrow, AMM body, repay, and the order-manager test.
+- [AMM body instructions](jit-exits.md): Orca, Raydium, and Meteora bytes in that body.
+- [Dropped](held-out.md): export files that do not plug into a monte interface.
 
-Provenance for the whole set: Jarett Dunn (`staccDOTsol`, [@STACCoverflow](https://x.com/STACCoverflow)).
-The Mac export is dated 2026-12-09. A public post that names a transaction v1
-account gate is <https://x.com/STACCoverflow/status/2125140758390837497>
-(2026-11-24). A later post about Rust on Solana mainnet is
-<https://x.com/STACCoverflow/status/2126907864308425175> (2026-11-29).
+These prefixes are not rows in the venue table. There is no Solana recording
+here, and a queue model must not be guessed.

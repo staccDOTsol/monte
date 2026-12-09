@@ -9,9 +9,6 @@
 //! when the rate is nonzero, and `u64::MAX` as disabled. A zero scale factor
 //! is the 0% fee path: repayment due equals principal.
 //!
-//! Marginfi's origination formula lived in `mfi-isolated.mjs`, which was not
-//! in the export. The isolated composer therefore accepts only equal borrow
-//! and repay amounts.
 
 use crate::tx_v1::{SolAccount, SolInstruction, TxError, V1Config, V1Message, decode_v1};
 
@@ -42,7 +39,6 @@ pub enum FlashError {
     ComputeBudgetInstruction,
     ComputeLimit,
     Empty,
-    MarginfiPair,
 }
 
 impl From<TxError> for FlashError {
@@ -286,120 +282,6 @@ pub fn compose_split_flash(
     })
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum IsolatedPiece {
-    Setup(ProvidedIx),
-    Initialize(ProvidedIx),
-    Start(ProvidedIx),
-    Borrow { amount: u64, ix: ProvidedIx },
-    Body(ProvidedIx),
-    Repay { amount: u64, ix: ProvidedIx },
-    End(ProvidedIx),
-    Close(ProvidedIx),
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct IsolatedFlashPlan {
-    pub message: V1Message,
-    pub wire: Vec<u8>,
-    pub start_index: u8,
-    pub end_index: u8,
-    pub borrows: Vec<u64>,
-}
-
-fn isolated_phase(piece: &IsolatedPiece) -> u8 {
-    match piece {
-        IsolatedPiece::Setup(_) => 0,
-        IsolatedPiece::Initialize(_) => 1,
-        IsolatedPiece::Start(_) => 2,
-        IsolatedPiece::Borrow { .. } => 3,
-        IsolatedPiece::Body(_) => 4,
-        IsolatedPiece::Repay { .. } => 5,
-        IsolatedPiece::End(_) => 6,
-        IsolatedPiece::Close(_) => 7,
-    }
-}
-
-/// Marginfi isolated flash: setup, initialize, start, borrows, body, repays,
-/// end, close. Borrow and repay amounts must match in order. That is the 0%
-/// path available without the missing origination formula.
-pub fn compose_isolated_flash(
-    fee_payer: [u8; 32],
-    pieces: &[IsolatedPiece],
-    lifetime: [u8; 32],
-    config: V1Config,
-) -> Result<IsolatedFlashPlan, FlashError> {
-    require_config(&config)?;
-    let mut last = 0u8;
-    let mut counts = [0u8; 8];
-    let mut borrows = Vec::new();
-    let mut repays = Vec::new();
-    let mut start_index = None;
-    let mut end_index = None;
-    for (index, piece) in pieces.iter().enumerate() {
-        let step = isolated_phase(piece);
-        if step < last {
-            return Err(FlashError::Order);
-        }
-        last = step;
-        counts[step as usize] = counts[step as usize].saturating_add(1);
-        let ix = match piece {
-            IsolatedPiece::Setup(ix)
-            | IsolatedPiece::Initialize(ix)
-            | IsolatedPiece::Start(ix)
-            | IsolatedPiece::Body(ix)
-            | IsolatedPiece::End(ix)
-            | IsolatedPiece::Close(ix) => ix,
-            IsolatedPiece::Borrow { ix, .. } | IsolatedPiece::Repay { ix, .. } => ix,
-        };
-        reject_budget(ix)?;
-        match piece {
-            IsolatedPiece::Start(_) => {
-                start_index = Some(u8::try_from(index).map_err(|_| FlashError::Order)?);
-            }
-            IsolatedPiece::End(_) => {
-                end_index = Some(u8::try_from(index).map_err(|_| FlashError::Order)?);
-            }
-            IsolatedPiece::Borrow { amount, .. } => {
-                if *amount == 0 {
-                    return Err(FlashError::ZeroPrincipal);
-                }
-                borrows.push(*amount);
-            }
-            IsolatedPiece::Repay { amount, .. } => repays.push(*amount),
-            _ => {}
-        }
-    }
-    if counts[1] != 1 || counts[2] != 1 || counts[6] != 1 || counts[7] != 1 || borrows.is_empty() {
-        return Err(FlashError::MarginfiPair);
-    }
-    if borrows != repays {
-        return Err(FlashError::MarginfiPair);
-    }
-    let instructions: Vec<_> = pieces
-        .iter()
-        .map(|piece| match piece {
-            IsolatedPiece::Setup(ix)
-            | IsolatedPiece::Initialize(ix)
-            | IsolatedPiece::Start(ix)
-            | IsolatedPiece::Body(ix)
-            | IsolatedPiece::End(ix)
-            | IsolatedPiece::Close(ix) => ix.sol(),
-            IsolatedPiece::Borrow { ix, .. } | IsolatedPiece::Repay { ix, .. } => ix.sol(),
-        })
-        .collect();
-    let message = V1Message::from_instructions(fee_payer, &instructions, lifetime, config)?;
-    let placeholders = vec![[0u8; 64]; message.num_required_signatures as usize];
-    let wire = message.clone().compile(&placeholders)?;
-    decode_v1(&wire)?;
-    Ok(IsolatedFlashPlan {
-        message,
-        wire,
-        start_index: start_index.unwrap(),
-        end_index: end_index.unwrap(),
-        borrows,
-    })
-}
 
 #[cfg(test)]
 mod tests {
@@ -532,65 +414,5 @@ mod tests {
             true,
         );
         assert_eq!(err.unwrap_err(), FlashError::ComputeBudgetInstruction);
-    }
-
-    #[test]
-    fn marginfi_zero_fee_order_records_the_end_index() {
-        let payer = [8u8; 32];
-        let plan = compose_isolated_flash(
-            payer,
-            &[
-                IsolatedPiece::Initialize(ix(1)),
-                IsolatedPiece::Start(ix(2)),
-                IsolatedPiece::Borrow {
-                    amount: 10,
-                    ix: ix(3),
-                },
-                IsolatedPiece::Borrow {
-                    amount: 20,
-                    ix: ix(4),
-                },
-                IsolatedPiece::Body(ix(5)),
-                IsolatedPiece::Repay {
-                    amount: 10,
-                    ix: ix(6),
-                },
-                IsolatedPiece::Repay {
-                    amount: 20,
-                    ix: ix(7),
-                },
-                IsolatedPiece::End(ix(8)),
-                IsolatedPiece::Close(ix(9)),
-            ],
-            [1u8; 32],
-            config(),
-        )
-        .unwrap();
-        assert_eq!(plan.borrows, vec![10, 20]);
-        assert_eq!(plan.start_index, 1);
-        assert_eq!(plan.end_index, 7);
-        assert_eq!(plan.wire[0], 129);
-        assert!(
-            compose_isolated_flash(
-                payer,
-                &[
-                    IsolatedPiece::Initialize(ix(1)),
-                    IsolatedPiece::Start(ix(2)),
-                    IsolatedPiece::Borrow {
-                        amount: 10,
-                        ix: ix(3)
-                    },
-                    IsolatedPiece::Repay {
-                        amount: 11,
-                        ix: ix(4)
-                    },
-                    IsolatedPiece::End(ix(5)),
-                    IsolatedPiece::Close(ix(6)),
-                ],
-                [1u8; 32],
-                config(),
-            )
-            .is_err()
-        );
     }
 }

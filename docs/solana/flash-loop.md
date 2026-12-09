@@ -30,15 +30,9 @@ reserve's fee is disabled. `fee_sf == 0` is the 0% path: the amount due back
 equals the principal. Kamino's repay argument stays the principal either way;
 the fee is recorded on the plan as `kamino_repayment_due`.
 
-`compose_isolated_flash` is the Marginfi shape from the same playbook:
-initialize, start, one or more borrows, body, matching repays, end, close.
-Borrow and repay amounts must be equal. The origination formula was in
-`mfi-isolated.mjs`, which was not in the export, so a nonzero Marginfi fee is
-not computed here.
-
-Instruction bytes are the caller's. This crate does not embed a Kamino,
-Jupiter, or Marginfi route, and the zero signature placeholder must be
-replaced before any broadcast.
+`SolanaFlashVenue` does not emit a Jupiter or Marginfi leg. Those instruction
+bytes were not in the export, so a separate composer for them was not added.
+The zero signature placeholder must be replaced before any broadcast.
 
 ## Provenance
 
@@ -46,4 +40,4 @@ replaced before any broadcast.
 - Kamino SDK: <https://github.com/Kamino-Finance/klend-sdk>
 - Jupiter Lend flash loan: <https://developers.jup.ag/docs/lend/flashloan/execute>
 - Marginfi flash loans: <https://docs.marginfi.com/typescript-sdk/flash-loans>
-- The `challenge-*` scripts that imported `flash.mjs` were not folded in. See [Held out](held-out.md).
+- Dropped files are listed in [Dropped](held-out.md).

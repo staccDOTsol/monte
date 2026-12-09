@@ -1,36 +1,22 @@
-# Held out of this fold
+# Dropped from this fold
 
-These paths were in the Mac export and were not committed.
+These were in the Mac export and are not in the branch. They do not plug into
+a monte venue, strategy, execution venue, feed, or app, so they were not kept
+as a side stack.
 
-## Not wired into a monte app
-
-The Blender terminal (`app/src/components/**`) and its `bun:test` files import
-`client.ts`, `config.ts`, and `wallet/mainnetTx.ts`, which were already tracked
-in blender-vaults and were not in this export. Monte's apps are
-`apps/live-viewer` and `apps/docs`. Rebuilding that terminal on the live viewer
-would invent the missing transaction builders. It stays out.
-
-`tools/solana-jit` classifies historical swap logs. Monte has no Solana trade
-recording to attach them to, so they are not a feed parser.
-
-## Missing dependencies
-
-The Blender Vaults React tree (`app/src/components/**`, `app/src/mainnet/composition.ts`, `packages/sdk/src/instructions/*.ts`, and their `bun:test` files) imports `app/src/mainnet/client.ts`, `config.ts`, `wallet/mainnetTx.ts`, and SDK `constants.js`, `crypto.js`, and `pdas.js`. Those were already tracked in <https://github.com/staccDOTsol/blender-vaults> and were not in this export (no `tracked.diff` for that repo). The tests cannot be run. `to_atoms` / `from_atoms` in `crates/solana` is the one pure function from `amounts.ts` that stood alone.
-
-`discover-jit-targets.test.mjs` reads `jit-swap.ts`, which was also absent, so the CLMM ranker was not copied.
-
-## Not this work
-
-- `~/rent-float/examples/qwen-*`, `solana-lm-7m`, and `onchain72b`: model weights and on-chain inference, not the flash loop.
-- `elementals-live`, birth-image procreation, and the pump-launch playbook.
-- Legal notes (`APPEAL`, `ICO-complaint`, `CPS-ROAR`).
-
-## Not safe to publish as-is
-
-- `research/marinade-surfpool/challenge-*`: probes aimed at third-party programs (oracle updates, donation extremes, liquidation setup, burn sync). They are not folded in.
-- Scripts that read `~/.config/solana/id.json`, `.env`, or a keyed RPC URL (`rpc-config.mjs`, preflight and simulate scripts, `probe-harmonic-auth.mjs`).
-- `analyze-ecosystem-block-bursts.mjs` hardcodes a live searcher address. Only the pure heuristic was kept, in `tools/solana-jit/block-burst.mjs`.
-- Receipt JSON under `blender-vaults/docs/receipts` and `docs/receipts/blender-venue-funding-2026-12-03.json`: live balance and funding snapshots.
-- `perps/tracked.diff` notes four redacted secret-looking lines and includes `pump-sandwich-metrics`. That diff was not applied.
-
-Token amounts in the UI still go through the missing `mainnetTx.ts`. Nothing here signs or broadcasts.
+- Rent-float quote, lamport settlement, and the outer market instruction
+  (`~/rent-float`). Host-side account math, not an `ExecutionVenue`.
+- Version-0 address lookup tails. Transaction v1, which `SolanaFlashVenue`
+  emits, has no lookup tables.
+- `tools/solana-jit` classifiers. They read historical logs. Monte has no
+  Solana trade recording to attach them to.
+- The Blender terminal (`app/src/components/**`). It imports `client.ts`,
+  `config.ts`, and `wallet/mainnetTx.ts`, which were not in the export, so it
+  cannot be rebuilt on `apps/live-viewer`.
+- Jupiter and Marginfi instruction bytes (`flash.mjs` was not exported).
+  Submits for those prefixes are refused. Their `venue_capabilities` entries
+  only stop a strategy from assuming a book adapter.
+- `research/marinade-surfpool/challenge-*`, pump-launch material, keyed RPC
+  URLs, key files, and live balance receipts.
+- Qwen and on-chain inference examples under `~/rent-float/examples`.
+- `elementals-live`, birth-image procreation, and the legal notes under `~/perps`.
