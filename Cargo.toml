@@ -11,6 +11,7 @@ members = [
     "crates/simulator",
     "crates/post_trade",
     "crates/venues",
+    "crates/kash_quote",
     "crates/market_data",
     "crates/live_viewer",
     "crates/market_data_recorder",

@@ -21,3 +21,5 @@ python3 research/kash/arb-incentives/sim/sim_nxn_induction.py
 ```
 
 UAT on 2026-12-09: both simulations exited 0.
+
+The quote adapter is not a second copy here. It is `KashBundleVenue` in `crates/kash_quote`, an `ExecutionVenue` that packs one unsigned batch. See `docs/research/kash/bundle-execution.md`.
