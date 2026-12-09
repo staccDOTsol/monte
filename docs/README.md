@@ -124,6 +124,8 @@ and process layout.
 - Tools:
   [Run Feed Replay](core-workflow/feed-replay.md),
   [Profile](core-workflow/profiling.md)
+- Solana execution notes (offline builders, not a live order-entry venue):
+  [Solana](solana/README.md)
 - Recipes (end-to-end case studies):
   [Recipes](recipes/README.md),
   [Developing a New Signal: PassiveOFIImpulse](recipes/developing-a-new-signal.md)

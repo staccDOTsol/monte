@@ -8,6 +8,7 @@ mod order;
 mod reject;
 mod replace;
 mod request;
+pub mod solana;
 mod transitions;
 mod venue;
 

@@ -291,6 +291,19 @@ pub fn venue_capabilities(venue: &str) -> VenueCapabilities {
             modify: ModifySupport::Unsupported,
             ..NO_ADAPTER
         },
+        // Solana flash execution (`monte_execution::solana`). These prefixes
+        // are not `SourceExchange` variants: there is no recording and no
+        // measured queue model, and the checklist forbids guessing one.
+        // The execution venue compiles one transaction v1 and reports
+        // `Accepted`, not fills. It assigns no client order id, sends no
+        // modify, and has no cancel-all. Established from that venue on
+        // 2026-12-09, not from a live exchange.
+        "ORCA" | "RAYDIUM" | "METEORA" | "KAMINO" | "JUPITER" | "MARGINFI" => VenueCapabilities {
+            client_order_ids: false,
+            modify: ModifySupport::Unsupported,
+            fills_report_fees: false,
+            ..NO_ADAPTER
+        },
         _ => NO_ADAPTER,
     }
 }
@@ -431,6 +444,66 @@ mod tests {
                 false,
                 true,
                 true,
+            ),
+            (
+                "ORCA",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "RAYDIUM",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "METEORA",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "KAMINO",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "JUPITER",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "MARGINFI",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
             ),
         ];
         for (
