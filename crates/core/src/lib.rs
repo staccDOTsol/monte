@@ -1,6 +1,7 @@
 pub mod build_info;
 pub mod clock;
 pub mod fees;
+pub mod orca;
 pub mod strategy_subjects;
 pub mod venue_capabilities;
 

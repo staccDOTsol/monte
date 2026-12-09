@@ -25,6 +25,7 @@ from .component import (
     TimeClock,
     VolumeClockedEMA,
     WeightedEMA,
+    WhirlpoolSqrt,
 )
 from .market_update import BlockchainAttr, MarketDataCounter
 from .serde import (
@@ -68,6 +69,7 @@ __all__ = [
     "TradePacketAccumulatorImpulse",
     "VolumeClockedEMA",
     "WeightedEMA",
+    "WhirlpoolSqrt",
     "deserialize_signal",
     "deserialize_signal_closure",
     "register_signal_type",
