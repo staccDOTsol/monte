@@ -107,6 +107,8 @@ and process layout.
     and size orders.
   - How the order manager and simulator work underneath:
     [Strategy Internals](#strategy-internals).
+  - [Solana execution](concepts/solana-execution.md): unsigned Transaction v1
+    batches, the Kash flash-open gate, and how an Orca instruction is packed.
 
 ## Research
 

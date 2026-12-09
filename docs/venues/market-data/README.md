@@ -40,3 +40,7 @@ changes the recorder.
 | [IEX](iex.md) (via Databento) | Off-chain | Top of book | No |
 | [Databento blended markets](databento.md) (`EQUS.MINI`) | Off-chain | Top of book | No |
 | [Kuru](kuru.md) (retired; archived data only) | Monad | Order by order | No |
+
+[Orca Whirlpool accounts](orca.md) are decoded in `crates/venues/src/orca/`
+(pool state and position token amounts). That code does not record a feed
+and does not trade, so Orca is not a row in the table above.

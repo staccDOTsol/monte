@@ -1,0 +1,12 @@
+[package]
+name = "monte-solana-tx-v1"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Unsigned Solana Transaction v1 (SIMD-0385) builder"
+
+[dependencies]
+
+[lints]
+workspace = true

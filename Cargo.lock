@@ -1283,6 +1283,9 @@ dependencies = [
  "libc",
  "monte-actors",
  "monte-core",
+ "monte-kash-math",
+ "monte-solana-tx-v1",
+ "num-bigint",
  "proptest",
  "serde",
 ]
@@ -1295,6 +1298,14 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "monte-kash-math"
+version = "0.1.0"
+dependencies = [
+ "num-bigint",
+ "num-traits",
 ]
 
 [[package]]
@@ -1447,6 +1458,10 @@ dependencies = [
  "monte-execution",
  "monte-feed",
 ]
+
+[[package]]
+name = "monte-solana-tx-v1"
+version = "0.1.0"
 
 [[package]]
 name = "monte-strategy"
