@@ -9,6 +9,7 @@ license.workspace = true
 monte-core.workspace = true
 monte-execution.workspace = true
 base64.workspace = true
+bs58 = "0.5"
 chrono.workspace = true
 futures-util.workspace = true
 getrandom.workspace = true
