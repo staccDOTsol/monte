@@ -1,0 +1,9 @@
+# Build-only config: the image runs on Phala TDX, not on Fly machines.
+# The build context is the repository root (the image includes host/, bridge/, amm/):
+#   cd <repo root> && fly deploy --build-only --push --config host/fly.build.toml .
+# `dockerfile` is relative to this file.
+app = "rgb402-host"
+
+[build]
+  dockerfile = "Dockerfile"
+
