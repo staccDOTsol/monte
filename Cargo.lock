@@ -1298,6 +1298,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "monte-kash-quote"
+version = "0.1.0"
+dependencies = [
+ "monte-core",
+ "monte-execution",
+]
+
+[[package]]
 name = "monte-live-viewer"
 version = "0.1.0"
 dependencies = [
