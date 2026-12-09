@@ -616,32 +616,74 @@ def score_high_fee_screen_csv(
     }
 
 
-def main() -> int:
+def _json_document(args: argparse.Namespace) -> Any:
+    if args.json and args.json_file:
+        raise SystemExit("pass only one of --json and --json-file")
+    if args.json:
+        return json.loads(args.json)
+    if args.json_file:
+        return json.loads(Path(args.json_file).expanduser().read_text(encoding="utf-8"))
+    raise SystemExit("pass --json or --json-file")
+
+
+def _add_json_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--json", default=None, help="JSON document on the command line")
+    parser.add_argument("--json-file", default=None, help="Path to a JSON document")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Score pool-structure rows.
+
+    ``score-snapshot`` and ``score-launchpad`` read one document.
+    ``score-archive`` reads a cold-record checkout named by ``--repo-root``
+    or ``THE_BOOK_ROOT``. Research scripts call this function.
+    """
     ap = argparse.ArgumentParser(
-        description="Run the 5-indicator anomaly detector against real repo datasets."
+        description="Score launchpad side-pool structure. Prints a JSON label."
     )
-    ap.add_argument("-R", "--repo-root", default=None, help="Path to the-book repo root")
-    ap.add_argument("-o", "--out", default=None, help="Optional JSON output report path")
-    args = ap.parse_args()
+    sub = ap.add_subparsers(dest="command", required=True)
 
+    snap = sub.add_parser("score-snapshot", help="Score one Solana pool-shape row")
+    _add_json_args(snap)
+    launch = sub.add_parser("score-launchpad", help="Score one launchpad_new payload")
+    _add_json_args(launch)
+    archive = sub.add_parser(
+        "score-archive",
+        help="Score pump.fun, XGAS, and high-fee files in a cold-record checkout",
+    )
+    archive.add_argument("-R", "--repo-root", default=None, help="Path to the checkout")
+    archive.add_argument("-o", "--out", default=None, help="Optional JSON report path")
+
+    args = ap.parse_args(argv)
     rules = load_rules()
-    repo_root = resolve_repo_root(args.repo_root)
 
-    pf_path = resolve_file(
-        repo_root,
-        ["forensics/pumpfun_shape_scores.json", "data/pumpfun_shape_scores.json"],
-    )
-    xg_path = resolve_file(
-        repo_root,
-        ["forensics/xgas_pools_classified.json", "data/xgas_pools_classified.json"],
-    )
-    hf_path = resolve_file(
-        repo_root,
-        [
-            "forensics/results/high-fee-pool-screen-24h.csv",
-            "data/results/high-fee-pool-screen-24h.csv",
-        ],
-    )
+    if args.command == "score-snapshot":
+        print(json.dumps(score_snapshot_row(_json_document(args), rules), indent=2))
+        return 0
+    if args.command == "score-launchpad":
+        print(json.dumps(score_launchpad_new(_json_document(args), rules), indent=2))
+        return 0
+
+    try:
+        repo_root = resolve_repo_root(args.repo_root)
+        pf_path = resolve_file(
+            repo_root,
+            ["forensics/pumpfun_shape_scores.json", "data/pumpfun_shape_scores.json"],
+        )
+        xg_path = resolve_file(
+            repo_root,
+            ["forensics/xgas_pools_classified.json", "data/xgas_pools_classified.json"],
+        )
+        hf_path = resolve_file(
+            repo_root,
+            [
+                "forensics/results/high-fee-pool-screen-24h.csv",
+                "data/results/high-fee-pool-screen-24h.csv",
+            ],
+        )
+    except FileNotFoundError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
     pf_res = score_pumpfun_file(pf_path, rules)
     xg_res = score_xgas_pools_file(xg_path, rules)

@@ -7,9 +7,16 @@ file-backed cases are not repeated here.
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+import io
+import json
+import os
+import subprocess
+import sys
 import unittest
 
-from monte.research.the_book.detector import load_rules, score_launchpad_new, score_snapshot_row
+from monte.research.the_book import score_launchpad_new, score_snapshot_row
+from monte.research.the_book.detector import load_rules, main
 
 
 class SnapshotProfileTests(unittest.TestCase):
@@ -250,6 +257,83 @@ class LaunchpadNewBoundaryTests(unittest.TestCase):
         self.assertEqual(res["details"]["I3"]["zero_liq_pools"], 8)
         self.assertIsNone(res["hits"]["I4"])
         self.assertIsNone(res["hits"]["I5"])
+
+
+class ResearchEntrypointTests(unittest.TestCase):
+    """The script under scripts/research calls detector.main, like the other research commands."""
+
+    def test_package_export_matches_main_on_a_snapshot_row(self) -> None:
+        row = {
+            "symbol": "TWIN",
+            "mint": "twin",
+            "burst10m": 2,
+            "zero_liq_pools": 1,
+            "ladder_spread": 1,
+        }
+        direct = score_snapshot_row(row, load_rules())
+        self.assertEqual(direct["label"], "CLEAR")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = main(["score-snapshot", "--json", json.dumps(row)])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(buf.getvalue())["label"], "CLEAR")
+
+    def test_script_scores_a_launchpad_payload(self) -> None:
+        payload = {
+            "chain_id": 4663,
+            "token": "REDACTED",
+            "token_birth_ts": 1790000000,
+            "token_age_days": 0.0,
+            "pools": [
+                {
+                    "pool_id": "0x" + "a" * 64,
+                    "init_ts": 1790000000,
+                    "fee": 3000,
+                    "hook": "00000000",
+                    "liquidity": 12000.0,
+                }
+            ],
+            "ladder_spread": 1.0,
+            "liquidity_events": [],
+            "fills": [],
+        }
+        result = self._run(
+            [
+                "scripts/research/the_book/score_side_pools.py",
+                "score-launchpad",
+                "--json",
+                json.dumps(payload),
+            ]
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        body = json.loads(result.stdout)
+        self.assertEqual(body["profile"], "launchpad_new")
+        self.assertEqual(body["label"], "CLEAR")
+        self.assertEqual(body["chain_scope"], "robinhood_4663")
+
+    def test_script_reports_a_missing_archive(self) -> None:
+        result = self._run(
+            [
+                "scripts/research/the_book/score_side_pools.py",
+                "score-archive",
+                "--repo-root",
+                "/tmp/monte-the-book-missing",
+            ]
+        )
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("pumpfun_shape_scores.json", result.stderr)
+
+    @staticmethod
+    def _run(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env["PYTHONPATH"] = "src"
+        return subprocess.run(
+            [sys.executable, *argv],
+            text=True,
+            capture_output=True,
+            env=env,
+            check=False,
+        )
 
 
 if __name__ == "__main__":
