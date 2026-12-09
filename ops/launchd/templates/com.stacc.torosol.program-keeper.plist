@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.stacc.torosol.program-keeper</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>@PATH_PREFIX@:/usr/local/bin:/usr/bin:/bin</string>
+		<key>FLEET_ENV_FILE</key>
+		<string>@FLEET_ENV_FILE@</string>
+		<key>FLEET_DRY_RUN</key>
+		<string>@FLEET_DRY_RUN@</string>
+		<key>DRY_RUN</key>
+		<string>@FLEET_DRY_RUN@</string>
+		<key>PYTHONPATH</key>
+		<string>@MONTE_ROOT@/src</string>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/caffeinate</string>
+		<string>-i</string>
+		<string>/bin/sh</string>
+		<string>@MONTE_ROOT@/ops/launchd/run-with-env.sh</string>
+		<string>@MONTE_ROOT@/ops/launchd/run-program-keeper.sh</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>@TORO_PROTOCOL_ROOT@/packages/toro-keeper</string>
+	<key>KeepAlive</key>
+	<true/>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>15</integer>
+	<key>StandardErrorPath</key>
+	<string>@LOG_DIR@/program-keeper.log</string>
+	<key>StandardOutPath</key>
+	<string>@LOG_DIR@/program-keeper.log</string>
+</dict>
+</plist>

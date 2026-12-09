@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.stacc.torosol.launch-muleta</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>@PATH_PREFIX@:/usr/local/bin:/usr/bin:/bin</string>
+		<key>FLEET_ENV_FILE</key>
+		<string>@FLEET_ENV_FILE@</string>
+		<key>FLEET_DRY_RUN</key>
+		<string>@FLEET_DRY_RUN@</string>
+		<key>DRY_RUN</key>
+		<string>@FLEET_DRY_RUN@</string>
+		<key>PYTHONPATH</key>
+		<string>@MONTE_ROOT@/src</string>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/caffeinate</string>
+		<string>-i</string>
+		<string>/bin/sh</string>
+		<string>@MONTE_ROOT@/ops/launchd/run-with-env.sh</string>
+		<string>@BUN@</string>
+		<string>run</string>
+		<string>@TOROSOL_ROOT@/src/59_launch_muleta_waver.ts</string>
+		<string>--all</string>
+		<string>--loop</string>
+		<string>--interval-ms</string>
+		<string>180000</string>
+		<string>--cooldown-ms</string>
+		<string>600000</string>
+		<string>--max-waves-per-day</string>
+		<string>24</string>
+		<string>--execute</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>@TOROSOL_ROOT@</string>
+	<key>KeepAlive</key>
+	<true/>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>30</integer>
+	<key>StandardErrorPath</key>
+	<string>@LOG_DIR@/launch-muleta.log</string>
+	<key>StandardOutPath</key>
+	<string>@LOG_DIR@/launch-muleta.log</string>
+</dict>
+</plist>

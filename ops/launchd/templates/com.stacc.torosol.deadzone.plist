@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.stacc.torosol.deadzone</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>@PATH_PREFIX@:/usr/local/bin:/usr/bin:/bin</string>
+		<key>FLEET_ENV_FILE</key>
+		<string>@FLEET_ENV_FILE@</string>
+		<key>FLEET_DRY_RUN</key>
+		<string>@FLEET_DRY_RUN@</string>
+		<key>DRY_RUN</key>
+		<string>@FLEET_DRY_RUN@</string>
+		<key>PYTHONPATH</key>
+		<string>@MONTE_ROOT@/src</string>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/caffeinate</string>
+		<string>-i</string>
+		<string>/bin/sh</string>
+		<string>@MONTE_ROOT@/ops/launchd/run-with-env.sh</string>
+		<string>@BUN@</string>
+		<string>run</string>
+		<string>@TOROSOL_ROOT@/src/27_meteora_deadzone_arber.ts</string>
+		<string>--execute</string>
+		<string>--loop</string>
+		<string>--interval-ms</string>
+		<string>10000</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>@TOROSOL_ROOT@</string>
+	<key>KeepAlive</key>
+	<true/>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>15</integer>
+	<key>StandardErrorPath</key>
+	<string>@LOG_DIR@/deadzone.log</string>
+	<key>StandardOutPath</key>
+	<string>@LOG_DIR@/deadzone.log</string>
+</dict>
+</plist>
