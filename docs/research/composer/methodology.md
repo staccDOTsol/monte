@@ -72,7 +72,10 @@ not a finding.
 
 ## 4. Classify the economics
 
-Use `monte.composer.gate.classify`. Supply a bar only when the run actually
+Call `monte.composer.review_run`. It checks the deploy slot, whether the
+learned shape covers the receipt, and then `monte.composer.gate.classify`.
+A receipt older than the deploy, or a shape that does not cover the receipt,
+does not come back as a finding. Supply a bar only when the run actually
 has it.
 
 | Bar | Present when |
