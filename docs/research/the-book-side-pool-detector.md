@@ -27,6 +27,25 @@ Side-Pool Constellation". The Kingmakers manuscript is the gist linked from
 That manuscript is a separate fold. This page is the detector specification
 from the repro package (`detection/SPEC.md`).
 
+## Running it
+
+The research commands live next to the other commands under `scripts/research/`
+and call `monte.research.the_book`:
+
+- `scripts/research/the_book/score_side_pools.py` calls
+  `monte.research.the_book.detector.main`. `score-snapshot` and
+  `score-launchpad` score one JSON document. `score-archive` reads a
+  cold-record checkout named by `--repo-root` or `THE_BOOK_ROOT`.
+- `scripts/research/the_book/check_record_schema.py` calls
+  `monte.research.the_book.schema_check.main` and checks one JSON document
+  against a schema in `src/monte/research/the_book/schemas/`.
+- `scripts/research/the_book/calibrate_pool_shapes.py` calls
+  `monte.research.the_book.calibrate.main` on a pool-shape snapshot file.
+
+The score is a label. It is not a [Signal](../concepts/signals.md), an Actor,
+or an order. The inputs are archived pool-birth rows, which monte's recorders
+do not write.
+
 ## 1. Purpose, Scope, and Epistemic Boundary
 
 This specification formalizes the five observable market-structure indicators
