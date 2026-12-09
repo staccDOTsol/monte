@@ -1,0 +1,8 @@
+{
+  "name": "@stacc/openzoo-rhbridge",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "tsx src/rhbridge.test.ts" },
+  "dependencies": { "viem": "2.57.4" },
+  "devDependencies": { "tsx": "4.23.15" }
+}
