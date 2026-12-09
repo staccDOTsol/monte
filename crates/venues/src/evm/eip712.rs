@@ -61,3 +61,20 @@ pub fn personal_message_digest(message: &[u8]) -> Word {
     hasher.update(message);
     hasher.finalize().into()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::personal_message_digest;
+
+    #[test]
+    fn an_openzoo_namespace_claim_uses_this_personal_sign_digest() {
+        // `openzoo-namespace:<namespace>:<timestamp>`, the bytes an ERC-1271
+        // `isValidSignature` check hashes. Vector from keccak256 of the EIP-191
+        // prefix plus that message.
+        let digest = personal_message_digest(b"openzoo-namespace:square:1");
+        assert_eq!(
+            hex::encode(digest),
+            "c0425232c553e19c262ec911cc985ac08b75b564da26236a90c10860ba1d87a9"
+        );
+    }
+}
