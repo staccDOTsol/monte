@@ -23,11 +23,14 @@ patterns without running the daemon. The launchd template sets
 
 ## Local proxy
 
-`com.stacc.holosol.local-proxy` ran a node script from Application Support.
-That script was not in the export and it is not `zeroknows-local-router`
-([`5c4ee53`](https://github.com/staccDOTsol/zeroknows-local-router/commit/5c4ee5317db60152902ae36ca24a53b7c2c6f904)),
-which is a Windows llama.cpp gateway. The template runs
-`@HOLOSOL_PROXY_SCRIPT@` and does not invent the missing file.
+`com.stacc.holosol.local-proxy` ran `holosol_local_proxy.mjs` from Application
+Support. That script was in the second export. The copy in this repo is
+`ops/holosol/local_proxy.mjs`. Point `HOLOSOL_PROXY_SCRIPT` at it. It binds
+`127.0.0.1` only and reads session tokens from `HOLOSOL_SESSION_FILE`. It does
+not look in the process home directory, and the health response reports how
+many tokens loaded, not the tokens. It is not
+[`zeroknows-local-router` `5c4ee53`](https://github.com/staccDOTsol/zeroknows-local-router/commit/5c4ee5317db60152902ae36ca24a53b7c2c6f904),
+which is a Windows llama.cpp gateway.
 
 ## Not a monte recorder
 
