@@ -1,0 +1,4345 @@
+{
+  "lp": [
+    {
+      "kind": "initial_lp",
+      "liquidity": "707106781186",
+      "lock_lp_amount": 100,
+      "user_lp": "707106781086",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "initial_lp",
+      "liquidity": "4193626115904",
+      "lock_lp_amount": 100,
+      "user_lp": "4193626115804",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "initial_lp",
+      "liquidity": "1000000",
+      "lock_lp_amount": 100,
+      "user_lp": "999900",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1",
+      "lp_supply": "707106781186",
+      "round": "ceiling_deposit",
+      "token_0_amount": "2",
+      "token_1_amount": "0",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1",
+      "lp_supply": "707106781186",
+      "round": "floor_withdraw",
+      "token_0_amount": "1",
+      "token_1_amount": "0",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "777",
+      "lp_supply": "707106781186",
+      "round": "ceiling_deposit",
+      "token_0_amount": "1099",
+      "token_1_amount": "550",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "777",
+      "lp_supply": "707106781186",
+      "round": "floor_withdraw",
+      "token_0_amount": "1098",
+      "token_1_amount": "549",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "235702260395",
+      "lp_supply": "707106781186",
+      "round": "ceiling_deposit",
+      "token_0_amount": "333333333333",
+      "token_1_amount": "166666666667",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "235702260395",
+      "lp_supply": "707106781186",
+      "round": "floor_withdraw",
+      "token_0_amount": "333333333332",
+      "token_1_amount": "166666666666",
+      "vault_0": "1000000000000",
+      "vault_1": "500000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1",
+      "lp_supply": "4193626115904",
+      "round": "ceiling_deposit",
+      "token_0_amount": "0",
+      "token_1_amount": "50",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1",
+      "lp_supply": "4193626115904",
+      "round": "floor_withdraw",
+      "token_0_amount": "0",
+      "token_1_amount": "49",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "777",
+      "lp_supply": "4193626115904",
+      "round": "ceiling_deposit",
+      "token_0_amount": "16",
+      "token_1_amount": "38335",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "777",
+      "lp_supply": "4193626115904",
+      "round": "floor_withdraw",
+      "token_0_amount": "15",
+      "token_1_amount": "38334",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1397875371968",
+      "lp_supply": "4193626115904",
+      "round": "ceiling_deposit",
+      "token_0_amount": "28333333334",
+      "token_1_amount": "68966666666667",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1397875371968",
+      "lp_supply": "4193626115904",
+      "round": "floor_withdraw",
+      "token_0_amount": "28333333333",
+      "token_1_amount": "68966666666666",
+      "vault_0": "85000000000",
+      "vault_1": "206900000000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1",
+      "lp_supply": "1000000",
+      "round": "ceiling_deposit",
+      "token_0_amount": "1",
+      "token_1_amount": "1",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "1",
+      "lp_supply": "1000000",
+      "round": "floor_withdraw",
+      "token_0_amount": "1",
+      "token_1_amount": "1",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "777",
+      "lp_supply": "1000000",
+      "round": "ceiling_deposit",
+      "token_0_amount": "777",
+      "token_1_amount": "777",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "777",
+      "lp_supply": "1000000",
+      "round": "floor_withdraw",
+      "token_0_amount": "777",
+      "token_1_amount": "777",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "333333",
+      "lp_supply": "1000000",
+      "round": "ceiling_deposit",
+      "token_0_amount": "333333",
+      "token_1_amount": "333333",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    },
+    {
+      "kind": "lp_tokens_to_trading_tokens",
+      "lp_amount": "333333",
+      "lp_supply": "1000000",
+      "round": "floor_withdraw",
+      "token_0_amount": "333333",
+      "token_1_amount": "333333",
+      "vault_0": "1000000",
+      "vault_1": "1000000"
+    }
+  ],
+  "rebalance_swaps": [
+    {
+      "input": {
+        "amount_in": "50000000000",
+        "effective_fee_rate": 2500,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "output_vault_amount": "1200000000000",
+        "protocol_fee_rate": 120000,
+        "rebalance_fee_divisor": 1,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "5000000",
+        "input_amount": "50000000000",
+        "new_input_vault_amount": "1049875000000",
+        "new_output_vault_amount": "1142993213478",
+        "ok": true,
+        "output_amount": "57006786522",
+        "protocol_fee": "15000000",
+        "trade_fee": "125000000"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "50000000000",
+        "effective_fee_rate": 250,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "output_vault_amount": "1200000000000",
+        "protocol_fee_rate": 120000,
+        "rebalance_fee_divisor": 10,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "500000",
+        "input_amount": "50000000000",
+        "new_input_vault_amount": "1049987500000",
+        "new_output_vault_amount": "1142870748462",
+        "ok": true,
+        "output_amount": "57129251538",
+        "protocol_fee": "1500000",
+        "trade_fee": "12500000"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "50000000000",
+        "effective_fee_rate": 25,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "output_vault_amount": "1200000000000",
+        "protocol_fee_rate": 120000,
+        "rebalance_fee_divisor": 100,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "50000",
+        "input_amount": "50000000000",
+        "new_input_vault_amount": "1049998750000",
+        "new_output_vault_amount": "1142858503403",
+        "ok": true,
+        "output_amount": "57141496597",
+        "protocol_fee": "150000",
+        "trade_fee": "1250000"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "50000000000",
+        "effective_fee_rate": 1,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "output_vault_amount": "1200000000000",
+        "protocol_fee_rate": 120000,
+        "rebalance_fee_divisor": 1000000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "2000",
+        "input_amount": "50000000000",
+        "new_input_vault_amount": "1049999950000",
+        "new_output_vault_amount": "1142857197279",
+        "ok": true,
+        "output_amount": "57142802721",
+        "protocol_fee": "6000",
+        "trade_fee": "50000"
+      }
+    }
+  ],
+  "source": {
+    "functions": [
+      "programs/cp-swap/src/curve/calculator.rs CurveCalculator::swap_base_input / swap_base_output / lp_tokens_to_trading_tokens",
+      "programs/cp-swap/src/curve/constant_product.rs (x+dx)(y-dy)=xy, floor on base-input, ceil on base-output",
+      "programs/cp-swap/src/curve/fees.rs (FEE_RATE_DENOMINATOR_VALUE = 1_000_000)",
+      "programs/cp-swap/src/curve/stable.rs get_d / swap_out (fork-only)"
+    ],
+    "notes": "Vault amounts here are the fee-excluded reserves (PoolState::vault_amount_without_fee subtracts protocol, fund and creator fees owed). Transfer-fee (Token-2022) adjustments are not included.",
+    "repo": "/Users/stacc/collection-amm/upstream/raydium-cp-swap (raydium-io/raydium-cp-swap 59fb845 + staccDOTsol commits to e723463)"
+  },
+  "stable_intra_swaps": [
+    {
+      "input": {
+        "amount_in": "10000000000",
+        "amp": 200,
+        "i": 0,
+        "j": 1,
+        "rates_1e9": [
+          "1000000000",
+          "1000000000",
+          "1000000000"
+        ],
+        "rebalance_fee_divisor": 10,
+        "reserves": [
+          "1000000000000",
+          "1000000000000",
+          "1000000000000"
+        ],
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "D": "3000000000000000000000",
+        "amount_out": "9997002711",
+        "dx_normalised": "9997500000000000000",
+        "dy_normalised": "9997002711813685333",
+        "effective_fee_rate": 250,
+        "trade_fee": "2500000",
+        "xp": [
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000"
+        ]
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000000000",
+        "amp": 20,
+        "i": 0,
+        "j": 1,
+        "rates_1e9": [
+          "1000000000",
+          "1000000000"
+        ],
+        "rebalance_fee_divisor": 10,
+        "reserves": [
+          "3000000000000",
+          "200000000000"
+        ],
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "D": "2995023028118066428939",
+        "amount_out": "40414409573",
+        "dx_normalised": "99975000000000000000",
+        "dy_normalised": "40414409573434119533",
+        "effective_fee_rate": 250,
+        "trade_fee": "25000000",
+        "xp": [
+          "3000000000000000000000",
+          "200000000000000000000"
+        ]
+      }
+    },
+    {
+      "input": {
+        "amount_in": "5000000000",
+        "amp": 100,
+        "i": 1,
+        "j": 0,
+        "rates_1e9": [
+          "1000000000",
+          "1111111111"
+        ],
+        "rebalance_fee_divisor": 1,
+        "reserves": [
+          "1000000000000",
+          "900000000000"
+        ],
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "D": "1999999999899999999999",
+        "amount_out": "5541362613",
+        "dx_normalised": "5541666666112500000",
+        "dy_normalised": "5541362613554289770",
+        "effective_fee_rate": 2500,
+        "trade_fee": "12500000",
+        "xp": [
+          "1000000000000000000000",
+          "999999999900000000000"
+        ]
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000000000",
+        "amp": 400,
+        "i": 2,
+        "j": 0,
+        "rates_1e9": [
+          "1050000000",
+          "1000000000",
+          "1090000000",
+          "1020000000"
+        ],
+        "rebalance_fee_divisor": 100,
+        "reserves": [
+          "500000000000",
+          "520000000000",
+          "480000000000",
+          "510000000000"
+        ],
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "D": "2088399957900172385617",
+        "amount_out": "1037994922",
+        "dx_normalised": "1089891000000000000",
+        "dy_normalised": "1089894668654812566",
+        "effective_fee_rate": 100,
+        "trade_fee": "100000",
+        "xp": [
+          "525000000000000000000",
+          "520000000000000000000",
+          "523200000000000000000",
+          "520200000000000000000"
+        ]
+      }
+    }
+  ],
+  "swaps": [
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000000000997",
+        "new_output_vault_amount": "499999999502",
+        "ok": true,
+        "output_amount": "498",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1004",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000000000998",
+        "new_output_vault_amount": "499999999502",
+        "ok": true,
+        "output_amount": "498",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1004",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "100000",
+        "input_amount": "1000000000",
+        "new_input_vault_amount": "1000997500000",
+        "new_output_vault_amount": "499501747008",
+        "ok": true,
+        "output_amount": "498252992",
+        "protocol_fee": "300000",
+        "trade_fee": "2500000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "100351",
+        "input_amount": "1003509777",
+        "new_input_vault_amount": "1001001001002",
+        "new_output_vault_amount": "499500000000",
+        "ok": true,
+        "output_amount": "500000000",
+        "protocol_fee": "301053",
+        "trade_fee": "2508775"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000012345",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "100001",
+        "input_amount": "1000012345",
+        "new_input_vault_amount": "1000997512314",
+        "new_output_vault_amount": "499501740863",
+        "ok": true,
+        "output_amount": "498259137",
+        "protocol_fee": "300003",
+        "trade_fee": "2500031"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500006172",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "100352",
+        "input_amount": "1003522176",
+        "new_input_vault_amount": "1001001013370",
+        "new_output_vault_amount": "499499993828",
+        "ok": true,
+        "output_amount": "500006172",
+        "protocol_fee": "301056",
+        "trade_fee": "2508806"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "10000000",
+        "input_amount": "100000000000",
+        "new_input_vault_amount": "1099750000000",
+        "new_output_vault_amount": "454648783815",
+        "ok": true,
+        "output_amount": "45351216185",
+        "protocol_fee": "30000000",
+        "trade_fee": "250000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "50000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "11138958",
+        "input_amount": "111389585075",
+        "new_input_vault_amount": "1111111111112",
+        "new_output_vault_amount": "450000000000",
+        "ok": true,
+        "output_amount": "50000000000",
+        "protocol_fee": "33416875",
+        "trade_fee": "278473963"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "85000000997",
+        "new_output_vault_amount": "206899997573185",
+        "ok": true,
+        "output_amount": "2426815",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2434117",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1003",
+        "new_input_vault_amount": "85000001000",
+        "new_output_vault_amount": "206899997565883",
+        "ok": true,
+        "output_amount": "2434117",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "85000000998",
+        "new_output_vault_amount": "206899997570751",
+        "ok": true,
+        "output_amount": "2429249",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2436551",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1004",
+        "new_input_vault_amount": "85000001001",
+        "new_output_vault_amount": "206899997563449",
+        "ok": true,
+        "output_amount": "2436551",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "8500",
+        "input_amount": "85000000",
+        "new_input_vault_amount": "85084787500",
+        "new_output_vault_amount": "206693822911646",
+        "ok": true,
+        "output_amount": "206177088354",
+        "protocol_fee": "25500",
+        "trade_fee": "212500"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206900000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "8529",
+        "input_amount": "85298332",
+        "new_input_vault_amount": "85085085086",
+        "new_output_vault_amount": "206693100000000",
+        "ok": true,
+        "output_amount": "206900000000",
+        "protocol_fee": "25589",
+        "trade_fee": "213246"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85012345",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "8501",
+        "input_amount": "85012345",
+        "new_input_vault_amount": "85084799814",
+        "new_output_vault_amount": "206693792997634",
+        "ok": true,
+        "output_amount": "206207002366",
+        "protocol_fee": "25503",
+        "trade_fee": "212531"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206930049182",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "8531",
+        "input_amount": "85310732",
+        "new_input_vault_amount": "85085097455",
+        "new_output_vault_amount": "206693069950818",
+        "ok": true,
+        "output_amount": "206930049182",
+        "protocol_fee": "25593",
+        "trade_fee": "213277"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "8500000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "850000",
+        "input_amount": "8500000000",
+        "new_input_vault_amount": "93478750000",
+        "new_output_vault_amount": "188133666742442",
+        "ok": true,
+        "output_amount": "18766333257558",
+        "protocol_fee": "2550000",
+        "trade_fee": "21250000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "20690000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "946811",
+        "input_amount": "9468114732",
+        "new_input_vault_amount": "94444444445",
+        "new_output_vault_amount": "186210000000000",
+        "ok": true,
+        "output_amount": "20690000000000",
+        "protocol_fee": "2840434",
+        "trade_fee": "23670287"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000997",
+        "new_output_vault_amount": "999004",
+        "ok": true,
+        "output_amount": "996",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1005",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000998",
+        "new_output_vault_amount": "999003",
+        "ok": true,
+        "output_amount": "997",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1006",
+        "new_input_vault_amount": "1001003",
+        "new_output_vault_amount": "998999",
+        "ok": true,
+        "output_amount": "1001",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000997",
+        "new_output_vault_amount": "999004",
+        "ok": true,
+        "output_amount": "996",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1005",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "13345",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "1",
+        "input_amount": "13345",
+        "new_input_vault_amount": "1013311",
+        "new_output_vault_amount": "986864",
+        "ok": true,
+        "output_amount": "13136",
+        "protocol_fee": "4",
+        "trade_fee": "34"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "13345",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "1",
+        "input_amount": "13560",
+        "new_input_vault_amount": "1013526",
+        "new_output_vault_amount": "986655",
+        "ok": true,
+        "output_amount": "13345",
+        "protocol_fee": "4",
+        "trade_fee": "34"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "10",
+        "input_amount": "100000",
+        "new_input_vault_amount": "1099750",
+        "new_output_vault_amount": "909298",
+        "ok": true,
+        "output_amount": "90702",
+        "protocol_fee": "30",
+        "trade_fee": "250"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "100000",
+        "creator_fee_rate": 0,
+        "fee_config": "t2500_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "11",
+        "input_amount": "111391",
+        "new_input_vault_amount": "1111112",
+        "new_output_vault_amount": "900000",
+        "ok": true,
+        "output_amount": "100000",
+        "protocol_fee": "33",
+        "trade_fee": "279"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000000000996",
+        "new_output_vault_amount": "499999999503",
+        "ok": true,
+        "output_amount": "497",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1005",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000000000997",
+        "new_output_vault_amount": "499999999502",
+        "ok": true,
+        "output_amount": "498",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1005",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1000000",
+        "fund_fee": "100000",
+        "input_amount": "1000000000",
+        "new_input_vault_amount": "1000996500000",
+        "new_output_vault_amount": "499502246012",
+        "ok": true,
+        "output_amount": "497753988",
+        "protocol_fee": "300000",
+        "trade_fee": "2500000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1004516",
+        "fund_fee": "100451",
+        "input_amount": "1004516811",
+        "new_input_vault_amount": "1001001001002",
+        "new_output_vault_amount": "499500000000",
+        "ok": true,
+        "output_amount": "500000000",
+        "protocol_fee": "301355",
+        "trade_fee": "2511293"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000012345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1000012",
+        "fund_fee": "100001",
+        "input_amount": "1000012345",
+        "new_input_vault_amount": "1000996512301",
+        "new_output_vault_amount": "499502239874",
+        "ok": true,
+        "output_amount": "497760126",
+        "protocol_fee": "300003",
+        "trade_fee": "2500032"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500006172",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1004529",
+        "fund_fee": "100452",
+        "input_amount": "1004529223",
+        "new_input_vault_amount": "1001001013370",
+        "new_output_vault_amount": "499499993828",
+        "ok": true,
+        "output_amount": "500006172",
+        "protocol_fee": "301358",
+        "trade_fee": "2511324"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "100000000",
+        "fund_fee": "10000000",
+        "input_amount": "100000000000",
+        "new_input_vault_amount": "1099650000000",
+        "new_output_vault_amount": "454690128678",
+        "ok": true,
+        "output_amount": "45309871322",
+        "protocol_fee": "30000000",
+        "trade_fee": "250000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "50000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "111501366",
+        "fund_fee": "11150136",
+        "input_amount": "111501365893",
+        "new_input_vault_amount": "1111111111112",
+        "new_output_vault_amount": "450000000000",
+        "ok": true,
+        "output_amount": "50000000000",
+        "protocol_fee": "33450409",
+        "trade_fee": "278753415"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000000000997",
+        "new_output_vault_amount": "499999999502",
+        "ok": true,
+        "output_amount": "497",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1006",
+        "new_input_vault_amount": "1000000001003",
+        "new_output_vault_amount": "499999999499",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000000000998",
+        "new_output_vault_amount": "499999999502",
+        "ok": true,
+        "output_amount": "497",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1006",
+        "new_input_vault_amount": "1000000001003",
+        "new_output_vault_amount": "499999999499",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "498253",
+        "fund_fee": "100000",
+        "input_amount": "1000000000",
+        "new_input_vault_amount": "1000997500000",
+        "new_output_vault_amount": "499501747008",
+        "ok": true,
+        "output_amount": "497754739",
+        "protocol_fee": "300000",
+        "trade_fee": "2500000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "500501",
+        "fund_fee": "100451",
+        "input_amount": "1004515299",
+        "new_input_vault_amount": "1001002004010",
+        "new_output_vault_amount": "499499499499",
+        "ok": true,
+        "output_amount": "500000000",
+        "protocol_fee": "301354",
+        "trade_fee": "2511289"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000012345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "498260",
+        "fund_fee": "100001",
+        "input_amount": "1000012345",
+        "new_input_vault_amount": "1000997512314",
+        "new_output_vault_amount": "499501740863",
+        "ok": true,
+        "output_amount": "497760877",
+        "protocol_fee": "300003",
+        "trade_fee": "2500031"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500006172",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "500507",
+        "fund_fee": "100452",
+        "input_amount": "1004527710",
+        "new_input_vault_amount": "1001002016390",
+        "new_output_vault_amount": "499499493321",
+        "ok": true,
+        "output_amount": "500006172",
+        "protocol_fee": "301358",
+        "trade_fee": "2511320"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "45351217",
+        "fund_fee": "10000000",
+        "input_amount": "100000000000",
+        "new_input_vault_amount": "1099750000000",
+        "new_output_vault_amount": "454648783815",
+        "ok": true,
+        "output_amount": "45305864968",
+        "protocol_fee": "30000000",
+        "trade_fee": "250000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "50000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "50050051",
+        "fund_fee": "11151348",
+        "input_amount": "111513488954",
+        "new_input_vault_amount": "1111234705231",
+        "new_output_vault_amount": "449949949949",
+        "ok": true,
+        "output_amount": "50000000000",
+        "protocol_fee": "33454046",
+        "trade_fee": "278783723"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "85000000996",
+        "new_output_vault_amount": "206899997575619",
+        "ok": true,
+        "output_amount": "2424381",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2434117",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1004",
+        "new_input_vault_amount": "85000001000",
+        "new_output_vault_amount": "206899997565883",
+        "ok": true,
+        "output_amount": "2434117",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "85000000997",
+        "new_output_vault_amount": "206899997573185",
+        "ok": true,
+        "output_amount": "2426815",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2436551",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1005",
+        "new_input_vault_amount": "85000001001",
+        "new_output_vault_amount": "206899997563449",
+        "ok": true,
+        "output_amount": "2436551",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "85000",
+        "fund_fee": "8500",
+        "input_amount": "85000000",
+        "new_input_vault_amount": "85084702500",
+        "new_output_vault_amount": "206694029399704",
+        "ok": true,
+        "output_amount": "205970600296",
+        "protocol_fee": "25500",
+        "trade_fee": "212500"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206900000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "85384",
+        "fund_fee": "8538",
+        "input_amount": "85383930",
+        "new_input_vault_amount": "85085085086",
+        "new_output_vault_amount": "206693100000000",
+        "ok": true,
+        "output_amount": "206900000000",
+        "protocol_fee": "25615",
+        "trade_fee": "213460"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85012345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "85012",
+        "fund_fee": "8501",
+        "input_amount": "85012345",
+        "new_input_vault_amount": "85084714801",
+        "new_output_vault_amount": "206693999517212",
+        "ok": true,
+        "output_amount": "206000482788",
+        "protocol_fee": "25503",
+        "trade_fee": "212532"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206930049182",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "85396",
+        "fund_fee": "8539",
+        "input_amount": "85396343",
+        "new_input_vault_amount": "85085097455",
+        "new_output_vault_amount": "206693069950818",
+        "ok": true,
+        "output_amount": "206930049182",
+        "protocol_fee": "25619",
+        "trade_fee": "213492"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "8500000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "8500000",
+        "fund_fee": "850000",
+        "input_amount": "8500000000",
+        "new_input_vault_amount": "93470250000",
+        "new_output_vault_amount": "188150775246670",
+        "ok": true,
+        "output_amount": "18749224753330",
+        "protocol_fee": "2550000",
+        "trade_fee": "21250000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "20690000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "9477616",
+        "fund_fee": "947761",
+        "input_amount": "9477616102",
+        "new_input_vault_amount": "94444444445",
+        "new_output_vault_amount": "186210000000000",
+        "ok": true,
+        "output_amount": "20690000000000",
+        "protocol_fee": "2843284",
+        "trade_fee": "23694041"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2427",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "85000000997",
+        "new_output_vault_amount": "206899997573185",
+        "ok": true,
+        "output_amount": "2424388",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2434117",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2437",
+        "fund_fee": "0",
+        "input_amount": "1005",
+        "new_input_vault_amount": "85000001002",
+        "new_output_vault_amount": "206899997563446",
+        "ok": true,
+        "output_amount": "2434117",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2430",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "85000000998",
+        "new_output_vault_amount": "206899997570751",
+        "ok": true,
+        "output_amount": "2426819",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2436551",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2439",
+        "fund_fee": "0",
+        "input_amount": "1006",
+        "new_input_vault_amount": "85000001003",
+        "new_output_vault_amount": "206899997561010",
+        "ok": true,
+        "output_amount": "2436551",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "206177089",
+        "fund_fee": "8500",
+        "input_amount": "85000000",
+        "new_input_vault_amount": "85084787500",
+        "new_output_vault_amount": "206693822911646",
+        "ok": true,
+        "output_amount": "205970911265",
+        "protocol_fee": "25500",
+        "trade_fee": "212500"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206900000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "207107108",
+        "fund_fee": "8538",
+        "input_amount": "85383801",
+        "new_input_vault_amount": "85085170341",
+        "new_output_vault_amount": "206692892892892",
+        "ok": true,
+        "output_amount": "206900000000",
+        "protocol_fee": "25615",
+        "trade_fee": "213460"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85012345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "206207003",
+        "fund_fee": "8501",
+        "input_amount": "85012345",
+        "new_input_vault_amount": "85084799814",
+        "new_output_vault_amount": "206693792997634",
+        "ok": true,
+        "output_amount": "206000795363",
+        "protocol_fee": "25503",
+        "trade_fee": "212531"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206930049182",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "207137187",
+        "fund_fee": "8539",
+        "input_amount": "85396214",
+        "new_input_vault_amount": "85085182723",
+        "new_output_vault_amount": "206692862813631",
+        "ok": true,
+        "output_amount": "206930049182",
+        "protocol_fee": "25618",
+        "trade_fee": "213491"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "8500000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "18766333258",
+        "fund_fee": "850000",
+        "input_amount": "8500000000",
+        "new_input_vault_amount": "93478750000",
+        "new_output_vault_amount": "188133666742442",
+        "ok": true,
+        "output_amount": "18747566924300",
+        "protocol_fee": "2550000",
+        "trade_fee": "21250000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "20690000000000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "20710710711",
+        "fund_fee": "947864",
+        "input_amount": "9478646562",
+        "new_input_vault_amount": "94454949945",
+        "new_output_vault_amount": "186189289289289",
+        "ok": true,
+        "output_amount": "20690000000000",
+        "protocol_fee": "2843594",
+        "trade_fee": "23696617"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000996",
+        "new_output_vault_amount": "999005",
+        "ok": true,
+        "output_amount": "995",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1006",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000997",
+        "new_output_vault_amount": "999004",
+        "ok": true,
+        "output_amount": "996",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1007",
+        "new_input_vault_amount": "1001003",
+        "new_output_vault_amount": "998999",
+        "ok": true,
+        "output_amount": "1001",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000996",
+        "new_output_vault_amount": "999005",
+        "ok": true,
+        "output_amount": "995",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1006",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "13345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "13",
+        "fund_fee": "1",
+        "input_amount": "13345",
+        "new_input_vault_amount": "1013298",
+        "new_output_vault_amount": "986877",
+        "ok": true,
+        "output_amount": "13123",
+        "protocol_fee": "4",
+        "trade_fee": "34"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "13345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "13",
+        "fund_fee": "1",
+        "input_amount": "13574",
+        "new_input_vault_amount": "1013526",
+        "new_output_vault_amount": "986655",
+        "ok": true,
+        "output_amount": "13345",
+        "protocol_fee": "4",
+        "trade_fee": "35"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "100",
+        "fund_fee": "10",
+        "input_amount": "100000",
+        "new_input_vault_amount": "1099650",
+        "new_output_vault_amount": "909381",
+        "ok": true,
+        "output_amount": "90619",
+        "protocol_fee": "30",
+        "trade_fee": "250"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "100000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "111",
+        "fund_fee": "11",
+        "input_amount": "111503",
+        "new_input_vault_amount": "1111112",
+        "new_output_vault_amount": "900000",
+        "ok": true,
+        "output_amount": "100000",
+        "protocol_fee": "33",
+        "trade_fee": "280"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000997",
+        "new_output_vault_amount": "999004",
+        "ok": true,
+        "output_amount": "995",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2",
+        "fund_fee": "0",
+        "input_amount": "1007",
+        "new_input_vault_amount": "1001004",
+        "new_output_vault_amount": "998998",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000998",
+        "new_output_vault_amount": "999003",
+        "ok": true,
+        "output_amount": "996",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1001",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2",
+        "fund_fee": "0",
+        "input_amount": "1008",
+        "new_input_vault_amount": "1001005",
+        "new_output_vault_amount": "998997",
+        "ok": true,
+        "output_amount": "1001",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "1",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000997",
+        "new_output_vault_amount": "999004",
+        "ok": true,
+        "output_amount": "995",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "2",
+        "fund_fee": "0",
+        "input_amount": "1007",
+        "new_input_vault_amount": "1001004",
+        "new_output_vault_amount": "998998",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "3"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "13345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "14",
+        "fund_fee": "1",
+        "input_amount": "13345",
+        "new_input_vault_amount": "1013311",
+        "new_output_vault_amount": "986864",
+        "ok": true,
+        "output_amount": "13122",
+        "protocol_fee": "4",
+        "trade_fee": "34"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "13345",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "14",
+        "fund_fee": "1",
+        "input_amount": "13574",
+        "new_input_vault_amount": "1013540",
+        "new_output_vault_amount": "986641",
+        "ok": true,
+        "output_amount": "13345",
+        "protocol_fee": "4",
+        "trade_fee": "34"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "91",
+        "fund_fee": "10",
+        "input_amount": "100000",
+        "new_input_vault_amount": "1099750",
+        "new_output_vault_amount": "909298",
+        "ok": true,
+        "output_amount": "90611",
+        "protocol_fee": "30",
+        "trade_fee": "250"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "100000",
+        "creator_fee_rate": 1000,
+        "fee_config": "t2500_p120000_f40000_c1000",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": false,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 2500
+      },
+      "output": {
+        "creator_fee": "101",
+        "fund_fee": "11",
+        "input_amount": "111515",
+        "new_input_vault_amount": "1111236",
+        "new_output_vault_amount": "899899",
+        "ok": true,
+        "output_amount": "100000",
+        "protocol_fee": "33",
+        "trade_fee": "279"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000000000990",
+        "new_output_vault_amount": "499999999506",
+        "ok": true,
+        "output_amount": "494",
+        "protocol_fee": "0",
+        "trade_fee": "10"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1012",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000000000990",
+        "new_output_vault_amount": "499999999506",
+        "ok": true,
+        "output_amount": "494",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1012",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000000000",
+        "new_input_vault_amount": "1000990000000",
+        "new_output_vault_amount": "499505489566",
+        "ok": true,
+        "output_amount": "494510434",
+        "protocol_fee": "0",
+        "trade_fee": "10000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1011112124",
+        "new_input_vault_amount": "1001001001002",
+        "new_output_vault_amount": "499500000000",
+        "ok": true,
+        "output_amount": "500000000",
+        "protocol_fee": "0",
+        "trade_fee": "10111122"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000012345",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000012345",
+        "new_input_vault_amount": "1000990012221",
+        "new_output_vault_amount": "499505483467",
+        "ok": true,
+        "output_amount": "494516533",
+        "protocol_fee": "0",
+        "trade_fee": "10000124"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500006172",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1011124617",
+        "new_input_vault_amount": "1001001013370",
+        "new_output_vault_amount": "499499993828",
+        "ok": true,
+        "output_amount": "500006172",
+        "protocol_fee": "0",
+        "trade_fee": "10111247"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "100000000000",
+        "new_input_vault_amount": "1099000000000",
+        "new_output_vault_amount": "454959053686",
+        "ok": true,
+        "output_amount": "45040946314",
+        "protocol_fee": "0",
+        "trade_fee": "1000000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "50000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "112233445568",
+        "new_input_vault_amount": "1111111111112",
+        "new_output_vault_amount": "450000000000",
+        "ok": true,
+        "output_amount": "50000000000",
+        "protocol_fee": "0",
+        "trade_fee": "1122334456"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "85000000990",
+        "new_output_vault_amount": "206899997590224",
+        "ok": true,
+        "output_amount": "2409776",
+        "protocol_fee": "0",
+        "trade_fee": "10"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2434117",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1011",
+        "new_input_vault_amount": "85000001000",
+        "new_output_vault_amount": "206899997565883",
+        "ok": true,
+        "output_amount": "2434117",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "85000000990",
+        "new_output_vault_amount": "206899997590224",
+        "ok": true,
+        "output_amount": "2409776",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2436551",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1012",
+        "new_input_vault_amount": "85000001001",
+        "new_output_vault_amount": "206899997563449",
+        "ok": true,
+        "output_amount": "2436551",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "85000000",
+        "new_input_vault_amount": "85084150000",
+        "new_output_vault_amount": "206695371582134",
+        "ok": true,
+        "output_amount": "204628417866",
+        "protocol_fee": "0",
+        "trade_fee": "850000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206900000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "85944532",
+        "new_input_vault_amount": "85085085086",
+        "new_output_vault_amount": "206693100000000",
+        "ok": true,
+        "output_amount": "206900000000",
+        "protocol_fee": "0",
+        "trade_fee": "859446"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85012345",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "85012345",
+        "new_input_vault_amount": "85084162221",
+        "new_output_vault_amount": "206695341893599",
+        "ok": true,
+        "output_amount": "204658106401",
+        "protocol_fee": "0",
+        "trade_fee": "850124"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206930049182",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "85957026",
+        "new_input_vault_amount": "85085097455",
+        "new_output_vault_amount": "206693069950818",
+        "ok": true,
+        "output_amount": "206930049182",
+        "protocol_fee": "0",
+        "trade_fee": "859571"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "8500000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "8500000000",
+        "new_input_vault_amount": "93415000000",
+        "new_output_vault_amount": "188262056414923",
+        "ok": true,
+        "output_amount": "18637943585077",
+        "protocol_fee": "0",
+        "trade_fee": "85000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "20690000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "9539842874",
+        "new_input_vault_amount": "94444444445",
+        "new_output_vault_amount": "186210000000000",
+        "ok": true,
+        "output_amount": "20690000000000",
+        "protocol_fee": "0",
+        "trade_fee": "95398429"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000990",
+        "new_output_vault_amount": "999011",
+        "ok": true,
+        "output_amount": "989",
+        "protocol_fee": "0",
+        "trade_fee": "10"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1013",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000990",
+        "new_output_vault_amount": "999011",
+        "ok": true,
+        "output_amount": "989",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1014",
+        "new_input_vault_amount": "1001003",
+        "new_output_vault_amount": "998999",
+        "ok": true,
+        "output_amount": "1001",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000990",
+        "new_output_vault_amount": "999011",
+        "ok": true,
+        "output_amount": "989",
+        "protocol_fee": "0",
+        "trade_fee": "10"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1013",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "11"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "13345",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "13345",
+        "new_input_vault_amount": "1013211",
+        "new_output_vault_amount": "986962",
+        "ok": true,
+        "output_amount": "13038",
+        "protocol_fee": "0",
+        "trade_fee": "134"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "13345",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "13663",
+        "new_input_vault_amount": "1013526",
+        "new_output_vault_amount": "986655",
+        "ok": true,
+        "output_amount": "13345",
+        "protocol_fee": "0",
+        "trade_fee": "137"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "100000",
+        "new_input_vault_amount": "1099000",
+        "new_output_vault_amount": "909919",
+        "ok": true,
+        "output_amount": "90081",
+        "protocol_fee": "0",
+        "trade_fee": "1000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "100000",
+        "creator_fee_rate": 0,
+        "fee_config": "t10000_p0_f0_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 0,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 0,
+        "trade_fee_rate": 10000
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "112235",
+        "new_input_vault_amount": "1111112",
+        "new_output_vault_amount": "900000",
+        "ok": true,
+        "output_amount": "100000",
+        "protocol_fee": "0",
+        "trade_fee": "1123"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000000000999",
+        "new_output_vault_amount": "499999999501",
+        "ok": true,
+        "output_amount": "499",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1002",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1000000001000",
+        "new_output_vault_amount": "499999999501",
+        "ok": true,
+        "output_amount": "499",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1002",
+        "new_input_vault_amount": "1000000001001",
+        "new_output_vault_amount": "499999999500",
+        "ok": true,
+        "output_amount": "500",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "4000",
+        "input_amount": "1000000000",
+        "new_input_vault_amount": "1000999900000",
+        "new_output_vault_amount": "499500549401",
+        "ok": true,
+        "output_amount": "499450599",
+        "protocol_fee": "12000",
+        "trade_fee": "100000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "4004",
+        "input_amount": "1001101113",
+        "new_input_vault_amount": "1001001001002",
+        "new_output_vault_amount": "499500000000",
+        "ok": true,
+        "output_amount": "500000000",
+        "protocol_fee": "12013",
+        "trade_fee": "100111"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000012345",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "4000",
+        "input_amount": "1000012345",
+        "new_input_vault_amount": "1000999912343",
+        "new_output_vault_amount": "499500543242",
+        "ok": true,
+        "output_amount": "499456758",
+        "protocol_fee": "12000",
+        "trade_fee": "100002"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "500006172",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "4004",
+        "input_amount": "1001113482",
+        "new_input_vault_amount": "1001001013370",
+        "new_output_vault_amount": "499499993828",
+        "ok": true,
+        "output_amount": "500006172",
+        "protocol_fee": "12013",
+        "trade_fee": "100112"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "400000",
+        "input_amount": "100000000000",
+        "new_input_vault_amount": "1099990000000",
+        "new_output_vault_amount": "454549586815",
+        "ok": true,
+        "output_amount": "45450413185",
+        "protocol_fee": "1200000",
+        "trade_fee": "10000000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "50000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "500000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "444488",
+        "input_amount": "111122223335",
+        "new_input_vault_amount": "1111111111112",
+        "new_output_vault_amount": "450000000000",
+        "ok": true,
+        "output_amount": "50000000000",
+        "protocol_fee": "1333466",
+        "trade_fee": "11112223"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "85000000999",
+        "new_output_vault_amount": "206899997568317",
+        "ok": true,
+        "output_amount": "2431683",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2434117",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "85000001000",
+        "new_output_vault_amount": "206899997565883",
+        "ok": true,
+        "output_amount": "2434117",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "85000001000",
+        "new_output_vault_amount": "206899997565883",
+        "ok": true,
+        "output_amount": "2434117",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "2436551",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1002",
+        "new_input_vault_amount": "85000001001",
+        "new_output_vault_amount": "206899997563449",
+        "ok": true,
+        "output_amount": "2436551",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "340",
+        "input_amount": "85000000",
+        "new_input_vault_amount": "85084991500",
+        "new_output_vault_amount": "206693327341991",
+        "ok": true,
+        "output_amount": "206672658009",
+        "protocol_fee": "1020",
+        "trade_fee": "8500"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206900000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "340",
+        "input_amount": "85093596",
+        "new_input_vault_amount": "85085085086",
+        "new_output_vault_amount": "206693100000000",
+        "ok": true,
+        "output_amount": "206900000000",
+        "protocol_fee": "1021",
+        "trade_fee": "8510"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "85012345",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "340",
+        "input_amount": "85012345",
+        "new_input_vault_amount": "85085003843",
+        "new_output_vault_amount": "206693297357674",
+        "ok": true,
+        "output_amount": "206702642326",
+        "protocol_fee": "1020",
+        "trade_fee": "8502"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "206930049182",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "340",
+        "input_amount": "85105966",
+        "new_input_vault_amount": "85085097455",
+        "new_output_vault_amount": "206693069950818",
+        "ok": true,
+        "output_amount": "206930049182",
+        "protocol_fee": "1021",
+        "trade_fee": "8511"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "8500000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "34000",
+        "input_amount": "8500000000",
+        "new_input_vault_amount": "93499150000",
+        "new_output_vault_amount": "188092619023810",
+        "ok": true,
+        "output_amount": "18807380976190",
+        "protocol_fee": "102000",
+        "trade_fee": "850000"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "20690000000000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "85000000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "206900000000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "37781",
+        "input_amount": "9445388984",
+        "new_input_vault_amount": "94444444445",
+        "new_output_vault_amount": "186210000000000",
+        "ok": true,
+        "output_amount": "20690000000000",
+        "protocol_fee": "113344",
+        "trade_fee": "944539"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000999",
+        "new_output_vault_amount": "999002",
+        "ok": true,
+        "output_amount": "998",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1003",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1001",
+        "new_input_vault_amount": "1001000",
+        "new_output_vault_amount": "999001",
+        "ok": true,
+        "output_amount": "999",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1001",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1004",
+        "new_input_vault_amount": "1001003",
+        "new_output_vault_amount": "998999",
+        "ok": true,
+        "output_amount": "1001",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1000",
+        "new_input_vault_amount": "1000999",
+        "new_output_vault_amount": "999002",
+        "ok": true,
+        "output_amount": "998",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "1000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "1003",
+        "new_input_vault_amount": "1001002",
+        "new_output_vault_amount": "999000",
+        "ok": true,
+        "output_amount": "1000",
+        "protocol_fee": "0",
+        "trade_fee": "1"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "13345",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "13345",
+        "new_input_vault_amount": "1013343",
+        "new_output_vault_amount": "986833",
+        "ok": true,
+        "output_amount": "13167",
+        "protocol_fee": "0",
+        "trade_fee": "2"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "13345",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "13528",
+        "new_input_vault_amount": "1013526",
+        "new_output_vault_amount": "986655",
+        "ok": true,
+        "output_amount": "13345",
+        "protocol_fee": "0",
+        "trade_fee": "2"
+      }
+    },
+    {
+      "input": {
+        "amount_in": "100000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_input",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "100000",
+        "new_input_vault_amount": "1099990",
+        "new_output_vault_amount": "909100",
+        "ok": true,
+        "output_amount": "90900",
+        "protocol_fee": "1",
+        "trade_fee": "10"
+      }
+    },
+    {
+      "input": {
+        "amount_out": "100000",
+        "creator_fee_rate": 0,
+        "fee_config": "t100_p120000_f40000_c0",
+        "fee_rate_denominator": 1000000,
+        "fund_fee_rate": 40000,
+        "input_vault_amount": "1000000",
+        "is_creator_fee_on_input": true,
+        "mode": "swap_base_output",
+        "output_vault_amount": "1000000",
+        "protocol_fee_rate": 120000,
+        "trade_fee_rate": 100
+      },
+      "output": {
+        "creator_fee": "0",
+        "fund_fee": "0",
+        "input_amount": "111124",
+        "new_input_vault_amount": "1111112",
+        "new_output_vault_amount": "900000",
+        "ok": true,
+        "output_amount": "100000",
+        "protocol_fee": "1",
+        "trade_fee": "12"
+      }
+    }
+  ]
+}

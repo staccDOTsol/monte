@@ -1,0 +1,28 @@
+{
+  "name": "@rgb402/amm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "rgb402 amm: covenant pool kinds (Raydium cp-swap CPMM, launch curve, NAV coin, curve plug-ins; CLMM interface pending) for RGB assets, state and reserve keys inside an attested TEE",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.4",
+    "hono": "^4.13.13",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}
+

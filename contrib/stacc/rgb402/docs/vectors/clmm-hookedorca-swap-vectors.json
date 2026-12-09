@@ -1,0 +1,4067 @@
+{
+  "compute_swap_step": [
+    {
+      "input": {
+        "a_to_b": true,
+        "amount_remaining": "1000000",
+        "amount_specified_is_input": true,
+        "fee_rate": 3000,
+        "liquidity": "1000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "18387811781193591352"
+      },
+      "output": {
+        "amount_in": "997000",
+        "amount_out": "996006",
+        "fee_amount": "3000",
+        "next_sqrt_price_x64": "18428370987834680440",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": false,
+        "amount_remaining": "1000000",
+        "amount_specified_is_input": true,
+        "fee_rate": 3000,
+        "liquidity": "1000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "18505865242158250041"
+      },
+      "output": {
+        "amount_in": "997000",
+        "amount_out": "996006",
+        "fee_amount": "3000",
+        "next_sqrt_price_x64": "18465135477551040038",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": true,
+        "amount_remaining": "1000000",
+        "amount_specified_is_input": false,
+        "fee_rate": 3000,
+        "liquidity": "1000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "18387811781193591352"
+      },
+      "output": {
+        "amount_in": "1001002",
+        "amount_out": "1000000",
+        "fee_amount": "3013",
+        "next_sqrt_price_x64": "18428297329635842064",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": false,
+        "amount_remaining": "1000000",
+        "amount_specified_is_input": false,
+        "fee_rate": 3000,
+        "liquidity": "1000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "18505865242158250041"
+      },
+      "output": {
+        "amount_in": "1001002",
+        "amount_out": "1000000",
+        "fee_amount": "3013",
+        "next_sqrt_price_x64": "18465209282992544161",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": true,
+        "amount_remaining": "100000000",
+        "amount_specified_is_input": true,
+        "fee_rate": 3000,
+        "liquidity": "1000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "18387811781193591352"
+      },
+      "output": {
+        "amount_in": "3204965",
+        "amount_out": "3194725",
+        "fee_amount": "9644",
+        "next_sqrt_price_x64": "18387811781193591352",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": false,
+        "amount_remaining": "100000000",
+        "amount_specified_is_input": false,
+        "fee_rate": 3000,
+        "liquidity": "1000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "18505865242158250041"
+      },
+      "output": {
+        "amount_in": "3204965",
+        "amount_out": "3194725",
+        "fee_amount": "9644",
+        "next_sqrt_price_x64": "18505865242158250041",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": true,
+        "amount_remaining": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_rate": 500000,
+        "liquidity": "4294967295",
+        "sqrt_price_current_x64": "8590096032000",
+        "sqrt_price_target_x64": "4295048016000"
+      },
+      "output": {
+        "amount_in": "499999178",
+        "amount_out": "0",
+        "fee_amount": "500000822",
+        "next_sqrt_price_x64": "8590095566322",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": false,
+        "amount_remaining": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_rate": 999999,
+        "liquidity": "4294967295",
+        "sqrt_price_current_x64": "4295048016000",
+        "sqrt_price_target_x64": "8590096032000"
+      },
+      "output": {
+        "amount_in": "1000",
+        "amount_out": "9223112024162113",
+        "fee_amount": "999999000",
+        "next_sqrt_price_x64": "8590015313000",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": false,
+        "amount_remaining": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_rate": 999999,
+        "liquidity": "4294967295",
+        "sqrt_price_current_x64": "4295048016000",
+        "sqrt_price_target_x64": "8590096032000"
+      },
+      "output": {
+        "amount_in": "1",
+        "amount_out": "1000000000",
+        "fee_amount": "999999",
+        "next_sqrt_price_x64": "4295048248840",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": true,
+        "amount_remaining": "5000",
+        "amount_specified_is_input": true,
+        "fee_rate": 0,
+        "liquidity": "1000000000000",
+        "sqrt_price_current_x64": "1514390236237315695",
+        "sqrt_price_target_x64": "1509552174407616086"
+      },
+      "output": {
+        "amount_in": "5000",
+        "amount_out": "33",
+        "fee_amount": "0",
+        "next_sqrt_price_x64": "1514390235615694401",
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "a_to_b": false,
+        "amount_remaining": "18446744073709551615",
+        "amount_specified_is_input": true,
+        "fee_rate": 3000,
+        "liquidity": "1000000000000",
+        "sqrt_price_current_x64": "18446744073709551616",
+        "sqrt_price_target_x64": "79226673515401279992447579055"
+      },
+      "output": {
+        "amount_in": "18391403841488422960",
+        "amount_out": "999999945626",
+        "fee_amount": "55340232221128655",
+        "next_sqrt_price_x64": "339261538266919721761285450",
+        "ok": true
+      }
+    }
+  ],
+  "source": {
+    "functions": [
+      "programs/whirlpool/src/math/swap_math.rs compute_swap",
+      "programs/whirlpool/src/math/tick_math.rs sqrt_price_from_tick_index, tick_index_from_sqrt_price",
+      "programs/whirlpool/src/manager/swap_manager.rs swap (fee side flag + fee slider)"
+    ],
+    "notes": "u64/u128/i128 values are decimal strings. Fixture pools have no adaptive fee and no rewards. Fork fee-model fields were set directly on the Whirlpool struct (on chain set_fee_split requires liquidity == 0). lp_fee = total fee - protocol - creator - attrition - lottery - keys; fee growth is (lp_fee_step << 64) / liquidity per step, wrapping.",
+    "repo": "/Users/stacc/stacc-mint/hookedorca (Orca Whirlpools f2a3d13 + uncommitted hookedorca working tree)"
+  },
+  "swaps": [
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "996337767",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "3000000",
+        "next_fee_growth_global_x64": "36893488147419",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434491281837556920",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "245572920295",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "900000001",
+        "next_fee_growth_global_x64": "13609677285716081",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "14814406083317172341",
+        "next_tick_index": -4386,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1003678147",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "3011035",
+        "next_fee_growth_global_x64": "37029194694654",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434446244327078581",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "390796415028",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1172389246",
+        "next_fee_growth_global_x64": "18634371976662050",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "13810403673323456132",
+        "next_tick_index": -5790,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "996337767",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "3000000",
+        "next_fee_growth_global_x64": "36893488147419",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459005009603877231",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "245572920295",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "900000001",
+        "next_fee_growth_global_x64": "13609677285716081",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "22969693486675642115",
+        "next_tick_index": 4385,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "1003678147",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "3011035",
+        "next_fee_growth_global_x64": "37029194694654",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459050107114294479",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "390796415028",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1172389246",
+        "next_fee_growth_global_x64": "18634371976662050",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "24639567022811719400",
+        "next_tick_index": 5789,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "996337767",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "2610000",
+        "next_fee_growth_global_x64": "32097334688254",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434491281837556920",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "390000"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "245572920295",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "783000002",
+        "next_fee_growth_global_x64": "11840419255543996",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "14814406083317172341",
+        "next_tick_index": -4386,
+        "ok": true,
+        "protocol_fee": "116999999"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1003678147",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "2619601",
+        "next_fee_growth_global_x64": "32215406148155",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434446244327078581",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "391434"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "390796415028",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1019978645",
+        "next_fee_growth_global_x64": "16211903633899977",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "13810403673323456132",
+        "next_tick_index": -5790,
+        "ok": true,
+        "protocol_fee": "152410601"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "996337767",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "2610000",
+        "next_fee_growth_global_x64": "32097334688254",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459005009603877231",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "390000"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "245572920295",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "783000002",
+        "next_fee_growth_global_x64": "11840419255543996",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "22969693486675642115",
+        "next_tick_index": 4385,
+        "ok": true,
+        "protocol_fee": "116999999"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "1003678147",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "2619601",
+        "next_fee_growth_global_x64": "32215406148155",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459050107114294479",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "391434"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "390796415028",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1019978645",
+        "next_fee_growth_global_x64": "16211903633899977",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "24639567022811719400",
+        "next_tick_index": 5789,
+        "ok": true,
+        "protocol_fee": "152410601"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "996337767",
+        "attrition_fee": "150000",
+        "creator_fee": "600000",
+        "fee_token": "A",
+        "keys_fee": "300000",
+        "lottery_fee": "150000",
+        "lp_fee": "1500000",
+        "next_fee_growth_global_x64": "18446744073709",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434491281837556920",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "300000"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "245572920295",
+        "attrition_fee": "44999999",
+        "creator_fee": "180000000",
+        "fee_token": "A",
+        "keys_fee": "90000000",
+        "lottery_fee": "44999999",
+        "lp_fee": "450000003",
+        "next_fee_growth_global_x64": "6804838679751528",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "14814406083317172341",
+        "next_tick_index": -4386,
+        "ok": true,
+        "protocol_fee": "90000000"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1003678147",
+        "amount_b": "1000000000",
+        "attrition_fee": "150551",
+        "creator_fee": "602207",
+        "fee_token": "A",
+        "keys_fee": "301103",
+        "lottery_fee": "150551",
+        "lp_fee": "1505520",
+        "next_fee_growth_global_x64": "18514628091900",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434446244327078581",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "301103"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "390796415028",
+        "amount_b": "300000000000",
+        "attrition_fee": "58619461",
+        "creator_fee": "234477849",
+        "fee_token": "A",
+        "keys_fee": "117238924",
+        "lottery_fee": "58619461",
+        "lp_fee": "586194627",
+        "next_fee_growth_global_x64": "9317186052894629",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "13810403673323456132",
+        "next_tick_index": -5790,
+        "ok": true,
+        "protocol_fee": "117238924"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "996337767",
+        "amount_b": "1000000000",
+        "attrition_fee": "150000",
+        "creator_fee": "600000",
+        "fee_token": "B",
+        "keys_fee": "300000",
+        "lottery_fee": "150000",
+        "lp_fee": "1500000",
+        "next_fee_growth_global_x64": "18446744073709",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459005009603877231",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "300000"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "245572920295",
+        "amount_b": "300000000000",
+        "attrition_fee": "44999999",
+        "creator_fee": "180000000",
+        "fee_token": "B",
+        "keys_fee": "90000000",
+        "lottery_fee": "44999999",
+        "lp_fee": "450000003",
+        "next_fee_growth_global_x64": "6804838679751528",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "22969693486675642115",
+        "next_tick_index": 4385,
+        "ok": true,
+        "protocol_fee": "90000000"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "1003678147",
+        "attrition_fee": "150551",
+        "creator_fee": "602207",
+        "fee_token": "B",
+        "keys_fee": "301103",
+        "lottery_fee": "150551",
+        "lp_fee": "1505520",
+        "next_fee_growth_global_x64": "18514628091900",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459050107114294479",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "301103"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "390796415028",
+        "attrition_fee": "58619461",
+        "creator_fee": "234477849",
+        "fee_token": "B",
+        "keys_fee": "117238924",
+        "lottery_fee": "58619461",
+        "lp_fee": "586194627",
+        "next_fee_growth_global_x64": "9317186052894629",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "24639567022811719400",
+        "next_tick_index": 5789,
+        "ok": true,
+        "protocol_fee": "117238924"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "996335775",
+        "attrition_fee": "149900",
+        "creator_fee": "599600",
+        "fee_token": "B",
+        "keys_fee": "299800",
+        "lottery_fee": "149900",
+        "lp_fee": "1499002",
+        "next_fee_growth_global_x64": "18434470839985",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434454437417939657",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "299800"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "245414501179",
+        "attrition_fee": "36922943",
+        "creator_fee": "147691776",
+        "fee_token": "B",
+        "keys_fee": "73845888",
+        "lottery_fee": "36922943",
+        "lp_fee": "369229443",
+        "next_fee_growth_global_x64": "5464556799172567",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "14803706238205945448",
+        "next_tick_index": -4401,
+        "ok": true,
+        "protocol_fee": "73845888"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1003680162",
+        "amount_b": "1000000000",
+        "attrition_fee": "150451",
+        "creator_fee": "601805",
+        "fee_token": "B",
+        "keys_fee": "300902",
+        "lottery_fee": "150451",
+        "lp_fee": "1504517",
+        "next_fee_growth_global_x64": "18502293369030",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434409239814127497",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "300902"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "391236519462",
+        "amount_b": "300000000000",
+        "attrition_fee": "45135405",
+        "creator_fee": "180541625",
+        "fee_token": "B",
+        "keys_fee": "90270812",
+        "lottery_fee": "45135405",
+        "lp_fee": "451354066",
+        "next_fee_growth_global_x64": "6979488701803448",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "13793751647568322921",
+        "next_tick_index": -5814,
+        "ok": true,
+        "protocol_fee": "90270812"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "996335775",
+        "amount_b": "1000000000",
+        "attrition_fee": "149900",
+        "creator_fee": "599600",
+        "fee_token": "A",
+        "keys_fee": "299800",
+        "lottery_fee": "149900",
+        "lp_fee": "1499002",
+        "next_fee_growth_global_x64": "18434470839985",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459041903092024650",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "299800"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "245414501179",
+        "amount_b": "300000000000",
+        "attrition_fee": "36922943",
+        "creator_fee": "147691776",
+        "fee_token": "A",
+        "keys_fee": "73845888",
+        "lottery_fee": "36922943",
+        "lp_fee": "369229443",
+        "next_fee_growth_global_x64": "5464556799172567",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "22986295556360427456",
+        "next_tick_index": 4400,
+        "ok": true,
+        "protocol_fee": "73845888"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "1003680162",
+        "attrition_fee": "150451",
+        "creator_fee": "601805",
+        "fee_token": "A",
+        "keys_fee": "300902",
+        "lottery_fee": "150451",
+        "lp_fee": "1504517",
+        "next_fee_growth_global_x64": "18502293369030",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459087161090359964",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "300902"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "391236519462",
+        "attrition_fee": "45135405",
+        "creator_fee": "180541625",
+        "fee_token": "A",
+        "keys_fee": "90270812",
+        "lottery_fee": "45135405",
+        "lp_fee": "451354066",
+        "next_fee_growth_global_x64": "6979488701803448",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "24669312281037498937",
+        "next_tick_index": 5813,
+        "ok": true,
+        "protocol_fee": "90270812"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "899400399",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "99933378",
+        "next_fee_growth_global_x64": "1228963632258184",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434454437417939657",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "221537664053",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "24615296007",
+        "next_fee_growth_global_x64": "364303783565742168",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "14803706238205945448",
+        "next_tick_index": -4401,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1111934768",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "111111112",
+        "next_fee_growth_global_x64": "1366425497872852",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18433079818829205729",
+        "next_tick_index": -15,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "451866316045",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "33333333334",
+        "next_fee_growth_global_x64": "525123186961958079",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "13195512204187506582",
+        "next_tick_index": -6701,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "899400399",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "99933378",
+        "next_fee_growth_global_x64": "1228963632258184",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459041903092024650",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "221537664053",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "24615296007",
+        "next_fee_growth_global_x64": "364303783565742168",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "22986295556360427456",
+        "next_tick_index": 4400,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "1111934768",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "111111112",
+        "next_fee_growth_global_x64": "1366425497872852",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18460418457763278738",
+        "next_tick_index": 14,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f100000_output_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 100000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "451866316045",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "33333333334",
+        "next_fee_growth_global_x64": "525123186961958079",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "25787734621847582011",
+        "next_tick_index": 6700,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "999",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18446744061411722242",
+        "next_tick_index": -1,
+        "ok": true,
+        "protocol_fee": "999999000"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "299999",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18446740384361474744",
+        "next_tick_index": -1,
+        "ok": true,
+        "protocol_fee": "299999700000"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": true,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000667112000000",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18434446244327078581",
+        "next_tick_index": -14,
+        "ok": true,
+        "protocol_fee": "1000666111332888"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": true,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "389624025782000000",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "13810403673323456132",
+        "next_tick_index": -5790,
+        "ok": true,
+        "protocol_fee": "389623636157974218"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "999",
+        "amount_b": "1000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18446744086007380998",
+        "next_tick_index": 0,
+        "ok": true,
+        "protocol_fee": "999999000"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "299999",
+        "amount_b": "300000000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18446747763058366357",
+        "next_tick_index": 0,
+        "ok": true,
+        "protocol_fee": "299999700000"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": false,
+        "amount": "1000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "1000000000",
+        "amount_b": "1000667112000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1500000000000",
+        "next_sqrt_price_x64": "18459050107114294479",
+        "next_tick_index": 13,
+        "ok": true,
+        "protocol_fee": "1000666111332888"
+      }
+    },
+    {
+      "fee_config": "f999999_input_protocol10000",
+      "input": {
+        "a_to_b": false,
+        "amount": "300000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 999999,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 10000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": null,
+        "sqrt_price_limit_x64": "0",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "300000000000",
+        "amount_b": "389624025782000000",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "0",
+        "next_fee_growth_global_x64": "0",
+        "next_liquidity": "1000000000000",
+        "next_sqrt_price_x64": "24639567022811719400",
+        "next_tick_index": 5789,
+        "ok": true,
+        "protocol_fee": "389623636157974218"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "561780094920",
+        "amount_b": "384734123712",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1685340286",
+        "next_fee_growth_global_x64": "28096648533885202",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "561780094920",
+        "amount_b": "384734123712",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1685340286",
+        "next_fee_growth_global_x64": "28096648533885202",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "384734123712",
+        "amount_b": "561780094920",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1685340286",
+        "next_fee_growth_global_x64": "28096648533885202",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_noprotocol",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 0
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "384734123712",
+        "amount_b": "561780094920",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1685340286",
+        "next_fee_growth_global_x64": "28096648533885202",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "0"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "561780094920",
+        "amount_b": "384734123712",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1466246050",
+        "next_fee_growth_global_x64": "24444084242373467",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "219094236"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "561780094920",
+        "amount_b": "384734123712",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "A",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1466246050",
+        "next_fee_growth_global_x64": "24444084242373467",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "219094236"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "384734123712",
+        "amount_b": "561780094920",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1466246050",
+        "next_fee_growth_global_x64": "24444084242373467",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "219094236"
+      }
+    },
+    {
+      "fee_config": "f3000_input_protocol1300",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 0,
+          "creator": 0,
+          "keys": 0,
+          "lottery": 0,
+          "protocol": 1300
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "384734123712",
+        "amount_b": "561780094920",
+        "attrition_fee": "0",
+        "creator_fee": "0",
+        "fee_token": "B",
+        "keys_fee": "0",
+        "lottery_fee": "0",
+        "lp_fee": "1466246050",
+        "next_fee_growth_global_x64": "24444084242373467",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "219094236"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "561780094920",
+        "amount_b": "384734123712",
+        "attrition_fee": "84267013",
+        "creator_fee": "337068057",
+        "fee_token": "A",
+        "keys_fee": "168534028",
+        "lottery_fee": "84267013",
+        "lp_fee": "842670147",
+        "next_fee_growth_global_x64": "14048324331506204",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "168534028"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "561780094920",
+        "amount_b": "384734123712",
+        "attrition_fee": "84267013",
+        "creator_fee": "337068057",
+        "fee_token": "A",
+        "keys_fee": "168534028",
+        "lottery_fee": "84267013",
+        "lp_fee": "842670147",
+        "next_fee_growth_global_x64": "14048324331506204",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "168534028"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "384734123712",
+        "amount_b": "561780094920",
+        "attrition_fee": "84267013",
+        "creator_fee": "337068057",
+        "fee_token": "B",
+        "keys_fee": "168534028",
+        "lottery_fee": "84267013",
+        "lp_fee": "842670147",
+        "next_fee_growth_global_x64": "14048324331506204",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "168534028"
+      }
+    },
+    {
+      "fee_config": "f3000_input_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": false,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "384734123712",
+        "amount_b": "561780094920",
+        "attrition_fee": "84267013",
+        "creator_fee": "337068057",
+        "fee_token": "B",
+        "keys_fee": "168534028",
+        "lottery_fee": "84267013",
+        "lp_fee": "842670147",
+        "next_fee_growth_global_x64": "14048324331506204",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "168534028"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "560094754634",
+        "amount_b": "383579921340",
+        "attrition_fee": "57710118",
+        "creator_fee": "230840474",
+        "fee_token": "B",
+        "keys_fee": "115420237",
+        "lottery_fee": "57710118",
+        "lp_fee": "577101188",
+        "next_fee_growth_global_x64": "9299113679342980",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "115420237"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": true,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": -10000,
+        "sqrt_price_limit_x64": "11188795550323325955",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "560094754634",
+        "amount_b": "383579921340",
+        "attrition_fee": "57710118",
+        "creator_fee": "230840474",
+        "fee_token": "B",
+        "keys_fee": "115420237",
+        "lottery_fee": "57710118",
+        "lp_fee": "577101188",
+        "next_fee_growth_global_x64": "9299113679342980",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "11188795550323325955",
+        "next_tick_index": -10000,
+        "ok": true,
+        "protocol_fee": "115420237"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": true,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "383579921340",
+        "amount_b": "560094754634",
+        "attrition_fee": "57710118",
+        "creator_fee": "230840474",
+        "fee_token": "A",
+        "keys_fee": "115420237",
+        "lottery_fee": "57710118",
+        "lp_fee": "577101188",
+        "next_fee_growth_global_x64": "9299113679342980",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "115420237"
+      }
+    },
+    {
+      "fee_config": "f3000_output_slider",
+      "input": {
+        "a_to_b": false,
+        "amount": "2000000000000",
+        "amount_specified_is_input": false,
+        "fee_on_output": true,
+        "fee_rate": 3000,
+        "fee_rate_denominator": 1000000,
+        "initialized_ticks": [
+          {
+            "index": -8192,
+            "liquidity_net": "1000000000000"
+          },
+          {
+            "index": -2048,
+            "liquidity_net": "500000000000"
+          },
+          {
+            "index": 2048,
+            "liquidity_net": "-500000000000"
+          },
+          {
+            "index": 8192,
+            "liquidity_net": "-1000000000000"
+          }
+        ],
+        "liquidity": "1500000000000",
+        "split_bps": {
+          "attrition": 500,
+          "creator": 2000,
+          "keys": 1000,
+          "lottery": 500,
+          "protocol": 1000
+        },
+        "split_denominator": 10000,
+        "sqrt_price_limit_tick": 10000,
+        "sqrt_price_limit_x64": "30412779051191548722",
+        "sqrt_price_x64": "18446744073709551616",
+        "tick_current_index": 0,
+        "tick_spacing": 64
+      },
+      "output": {
+        "amount_a": "383579921340",
+        "amount_b": "560094754634",
+        "attrition_fee": "57710118",
+        "creator_fee": "230840474",
+        "fee_token": "A",
+        "keys_fee": "115420237",
+        "lottery_fee": "57710118",
+        "lp_fee": "577101188",
+        "next_fee_growth_global_x64": "9299113679342980",
+        "next_liquidity": "0",
+        "next_sqrt_price_x64": "30412779051191548722",
+        "next_tick_index": 10000,
+        "ok": true,
+        "protocol_fee": "115420237"
+      }
+    }
+  ],
+  "tick_math": [
+    {
+      "sqrt_price_x64": "4295048016",
+      "tick": -443636
+    },
+    {
+      "sqrt_price_x64": "124324258982887573",
+      "tick": -100000
+    },
+    {
+      "sqrt_price_x64": "12247334978882834399",
+      "tick": -8192
+    },
+    {
+      "sqrt_price_x64": "16651378430235024244",
+      "tick": -2048
+    },
+    {
+      "sqrt_price_x64": "18387811781193591352",
+      "tick": -64
+    },
+    {
+      "sqrt_price_x64": "18445821805675392311",
+      "tick": -1
+    },
+    {
+      "sqrt_price_x64": "18446744073709551616",
+      "tick": 0
+    },
+    {
+      "sqrt_price_x64": "18447666387855959850",
+      "tick": 1
+    },
+    {
+      "sqrt_price_x64": "18505865242158250041",
+      "tick": 64
+    },
+    {
+      "sqrt_price_x64": "20435687552633177494",
+      "tick": 2048
+    },
+    {
+      "sqrt_price_x64": "27784196929998399742",
+      "tick": 8192
+    },
+    {
+      "sqrt_price_x64": "2737055259406582257880",
+      "tick": 100000
+    },
+    {
+      "sqrt_price_x64": "79226673515401279992447579055",
+      "tick": 443636
+    },
+    {
+      "sqrt_price_x64": "4295048016",
+      "tick_index_from_sqrt_price": -443636
+    },
+    {
+      "sqrt_price_x64": "18446744073709551616",
+      "tick_index_from_sqrt_price": 0
+    },
+    {
+      "sqrt_price_x64": "18446744073709551617",
+      "tick_index_from_sqrt_price": 0
+    },
+    {
+      "sqrt_price_x64": "18446744073709551615",
+      "tick_index_from_sqrt_price": -1
+    },
+    {
+      "sqrt_price_x64": "25000000000000000000",
+      "tick_index_from_sqrt_price": 6080
+    },
+    {
+      "sqrt_price_x64": "79226673515401279992447579055",
+      "tick_index_from_sqrt_price": 443636
+    }
+  ]
+}
