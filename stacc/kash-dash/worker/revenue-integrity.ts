@@ -1,6 +1,8 @@
 // Until the producer supplies finalized, classified receipt totals, the legacy
 // LIVE_OK log is not evidence of USD received. Keep raw snapshots in storage,
 // but never publish estimates from that log as earnings or derived rates.
+// The same rule on monte fill records is monte_post_trade::verified_fee_quote:
+// a fee total is published only when every fill names its transaction.
 const unavailableCards = new Set(['twa','pnl-revenue','pnl-net','pnl-profit','split']);
 export function publicSnapshot(raw: string): string {
   let s: any;
