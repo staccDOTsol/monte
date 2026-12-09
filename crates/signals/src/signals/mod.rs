@@ -25,6 +25,7 @@ mod trade_attr_impulse;
 mod trade_packet_accumulator_impulse;
 mod volume_clocked_ema;
 mod weighted_ema;
+mod whirlpool_sqrt;
 
 pub(crate) use accumulator::build_accumulator_signal;
 pub(crate) use aggregate::build_aggregate_signal;
@@ -53,3 +54,4 @@ pub(crate) use trade_attr_impulse::build_trade_attr_impulse_signal;
 pub(crate) use trade_packet_accumulator_impulse::build_trade_packet_accumulator_impulse_signal;
 pub(crate) use volume_clocked_ema::build_volume_clocked_ema_signal;
 pub(crate) use weighted_ema::build_weighted_ema_signal;
+pub(crate) use whirlpool_sqrt::build_whirlpool_sqrt_signal;

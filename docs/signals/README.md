@@ -111,6 +111,7 @@ Stateless arithmetic, linear models, branching, and literal values.
 | [`LinearCombination`](linear-combination.md) | Weighted sum `sum(weights[i] * signals[i])`, commonly used for fitted fair-value models. |
 | [`Cond`](cond.md) | Branches between two Signals based on a condition Signal; the unselected branch does not affect validity. |
 | [`Constant`](constant.md) | Fixed numeric value, always valid. |
+| [`WhirlpoolSqrt`](whirlpool-sqrt.md) | Q64.64 square root of an Orca Whirlpool price at a fixed tick. |
 | [`Invalid`](invalid.md) | Always-invalid Signal, commonly paired with `Cond` for regime gating. |
 
 ## Choosing A Signal Shape
