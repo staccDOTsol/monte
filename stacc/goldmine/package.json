@@ -1,0 +1,8 @@
+{
+  "name": "@stacc/goldmine-rpc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types worker/rpcRace.test.ts"
+  }
+}
