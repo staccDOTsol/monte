@@ -53,6 +53,7 @@ pub mod replay;
 mod rotating_writer;
 pub mod segment_compaction;
 mod sequenced_obu;
+pub mod solana_cpmm;
 mod stale_orders;
 #[cfg(test)]
 mod test_env;
