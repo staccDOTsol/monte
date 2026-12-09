@@ -22,11 +22,11 @@ working directory, and an env file that stays outside the checkout. The
 template defaults `DRY_RUN=1`. The Mac job did not. Treat a live run as an
 operator choice, not as the default in this tree.
 
-The Mac's uncommitted diff wrapped rebalances in a flagship standby helper and
-paused the loop when core accounts were missing. Those helpers were not in the
-text export (`lib/venue_release/flagship_standby.ts`,
-`lib/keeper_core_health.ts`), so they are not part of this record. The public
-script still throws if a core account is missing, and KeepAlive restarts it.
+The Mac's uncommitted diff paused the loop when a core account was missing
+instead of throwing. `ops/torosol/src/lib/keeper_core_health.ts` is that probe.
+It compares four accounts with the public program ids in `ops/torosol/src/config.ts`.
+Keypair loaders from torosol's `config.ts` are not copied. The flagship standby
+helper that the same diff imported lives with the venue-release sources.
 
 ## Provenance
 
