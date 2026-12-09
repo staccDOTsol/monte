@@ -1283,6 +1283,7 @@ dependencies = [
  "libc",
  "monte-actors",
  "monte-core",
+ "monte-solana",
  "proptest",
  "serde",
 ]
@@ -1455,6 +1456,10 @@ dependencies = [
  "monte-execution",
  "monte-feed",
 ]
+
+[[package]]
+name = "monte-solana"
+version = "0.1.0"
 
 [[package]]
 name = "monte-strategy"
