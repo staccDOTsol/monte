@@ -1,0 +1,59 @@
+{
+  "repo": "staccs/lecore-hrr-gpt2",
+  "revision": "b6d32598a859f14b023a39f18b60673fcb6ce737",
+  "checkpoint": "checkpoints/gpt_tiny_hrr.pt",
+  "checkpoint_bytes": 3401730,
+  "params": 834976,
+  "torch": "2.14.1",
+  "device": "cpu",
+  "streaming_full_forward_parity": [
+    {
+      "tokens": 1,
+      "max_logit_error": 0.0
+    },
+    {
+      "tokens": 8,
+      "max_logit_error": 3.4570693969726562e-06
+    },
+    {
+      "tokens": 32,
+      "max_logit_error": 2.3543834686279297e-06
+    },
+    {
+      "tokens": 64,
+      "max_logit_error": 4.5299530029296875e-06
+    }
+  ],
+  "real_absorbed_stream": [
+    {
+      "tokens": 256,
+      "state_bytes": 3264,
+      "rss_bytes": 356417536,
+      "interval_ms_per_token": 0.6038125000031869,
+      "state_finite": true
+    },
+    {
+      "tokens": 1024,
+      "state_bytes": 3264,
+      "rss_bytes": 356417536,
+      "interval_ms_per_token": 0.5250272903557137,
+      "state_finite": true
+    },
+    {
+      "tokens": 4096,
+      "state_bytes": 3264,
+      "rss_bytes": 356417536,
+      "interval_ms_per_token": 0.5543047008463494,
+      "state_finite": true
+    },
+    {
+      "tokens": 16384,
+      "state_bytes": 3264,
+      "rss_bytes": 356417536,
+      "interval_ms_per_token": 0.5197941657719696,
+      "state_finite": true
+    }
+  ],
+  "sample": "ROMEO:\nIf did a wear say not repared a grow:\nAll the made of my faarent never of my rage.\n\nCLARENCE:\nWhy, sir! Camillo, and my lord, I come where is I\nchilden'd men stain thy bears of leave to myself,\nTell the opper apprey of the black'd by again:\nAnd not I she s",
+  "scope": "Stateful decode implementation reconstructed from published bench_footprint.py and trained gpt_hrr shim. Training and full forward parity only within learned 256 positions. Beyond 256 positions wrap; no long-distance recall or quality claim. RSS excludes archive/history; driver keeps only fixed input cycle plus current recurrent state."
+}

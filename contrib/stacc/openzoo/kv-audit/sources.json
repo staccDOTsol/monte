@@ -1,0 +1,92 @@
+{
+  "recorded_on": "2026-10-02",
+  "verification_sources": [
+    {
+      "repo": "staccs/holo-llm-hrr-attention",
+      "revision": "74f9e6d2ccc5d87a4208f50c87f15701ce161089",
+      "files": [
+        {
+          "path": "hrr_swap.py",
+          "bytes": 3556,
+          "sha256": "9bc4b5cf96cc05e05cbc6607abe5bd825425d042c5d698f072be4b5df292aff4",
+          "kind": "source"
+        },
+        {
+          "path": "model.py",
+          "bytes": 14168,
+          "sha256": "05f6eb89cd76d0b0f118e638e7cebf6f0d1b5724c97cc3e9be652685feb9e580",
+          "kind": "source"
+        }
+      ]
+    },
+    {
+      "repo": "staccs/lecore-hrr-gpt2",
+      "revision": "b6d32598a859f14b023a39f18b60673fcb6ce737",
+      "files": [
+        {
+          "path": "gpt_hrr.py",
+          "bytes": 4130,
+          "sha256": "7ac05fccbb487edef49c8f40576191948fcffe326cc80ed1ba63f6035e489d55",
+          "kind": "source"
+        },
+        {
+          "path": "gpt_baseline.py",
+          "bytes": 4500,
+          "sha256": "41cfe7e408b3159f4a4477a8a19827eb2c47cb93980f7c7ebcd1c44e06136c48",
+          "kind": "source"
+        },
+        {
+          "path": "hrr_attention.py",
+          "bytes": 11696,
+          "sha256": "a22d3bcee736e2bd7c7001cdc0c220b56096a621ecde928fa4b402ad1033426d",
+          "kind": "source"
+        },
+        {
+          "path": "common.py",
+          "bytes": 1935,
+          "sha256": "eb94039df9ff5cb63e3bec9fc78ce0f02f0797686e9c104b4d9dcb4f882c67a8",
+          "kind": "source"
+        },
+        {
+          "path": "data/tinyshakespeare.txt",
+          "bytes": 1115394,
+          "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+          "kind": "source"
+        },
+        {
+          "path": "checkpoints/gpt_tiny_hrr.pt",
+          "bytes": 3401730,
+          "sha256": "b43687396d674846a30fdba98ec8a8b793a5c2245c12dac98120e2fb3efecf0e",
+          "kind": "checkpoint"
+        }
+      ]
+    }
+  ],
+  "recorded_environment": {
+    "python": "3.12.14",
+    "torch": "2.14.1",
+    "numpy": "2.5.3",
+    "swap_transformers": "5.18.0",
+    "streaming_transformers": "4.44.2",
+    "device": "cpu",
+    "platform": "macOS arm64",
+    "threads": 1
+  },
+  "upstream_refs": {
+    "repo": "AnOversizedMooseWithSocks/leCore",
+    "main": "5cef1aecedde57cf2bc5213d7beb5c669327e925",
+    "silly": "c5ba4442011cdcbed35d5edd0a087db1c460a7d5",
+    "main_version": "0.2.29",
+    "silly_version": "0.2.27",
+    "reachable_commits_searched": 487
+  },
+  "model_card_revisions": {
+    "staccs/lecore-hrr-gpt2": "b6d32598a859f14b023a39f18b60673fcb6ce737",
+    "staccs/holo-llm-hrr-attention": "74f9e6d2ccc5d87a4208f50c87f15701ce161089",
+    "staccs/lecore-qwen35-9b-assimilated": "cdab9aa29ae9942ac4bf19af3da5878c032bac94",
+    "staccs/Qwen3.5-0.8B-lecore-assimilated": "2c448f20032690f6736e762bbd41c1c28099d817",
+    "staccs/lecore-deepseek-v4-flash-hrr": "c78c0787d246bb7b509b9918627e0f1264bc13fc",
+    "staccs/lecore-bge-assimilated": "474b788d7bc2b84dea64ec9d61975e005e879578"
+  }
+}
+

@@ -1,0 +1,127 @@
+{
+  "repo": "staccs/holo-llm-hrr-attention",
+  "revision": "74f9e6d2ccc5d87a4208f50c87f15701ce161089",
+  "transformers": "5.18.0",
+  "torch": "2.14.1",
+  "baseline": {
+    "bytes": 49152,
+    "sequence_length": 64,
+    "layers": [
+      [
+        [
+          1,
+          2,
+          64,
+          16
+        ],
+        [
+          1,
+          2,
+          64,
+          16
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          64,
+          16
+        ],
+        [
+          1,
+          2,
+          64,
+          16
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          64,
+          16
+        ],
+        [
+          1,
+          2,
+          64,
+          16
+        ]
+      ]
+    ]
+  },
+  "replacement_module": "HRRQwenAttention",
+  "replaced_layers": 3,
+  "all_pretrained_projection_objects_preserved": true,
+  "after_swap": [
+    {
+      "tokens": 8,
+      "cache": {
+        "bytes": 0,
+        "sequence_length": 0,
+        "layers": [
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ]
+      },
+      "logits_finite": true
+    },
+    {
+      "tokens": 64,
+      "cache": {
+        "bytes": 0,
+        "sequence_length": 0,
+        "layers": [
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ]
+      },
+      "logits_finite": true
+    },
+    {
+      "tokens": 256,
+      "cache": {
+        "bytes": 0,
+        "sequence_length": 0,
+        "layers": [
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ]
+      },
+      "logits_finite": true
+    }
+  ],
+  "incremental_vs_full_prefix_max_logit_error": 0.5525832772254944,
+  "scope": "Exact published swap code applied to small same-Qwen2 architecture. Uses random weights for cache accounting, not a quality claim. Current wrapper ignores cache and does not carry recurrent state across calls; nonzero incremental-vs-prefix error verifies generic cached decode loses history."
+}
