@@ -1,0 +1,11 @@
+{
+  "name": "@stacc/openzoo-nsauth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test nsauth1271.test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0"
+  }
+}
