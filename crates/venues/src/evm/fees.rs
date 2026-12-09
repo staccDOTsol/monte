@@ -21,6 +21,14 @@ pub const RPC_URL: &str = "RPC_URL";
 pub const MAX_FEE_PER_GAS_WEI: &str = "MAX_FEE_PER_GAS_WEI";
 pub const MAX_PRIORITY_FEE_PER_GAS_WEI: &str = "MAX_PRIORITY_FEE_PER_GAS_WEI";
 
+/// Gas a settlement transaction is budgeted at before it is offered.
+///
+/// Two of these, at the fee the venue would sign with, is the headroom that
+/// keeps a price move between the offer and the send from turning the last
+/// affordable call into a revert. A balance that cannot cover that headroom
+/// means the row is not offered.
+pub const SETTLEMENT_GAS_LIMIT: u64 = 300_000;
+
 const GAS_PRICE_REFRESH: Duration = Duration::from_secs(1);
 
 /// The RPC endpoint from `RPC_URL`.
@@ -86,6 +94,20 @@ impl FeeCaps {
     fn is_fixed(&self) -> bool {
         self.max_fee_per_gas_wei.is_some() && self.max_priority_fee_per_gas_wei.is_some()
     }
+}
+
+/// Whether `balance_wei` covers two settlements at `gas_price_wei`.
+///
+/// On-chain order entry prices gas with [`GasFees::current`]. Call this with
+/// that fee before offering a settlement the operator must pay gas for. An
+/// overflowing product is unaffordable: the check cannot prove the balance
+/// covers it. A failed balance read is not a number; the caller withholds the
+/// row instead of passing a guessed balance.
+pub fn settlement_gas_affordable(balance_wei: u128, gas_price_wei: u128, gas_limit: u64) -> bool {
+    u128::from(gas_limit)
+        .checked_mul(gas_price_wei)
+        .and_then(|one| one.checked_mul(2))
+        .is_some_and(|need| balance_wei >= need)
 }
 
 /// The fees each transaction is signed with: the fixed caps, filled in from a
@@ -242,6 +264,17 @@ mod tests {
         // The server is gone, so any further RPC would fail.
         assert_eq!(fees.current(), (100, 100));
         assert_eq!(fees.current(), (100, 100));
+    }
+
+    #[test]
+    fn a_settlement_row_is_withheld_when_gas_exceeds_the_balance() {
+        let (max_fee, _) = fees(caps(None, None), 1_000).current();
+        let limit = SETTLEMENT_GAS_LIMIT;
+        let covered = u128::from(limit) * max_fee * 2;
+        assert!(settlement_gas_affordable(covered, max_fee, limit));
+        assert!(!settlement_gas_affordable(covered - 1, max_fee, limit));
+        assert!(settlement_gas_affordable(0, 0, limit));
+        assert!(!settlement_gas_affordable(u128::MAX, u128::MAX, limit));
     }
 
     #[test]

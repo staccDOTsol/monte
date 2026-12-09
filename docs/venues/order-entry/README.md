@@ -49,3 +49,5 @@ adapter.
 Every venue takes optional `max_order_quantity` and
 `max_order_quote_notional` order caps in `venue`. A strategy can trade several
 venues at once; see [Several Venues](../../operations/live-strategies.md#several-venues).
+
+On-chain venues share one offer check for gas the operator pays: [Settlement gas](settlement-gas.md).
