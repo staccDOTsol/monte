@@ -6,6 +6,8 @@ Research entrypoints:
   :func:`monte.research.the_book.detector.main`.
 - ``scripts/research/the_book/check_record_schema.py`` calls
   :func:`monte.research.the_book.schema_check.main`.
+- ``scripts/research/the_book/calibrate_pool_shapes.py`` calls
+  :func:`monte.research.the_book.calibrate.main`.
 
 The specification is ``docs/research/the-book-side-pool-detector.md``.
 """

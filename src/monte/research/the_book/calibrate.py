@@ -607,7 +607,7 @@ def calibrate(
     return result
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Compute verified calibration statistics from pumpfun_shape_scores.json."
     )
@@ -625,7 +625,7 @@ def main() -> int:
         help="Destination path for JSON output",
     )
     ap.add_argument("-q", "--quiet", action="store_true", help="Suppress stdout summary")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     src_path = resolve_data_file(
         args.input,

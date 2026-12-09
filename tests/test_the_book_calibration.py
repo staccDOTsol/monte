@@ -7,6 +7,9 @@ stand-in that satisfies the same sentinel locks, then score it.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import unittest
@@ -95,6 +98,31 @@ class CalibrationMathTests(unittest.TestCase):
         guards = " ".join(result["overclaim_guards"])
         self.assertIn("Robinhood Chain 4663", guards)
         self.assertIn("common control", guards)
+
+    def test_script_calibrates_a_stand_in_file(self) -> None:
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp) / "pumpfun_shape_scores.json"
+            out = Path(tmp) / "out.json"
+            src.write_text(json.dumps({"rows": stand_in_rows()}), encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/research/the_book/calibrate_pool_shapes.py",
+                    "-i",
+                    str(src),
+                    "-o",
+                    str(out),
+                    "-q",
+                ],
+                text=True,
+                capture_output=True,
+                env={**os.environ, "PYTHONPATH": "src"},
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            body = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(body["sentinels"]["n"], 201)
+        self.assertEqual(len(body["table_s1"]), 7)
 
 
 if __name__ == "__main__":
