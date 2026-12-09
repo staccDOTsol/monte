@@ -38,4 +38,5 @@ Keep these direct entrypoints working:
 - `scripts/research/kuru_xaut0usdc/fit_kuru_xaut0usdc_valuation.py`
 - `scripts/research/kuru_xaut0usdc/run_kuru_xaut0usdc_sims.py`
 - `scripts/research/the_book/score_side_pools.py`
+- `scripts/research/the_book/check_record_schema.py`
 - `scripts/signal_sampling/signal_viewer_sim.py`

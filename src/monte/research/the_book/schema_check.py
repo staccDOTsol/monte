@@ -7,7 +7,11 @@ The caller supplies the document. Chain RPC reads stay outside this module.
 
 from __future__ import annotations
 
+import argparse
+import json
 import re
+import sys
+from pathlib import Path
 from typing import Any
 
 
@@ -126,4 +130,36 @@ def validate_json_schema(
                 )
 
     return errors
+
+
+def schema_path(name: str) -> Path:
+    candidate = Path(name).expanduser()
+    if candidate.is_file():
+        return candidate
+    bundled = Path(__file__).resolve().parent / "schemas" / name
+    if bundled.is_file():
+        return bundled
+    raise FileNotFoundError(f"schema not found: {name}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Validate one JSON document against a bundled cold-record schema.
+
+    Research scripts call this function. It does not read a chain.
+    """
+    parser = argparse.ArgumentParser(
+        description="Validate a JSON document against a cold-record schema."
+    )
+    parser.add_argument("--schema", required=True, help="Schema filename or path")
+    parser.add_argument("--input", required=True, help="JSON document to check")
+    args = parser.parse_args(argv)
+    try:
+        schema = json.loads(schema_path(args.schema).read_text(encoding="utf-8"))
+        instance = json.loads(Path(args.input).expanduser().read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, FileNotFoundError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    errors = validate_json_schema(instance, schema)
+    print(json.dumps({"ok": not errors, "errors": errors}, indent=2))
+    return 0 if not errors else 1
 

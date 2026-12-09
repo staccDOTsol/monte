@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+import io
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from monte.research.the_book.schema_check import validate_json_schema
+from monte.research.the_book import validate_json_schema
+from monte.research.the_book.schema_check import main
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "src" / "monte" / "research" / "the_book" / "schemas"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -100,6 +107,65 @@ class ColdRecordSchemaTests(unittest.TestCase):
         instance["datasets"][0]["checks"] = [{"type": "not-a-check"}]
         errors = validate_json_schema(instance, schema)
         self.assertTrue(any("not in enum" in error for error in errors))
+
+    def test_script_accepts_a_hook_row_and_rejects_a_bad_fee(self) -> None:
+        schema_name = "hook_pool_matches.schema.json"
+        good = [
+            {
+                "block": 1,
+                "tx": "0x" + "ab" * 32,
+                "hook": "976be044",
+                "poolId": "0x" + "cd" * 32,
+                "c0": "0x" + "11" * 20,
+                "c1": "0x" + "22" * 20,
+                "fee": 3000,
+                "tickSp": 1,
+            }
+        ]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.json"
+            path.write_text(json.dumps(good), encoding="utf-8")
+            ok = self._run(
+                [
+                    "scripts/research/the_book/check_record_schema.py",
+                    "--schema",
+                    schema_name,
+                    "--input",
+                    str(path),
+                ]
+            )
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertTrue(json.loads(ok.stdout)["ok"])
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = main(["--schema", schema_name, "--input", str(path)])
+            self.assertEqual(code, 0)
+            self.assertTrue(json.loads(buf.getvalue())["ok"])
+            good[0]["fee"] = 2_000_000
+            path.write_text(json.dumps(good), encoding="utf-8")
+            bad = self._run(
+                [
+                    "scripts/research/the_book/check_record_schema.py",
+                    "--schema",
+                    schema_name,
+                    "--input",
+                    str(path),
+                ]
+            )
+        self.assertEqual(bad.returncode, 1, bad.stdout)
+        self.assertFalse(json.loads(bad.stdout)["ok"])
+
+    @staticmethod
+    def _run(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env["PYTHONPATH"] = "src"
+        return subprocess.run(
+            [sys.executable, *argv],
+            text=True,
+            capture_output=True,
+            env=env,
+            check=False,
+        )
 
 
 if __name__ == "__main__":
