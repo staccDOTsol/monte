@@ -810,6 +810,10 @@ impl HistoricalMarketDataReader {
                     continuation.as_deref_mut(),
                 )
             }
+            "ORCA" | "RAYDIUM" | "METEORA" | "JUPITER" => crate::solana_capture::load_packets(
+                &self.market_data_root, instrument, start_ns, end_ns, require_end_coverage,
+                continuation.as_deref_mut(),
+            ),
             other => bail!("unsupported historical market data exchange {other}"),
         }?;
         // Archives hold decoded venue quantities; convert once per instrument load.
