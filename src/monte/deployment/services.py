@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 from pathlib import PurePosixPath
+import re
 import shlex
 from typing import Any
 
@@ -59,6 +60,8 @@ DEFAULT_AVRO_CODEC = "zstandard"
 DEFAULT_VIEWER_BIND = "127.0.0.1:8787"
 DEFAULT_VIEWER_NATS_URL = "nats://127.0.0.1:4222"
 DEFAULT_VIEWER_SUBJECTS = ("md.*.*.*",)
+WALLET_LOCK_DIR = "/run/monte-wallets"
+WALLET_LOCK_TMPFILES_NAME = "monte-wallets.conf"
 
 
 @dataclass(frozen=True)
@@ -83,9 +86,9 @@ VIEWER_MEMORY_MAX = "2G"
 @dataclass(frozen=True)
 class ViewerService:
     """The browser viewer. It reads NATS, serves HTTP, and sends strategy
-    controls (mode, drawdown limits, high-water mark reset) to running bots,
-    so it is not read-only. It places no orders and can be restarted on its
-    own."""
+    controls (mode, drawdown limits, high-water mark reset) to running strategy
+    processes, so it is not read-only unless ``read_only`` is set. It places no
+    orders and can be restarted on its own."""
 
     enabled: bool = False
     bind: str = DEFAULT_VIEWER_BIND
@@ -97,6 +100,7 @@ class ViewerService:
     strategy_subjects: tuple[str, ...] = ()
     book_depth: int | None = None
     allowed_origins: tuple[str, ...] = ()
+    read_only: bool = False
 
     @property
     def unit_name(self) -> str:
@@ -278,6 +282,12 @@ def generate_deployment(config: DeploymentConfig, output_dir: str | Path) -> lis
     env_path.write_text(env_example(config), encoding="utf-8")
     written.append(env_path)
 
+    tmpfiles_dir = env_dir / "tmpfiles.d"
+    tmpfiles_dir.mkdir(parents=True, exist_ok=True)
+    tmpfiles_path = tmpfiles_dir / WALLET_LOCK_TMPFILES_NAME
+    tmpfiles_path.write_text(wallet_lock_tmpfiles(config), encoding="utf-8")
+    written.append(tmpfiles_path)
+
     readme_path = output_dir / "README.md"
     readme_path.write_text(bundle_readme(config), encoding="utf-8")
     written.append(readme_path)
@@ -377,6 +387,20 @@ def validate_deployment(
     return errors
 
 
+_ACCOUNT_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")
+
+
+def wallet_lock_tmpfiles(config: DeploymentConfig) -> str:
+    """systemd-tmpfiles.d entry provisioning the wallet lock directory at boot."""
+    for field, value in (("user", config.user), ("group", config.group)):
+        if not _ACCOUNT_NAME.fullmatch(value):
+            raise ValueError(
+                f"invalid {field} {value!r} for {WALLET_LOCK_TMPFILES_NAME}: "
+                f"must match {_ACCOUNT_NAME.pattern}"
+            )
+    return f"d {WALLET_LOCK_DIR} 0700 {config.user} {config.group} -\n"
+
+
 def recorder_unit(config: DeploymentConfig, service: RecorderService) -> str:
     lines = [
         "[Unit]",
@@ -387,6 +411,7 @@ def recorder_unit(config: DeploymentConfig, service: RecorderService) -> str:
         "[Service]",
         f"User={config.user}",
         f"Group={config.group}",
+        "UMask=0077",
         f"WorkingDirectory={config.repo_path}",
         f"EnvironmentFile={config.env_file}",
         f"Environment=MARKET_DATA_ROOT={config.market_data_root}",
@@ -448,9 +473,16 @@ def viewer_unit(config: DeploymentConfig) -> str:
             "Environment=LIVE_VIEWER_ALLOWED_ORIGINS="
             f"{','.join(viewer.allowed_origins)}"
         )
+    if viewer.read_only:
+        lines.append("Environment=LIVE_VIEWER_READ_ONLY=true")
+    exec_start = f"{config.repo_path}/target/release/live_viewer"
+    if viewer.read_only:
+        # systemd applies EnvironmentFile= after Environment=, so the CLI flag
+        # ensures a stale value in monte.env cannot silently re-enable control.
+        exec_start += " --read-only"
     lines.extend(
         [
-            f"ExecStart={config.repo_path}/target/release/live_viewer",
+            f"ExecStart={exec_start}",
             "Restart=always",
             "RestartSec=5",
             "KillSignal=SIGINT",
@@ -487,10 +519,12 @@ def catalog_upload_script(config: DeploymentConfig) -> str:
             "",
             f'if [ -n "${{{DEFAULT_MARKET_DATA_SEGMENTS_DATABASE_URL_ENV}:-}}" ]; then',
             f"  {shlex.quote(config.python_bin)} scripts/market_data/sync.py upload-db \\",
+            '    --market-data-root "$MARKET_DATA_ROOT" \\',
             '    --remote "$REMOTE" \\',
             f"    --colo {shlex.quote(config.colo)} \\",
             f"    --table-name {shlex.quote(DEFAULT_MARKET_DATA_SEGMENTS_TABLE)} \\",
             f"    --rclone-bin {shlex.quote(config.rclone_bin)} \\",
+            "    --verify-local-sha256 \\",
             "    --execute",
             "else",
             f"  {shlex.quote(config.python_bin)} scripts/market_data/catalog.py build \\",
@@ -671,15 +705,25 @@ def bundle_readme(config: DeploymentConfig) -> str:
         if config.market_stats_job.enabled
         else ""
     )
-    viewer_note = (
-        f"\nEnable `{config.viewer_service.unit_name}` to serve the browser viewer "
-        f"on `{config.viewer_service.bind}`. It is not read-only: anyone who can "
-        "reach its port can change running strategies' modes and drawdown limits, "
-        "so keep it on loopback or behind an authenticating proxy. It can be "
-        "restarted without affecting recording or trading.\n"
-        if config.viewer_service.enabled
-        else ""
-    )
+    if config.viewer_service.enabled:
+        if config.viewer_service.read_only:
+            viewer_note = (
+                f"\nEnable `{config.viewer_service.unit_name}` to serve the browser viewer "
+                f"on `{config.viewer_service.bind}` in read-only mode "
+                "(`LIVE_VIEWER_READ_ONLY=true`, `--read-only`): it refuses strategy "
+                "control requests and can be restarted without affecting recording or "
+                "trading.\n"
+            )
+        else:
+            viewer_note = (
+                f"\nEnable `{config.viewer_service.unit_name}` to serve the browser viewer "
+                f"on `{config.viewer_service.bind}`. It is not read-only: anyone who can "
+                "reach its port can change running strategies' modes and drawdown limits, "
+                "so keep it on loopback or behind an authenticating proxy. It can be "
+                "restarted without affecting recording or trading.\n"
+            )
+    else:
+        viewer_note = ""
     return f"""# monte Deployment Bundle
 
 Generated files for installing monte recorders on a host.
@@ -693,6 +737,8 @@ sudo cp etc/monte.env.example {config.env_file}
 sudo cp systemd/*.service systemd/*.timer /etc/systemd/system/
 sudo install -d {config.recorded_instruments_dir}
 sudo cp etc/recorded-instruments/*.json {config.recorded_instruments_dir}/  # if any unit lists its instruments
+sudo install -D -m 0644 etc/tmpfiles.d/{WALLET_LOCK_TMPFILES_NAME} /etc/tmpfiles.d/{WALLET_LOCK_TMPFILES_NAME}
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/{WALLET_LOCK_TMPFILES_NAME}
 sudo systemctl daemon-reload
 sudo systemctl enable --now monte-spool-ingest.timer
 sudo systemctl enable --now monte-catalog-upload.timer
@@ -858,6 +904,9 @@ def _viewer_service_from_dict(data: Any) -> ViewerService:
     if not isinstance(data, dict):
         raise ValueError("viewer_service must be a JSON object")
     book_depth = data.get("book_depth")
+    read_only = data.get("read_only", False)
+    if not isinstance(read_only, bool):
+        raise ValueError("viewer_service.read_only must be a boolean")
     return ViewerService(
         enabled=bool(data.get("enabled", False)),
         bind=str(data.get("bind", DEFAULT_VIEWER_BIND)),
@@ -872,6 +921,7 @@ def _viewer_service_from_dict(data: Any) -> ViewerService:
         allowed_origins=_string_tuple(
             data.get("allowed_origins"), "viewer_service.allowed_origins", ()
         ),
+        read_only=read_only,
     )
 
 

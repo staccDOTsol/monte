@@ -3,7 +3,7 @@
 An open-source Rust and Python framework for recording market data, researching
 microstructure signals, running queue-accurate simulations, and operating live
 algorithmic trading strategies across centralized exchanges and on-chain order
-books. The source code is available on [GitHub](https://github.com/monad-xyz/monte).
+books. The source code is available on [GitHub](https://github.com/monad-xyz/monte), and user discussion happens in the [Telegram group](https://t.me/monte_users).
 
 **One code path from tick replay to live trading:** Rust runs market data,
 Signals, simulation, and live execution. Python builds deterministic JSON
@@ -57,8 +57,8 @@ and process layout.
 | Kuru (KURU2) | [✓](venues/market-data/kuru2.md) | [✓](venues/order-entry/kuru2.md) | Monad | Spot | Order by order |
 | HelloTrade | [✓](venues/market-data/hellotrade.md) | [✓](venues/order-entry/hellotrade.md) | Monad | Perpetual | Levels |
 | Crystal | [✓](venues/market-data/crystal.md) | [✓](venues/order-entry/crystal.md) | Monad | Spot | Order by order |
-| Uniswap v3 (UNIV3) | [✓](venues/market-data/univ3.md) |  | Monad | Spot (AMM) | Levels, drawn from each pool |
-| Uniswap v4 (UNIV4) | [✓](venues/market-data/univ4.md) |  | Monad | Spot (AMM) | Levels, drawn from each pool |
+| Uniswap v3 (UNIV3) | [✓](venues/market-data/univ3.md) | [✓](venues/order-entry/univ3.md) | Monad | Spot (AMM) | Levels, drawn from each pool |
+| Uniswap v4 (UNIV4) | [✓](venues/market-data/univ4.md) | [✓](venues/order-entry/univ4.md) | Monad | Spot (AMM) | Levels, drawn from each pool |
 | Hyperliquid | [✓](venues/market-data/hyperliquid.md) | [✓](venues/order-entry/hyperliquid.md) | Hyperliquid | Perpetual | Levels |
 | Lighter | [✓](venues/market-data/lighter.md) | [✓](venues/order-entry/lighter.md) | Lighter | Perpetual | Levels |
 | Binance | [✓](venues/market-data/binance.md) | [✓](venues/order-entry/binance.md) | Off-chain | Spot, perpetual | Levels |

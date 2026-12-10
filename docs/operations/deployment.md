@@ -491,6 +491,7 @@ Defined by `NATIVE_ID_RECORDERS` in
 | `monte-hourly-market-stats.timer` | Hourly stats on Data Dashboard | When `market_stats_job.enabled` and host `market_stats_job` is unset/true |
 | `monte-live-viewer.service` | LiveViewer | When `viewer_service.enabled` |
 | `/etc/needrestart/conf.d/monte.conf` | Prevent OS upgrades from restarting `monte-*` | Yes, where `needrestart` is installed |
+| `/etc/tmpfiles.d/monte-wallets.conf` | Provision `/run/monte-wallets` (`0700 monte:monte`) at boot | Yes, and applied immediately via `systemd-tmpfiles --create` |
 
 - The minimum needed to record is the env file, recorders, and spool ingestion.
   The Data Dashboard reads locally finalized segments from Postgres without
@@ -506,12 +507,13 @@ Defined by `NATIVE_ID_RECORDERS` in
 Set `viewer_service.enabled: true` in `production-services.json` to generate
 `monte-live-viewer.service`.
 
-- **Not read-only:** anyone reaching its HTTP port can send strategy controls
-  (mode, drawdown limits, high-water mark reset). Keep it bound to loopback or
-  behind an authenticating proxy.
-- **Behind a proxy:** forward the browser's original `Host` header or list the
-  proxy origin in `viewer_service.allowed_origins`; otherwise requests carrying
-  an `Origin` header receive `403`.
+- **Not read-only by default:** anyone reaching its HTTP port can send strategy
+  controls (mode, drawdown limits, high-water mark reset) unless
+  `viewer_service.read_only: true` is set. Keep it bound to loopback or behind
+  an authenticating proxy.
+- **Behind a proxy:** list the proxy origin in `viewer_service.allowed_origins`
+  (otherwise requests with a non-loopback `Host` receive `421` and requests
+  carrying a proxy `Origin` receive `403`).
 - **Independent restarts:** restarting LiveViewer does not affect recorders or
   strategies:
 
@@ -522,11 +524,20 @@ Set `viewer_service.enabled: true` in `production-services.json` to generate
 
 - **Memory cap:** the unit sets `MemoryMax=2G` so a runaway viewer is restarted
   by systemd without starving co-located recorders.
-- **Config mapping:** `subjects`, `bind`, `book_depth`, and `allowed_origins`
-  map to `LIVE_VIEWER_*` env vars, and `nats_url` maps to `NATS_URL`. Leave
-  `strategy_subjects` unset unless overriding defaults (validation rejects a
-  list that omits `strategy.*.log`). The binary refuses to start if legacy
-  `MARKET_DATA_VIEWER_*` variables are set.
+- **Config mapping:** `subjects`, `bind`, `book_depth`, `allowed_origins`, and
+  `read_only` map to `LIVE_VIEWER_*` env vars, and `nats_url` maps to
+  `NATS_URL`. Set `viewer_service.read_only: true` (`LIVE_VIEWER_READ_ONLY=true`
+  and `--read-only`) when the managed viewer should refuse strategy control
+  requests. If binding a non-loopback address without read-only mode, set
+  `LIVE_VIEWER_CONTROL_TOKEN` in `/etc/monte/monte.env` (never in
+  `production-services.json`, since systemd units are `0644`); explicit tokens
+  are never embedded in the served HTML, so browser controls require the
+  authenticating reverse proxy to inject `X-Control-Token` (or direct HTTP
+  clients passing the header). Leave `strategy_subjects` unset unless
+  overriding defaults (validation rejects a list that omits `strategy.*.log`).
+  The binary refuses to start if legacy `MARKET_DATA_VIEWER_*` variables are
+  set, or if bound to a non-loopback address without read-only mode or
+  `LIVE_VIEWER_CONTROL_TOKEN`.
 
 For flags and UI usage, see [LiveViewer](../core-workflow/live-viewer/README.md).
 
@@ -543,9 +554,9 @@ never executes code from the checkout or installs from `monte`-writable paths
   (`/tmp/monte-deploy-<random>`) on the target host. Uploaded configs are
   deleted immediately after install whether or not the step succeeds.
 - Before installing, `root` takes ownership (`chown -R root:root`), installs
-  each unit, script, and recorded-instruments file by exact name (never by
-  glob), and deletes the staging directory. Non-plain recorder unit names fail
-  before anything runs.
+  each unit, script, `tmpfiles.d` config, and recorded-instruments file by exact
+  name (never by glob), and deletes the staging directory. Non-plain recorder
+  unit names fail before anything runs.
 - `ship-release.py` stages release bundles the same way and feeds them to `monte`
   over stdin.
 

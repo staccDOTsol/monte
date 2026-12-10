@@ -24,7 +24,7 @@ use crate::live_session::{
     Interrupt, SessionEnd, Socket, connect, disconnected, fatal, next_json, read_frame, send_text,
     spawn_session_with, within,
 };
-use crate::resting_at_startup::{RestingAtStartup, cancel_resting_at_startup};
+use crate::resting_at_startup::{RestingAtStartup, RestingOrders, cancel_resting_at_startup};
 use crate::worker::{
     COMMAND_CAPACITY, UntimedRequests, WorkerCommand, WorkerOutput, WorkerVenue, now_timestamp_ns,
 };
@@ -269,23 +269,27 @@ struct RestingBinanceOrders<'a> {
 impl RestingAtStartup for RestingBinanceOrders<'_> {
     type Order = u64;
 
-    fn resting_orders(&mut self) -> Result<Vec<u64>, ExecutionError> {
+    fn resting_orders(&mut self) -> Result<RestingOrders<u64>, ExecutionError> {
         let all = self
             .runtime
             .block_on(self.rest.all_open_orders())
             .map_err(ExecutionError::new)?;
         let mut own = Vec::new();
+        let mut other_market = None;
         for (symbol, oid) in all {
             if symbol != self.rest.symbol() {
-                return Err(ExecutionError::new(format!(
-                    "Binance {} account has an open order (orderId={oid}) in another market \
-                     {symbol}; refuse to start on a shared or misconfigured account",
-                    self.rest.category().as_str()
-                )));
+                if other_market.is_none() {
+                    other_market = Some(ExecutionError::new(format!(
+                        "Binance {} account has an open order (orderId={oid}) in another market \
+                         {symbol}; refuse to start on a shared or misconfigured account",
+                        self.rest.category().as_str()
+                    )));
+                }
+                continue;
             }
             own.push(oid);
         }
-        Ok(own)
+        Ok(RestingOrders::with_other_market(own, other_market))
     }
 
     fn cancel(&mut self, _orders: &[u64]) -> Result<(), ExecutionError> {
@@ -332,10 +336,8 @@ impl Session {
         }
         match end {
             SessionEnd::Shutdown => {
-                if self.orders.has_open_orders() {
-                    if let Err(error) = self.rest.cancel_all_open_orders().await {
-                        eprintln!("Binance shutdown cancel_all_open_orders failed: {error}");
-                    }
+                if let Err(error) = self.rest.cancel_all_open_orders().await {
+                    eprintln!("Binance shutdown cancel_all_open_orders failed: {error}");
                 }
                 self.untimed.drain(&self.output);
             }
@@ -644,6 +646,9 @@ impl Session {
                         if !events.is_empty() {
                             self.output.emit_all(events);
                         }
+                        if let Some(reason) = self.orders.take_needs_recovery() {
+                            return Some(disconnected(reason));
+                        }
                         None
                     }
                 }
@@ -685,6 +690,9 @@ impl Session {
                 Ok(events) => {
                     if !events.is_empty() {
                         self.output.emit_all(events);
+                    }
+                    if let Some(reason) = self.orders.take_needs_recovery() {
+                        return Some(disconnected(reason));
                     }
                 }
                 Err(error) => return Some(fatal(error)),

@@ -8,11 +8,26 @@
   0 to 3 are Lighter's apps') and put its private key in the venue's
   `private_key_env`. Its transaction nonces are one sender's: the wallet lock
   keeps a second process off the key and the account.
-- **Trade on a Premium account.** Premium (0.4 bps maker / 2.8 bps taker,
-  4,000 sends/min, zero cancel delay) is assumed by the defaults; Standard
-  accounts are capped at 60 REST req/min with a 300 ms cancel/taker delay.
-  Switch tier in the app or via `changeAccountTier`
+- **Trade on a Premium account, and mind the Volume Quota.** Premium
+  (0.4 bps maker / 2.8 bps taker, 4,000–72,000 sends/min, zero cancel delay)
+  is assumed by the defaults; Standard accounts are capped at 60 REST req/min
+  with a 300 ms cancel/taker delay. Switch tier in the app or via
+  `changeAccountTier`
   ([fees and tiers](https://docs.lighter.xyz/trading/trading-fees)).
+  On Plus and Premium/Advanced accounts, the per-minute limit is not the real
+  limit: every `CreateOrder`, `ModifyOrder`, `CancelAllOrders`, and
+  `CreateGroupedOrders` spends 1 unit of
+  [Volume Quota](https://docs.lighter.xyz/developers/reference/volume-quota)
+  (single-order `CancelOrder` is free with no rate limit, and one `sendTx`
+  every 15 s is free). New accounts start at 1,000 quota (switching from
+  Standard resets the L1 address to 1,000); quota does not expire and is
+  shared across all sub-accounts under the same L1 address. Fills earn quota
+  back at 1 per 1 USD traded on most markets (including MON and USDC spot) and
+  1 per 2 USD on default markets (BTC, ETH, SOL, major stocks/indices/FX), up
+  to 15,000,000; quota can also be bought via `POST /api/v1/buyVolumeQuota`
+  at 0.0005 USDC per quota (500 USDC per 1,000,000) up to a 30,000,000
+  balance.
+  A quoter that requotes far more than it trades will run dry.
 - **No modify.** A Quoter reprices with a cancel and a new order; the
   key's transactions run in nonce order, so the cancel can go before the
   order is acknowledged and never overtake it.
@@ -56,13 +71,21 @@ Market data: [Lighter Market Data](../market-data/lighter.md).
   is accepted at once: neither the order nor its cancel is sent, which saves
   nonces and REST budget. A batch counts as one request against the
   account's REST budget.
-- **Speed bumps**: the whole batch waits for its slowest transaction, and a
-  post-only order sent after a cancel waits for it. On Premium neither waits;
-  on a Standard account a reprice lands 300 ms after it is sent.
+- **Speed bumps**: the whole batch waits for its slowest transaction, and
+  transactions on an API key execute in nonce order. On a Premium account,
+  cancels and post-only orders have a 0 ms speed bump while taking orders
+  (IOC, market, non-post-only GTC) wait 140 ms; on a Standard or Plus account,
+  cancels and taking orders wait 300 ms while post-only orders wait 0 ms, so a
+  reprice lands 300 ms after it is sent.
+- **Single API key**: the adapter uses one API key per venue instance, so a
+  taking order head-of-line blocks any cancel or post-only order sent behind
+  it on the same key. Lighter supports separate API keys for independent
+  workloads (and `setMakerOnlyApiKeys` on Premium to skip the speed-bump queue
+  entirely); multi-key routing is not implemented in this adapter.
 - **No modify.** `price_change_mode: modify` is refused: the adapter sends
   no modify. `ModifyOrder` keeps the order's index rather than giving the
   new order its own, which the order manager's parent and child need, and on
-  a Standard account it waits as long as a cancel.
+  a Standard or Plus account it waits as long as a cancel.
 - **`post_only` Quoters** send post-only orders; resting orders need not be
   post-only. A post-only order that would cross is cancelled by the matching
   engine (`canceled-post-only`): a rejection, counted toward the
@@ -83,9 +106,10 @@ Market data: [Lighter Market Data](../market-data/lighter.md).
   `send_done_ts`; see
   [Latency Timestamps](../../core-workflow/post-trade-analysis.md#latency-timestamps)),
   so the strategy writes it once the batch is answered.
-- **Nothing else paces sends**: one over the account's rate limit (HTTP 429)
-  is rejected as `rate_limited`, which backs the strategy off the venue
-  rather than stopping it.
+- **Nothing else paces sends**: one over the account's rate limit or Volume
+  Quota (error code `23000` on WebSocket, or HTTP 429 on REST) is rejected as
+  `rate_limited`, which backs the strategy off the venue rather than stopping
+  it.
 
 ## Fills and Fees
 
@@ -99,8 +123,11 @@ Market data: [Lighter Market Data](../market-data/lighter.md).
   reported as an expiry.
 - **Fees** come from each trade's maker or taker rate (in millionths) times
   its notional, so there is no fee config: `maker_fee_bps` or
-  `taker_fee_bps` is refused. A simulation defaults to a Premium account's
-  0.4 / 2.8 bps; a Standard account pays none.
+  `taker_fee_bps` is refused. Simulations assume `account_type: "premium"` by
+  default (0.4 / 2.8 bps, with a +140 ms offset on taking orders added on top
+  of configured base latencies); set `account_type` to `"standard"` (0 / 0 bps,
+  +300 ms offset on cancels and taking orders) or `"plus"` (1.5 / 1.5 bps,
+  +300 ms offset on cancels and taking orders) to model those tiers.
 
 ## Position and Margin
 
@@ -161,7 +188,8 @@ Shutdown:
     the nonce again.
   - One applied with an error (a duplicate client order index, an invalid
     price) consumed its nonce and rejects its order.
-  - Rate limits: HTTP 429 is `rate_limited`, which backs the strategy off.
+  - Rate limits and Volume Quota: error code `23000` (WebSocket) and HTTP 429
+    (REST) are `rate_limited`, which backs the strategy off.
 - **Fatal**, since the position may no longer match the venue: a fill the
   strategy did not place, a liquidation or deleverage of the account (a
   fill against another account's liquidation is an ordinary fill), an

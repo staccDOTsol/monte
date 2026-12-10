@@ -55,6 +55,7 @@ files).
 | `/data/post_trade/<strategy name>/` | `monte:monte` | `0750` | The strategy process adds group read and traverse when it opens a run. |
 | Post-trade and strategy log files in it | `monte:monte` | `0640` | The strategy process adds group read when it creates each file. |
 | `/etc/systemd/system/monte-*.service` | `root:root` | `0644` | Units hold no secrets; operators read them to see how a strategy runs. |
+| `/run/monte-wallets` | `monte:monte` | `0700` | Wallet and account locks, provisioned at boot by `/etc/tmpfiles.d/monte-wallets.conf`. |
 
 - A `runtime.json` must not hold secrets, which is what lets it be `0640`.
   Keys and RPC credentials go in `secrets.env` only; see
@@ -85,7 +86,7 @@ ExecStart=/srv/monte/target/release/monte_bot \
   --config /data/runtime/<strategy>/<id>/runtime.json \
   --strategy /data/runtime/<strategy>/<id>/strategy.json \
   --secrets-env /data/runtime/<strategy>/<id>/secrets.env \
-  --prod-strategy-id <id> --live --nats-url nats://127.0.0.1:4222
+  --prod-strategy-id <id> --live
 Restart=no
 KillSignal=SIGINT
 TimeoutStopSec=60
@@ -93,6 +94,11 @@ TimeoutStopSec=60
 [Install]
 WantedBy=multi-user.target
 ```
+
+- Pass `NATS_URL` via an `EnvironmentFile` drop-in (see
+  [NATS authentication](nats-server.md#client-credentials)), not `--nats-url` on
+  `ExecStart=` (a CLI flag leaks credentials in `ps` and overrides
+  `EnvironmentFile`).
 
 - `User` and `Group` are the service user, so the strategy reads its
   `0600` secrets and writes its records as `monte`.
@@ -137,7 +143,7 @@ install -o monte -g monte -m 0600 secrets.env "$dir/secrets.env"   # secrets onl
 
 ```sh
 id <operator>                                  # lists the monte group
-stat -c '%A %U:%G %n' /data/runtime/*/ /data/runtime/*/*/* /data/post_trade/*/*
+stat -c '%A %U:%G %n' /run/monte-wallets /data/runtime/*/ /data/runtime/*/*/* /data/post_trade/*/*
 grep -L '^UMask=0077' /etc/systemd/system/monte-strategy-*.service
 ```
 

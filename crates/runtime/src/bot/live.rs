@@ -24,21 +24,17 @@ pub(super) trait LiveVenue: ExecutionVenue + Sized {
         packet: &MarketDataPacket,
     ) -> Result<Vec<StrategyEngineOrderEventCycle>, CliError>;
 
+    /// Publish strategy positions and open orders to venues with background reconciliation.
+    fn sync_positions(&mut self, _engine: &StrategyEngine) {}
     /// Called as graceful shutdown starts, before its cancels.
     fn begin_shutdown(&mut self) {}
-
     /// Added to the shutdown line when shutdown left something undone, such
     /// as a venue that failed while its cancels went out.
-    fn shutdown_summary(&self) -> Option<String> {
-        None
-    }
-
+    fn shutdown_summary(&self) -> Option<String> { None }
     /// The venue's last step of a graceful shutdown, after the strategy's own
     /// cancels: cancel whatever the account still rests that the strategy
     /// does not know of. Returns a summary for the shutdown line, if it ran.
-    fn sweep_after_shutdown(&mut self) -> Result<Option<String>, CliError> {
-        Ok(None)
-    }
+    fn sweep_after_shutdown(&mut self) -> Result<Option<String>, CliError> { Ok(None) }
 }
 
 /// Run a live venue: NATS market data in, venue orders out, until a signal,
@@ -587,6 +583,7 @@ fn drain_venue<V: LiveVenue>(
             .poll_venue()
             .map_err(|error| CliError::Live(format!("{error:?}")))?;
         if cycles.is_empty() {
+            runtime.runner.venue.sync_positions(&runtime.runner.engine);
             return Ok(took_events);
         }
         took_events = true;
@@ -623,134 +620,9 @@ fn drain_controls<V: LiveVenue>(
     }
 }
 
-/// How long an order may wait in `PendingFill` before its fill is treated as
-/// missed. A picked-off order's fill arrives once market data catches up;
-/// KURU2's feed has lagged receipts by 16 s.
-const FILL_UNCONFIRMED_SHUTDOWN: Duration = Duration::from_secs(60);
-
-/// Escalate an order whose cancel keeps being rejected: graceful shutdown at 3
-/// rejects, an immediate stop at 6. Batch rollbacks do not count, and neither
-/// do rejects because the order already filled: it was picked off, waits in
-/// `PendingFill`, and its fill is on the way. If it is still waiting 60 s
-/// after that reject, the fill was missed and the position is wrong: graceful
-/// shutdown. A venue's rate limit does not count either: the strategy's
-/// rate-limit backoff delays the venue's cancels and stops the strategy if
-/// the venue keeps refusing them.
-#[derive(Default)]
-pub(super) struct CancelRejectPolicy {
-    pub(super) counts: BTreeMap<InternalOrderId, usize>,
-    /// When each order was refused as already filled, until it leaves
-    /// `PendingFill`.
-    filled_unconfirmed_since: BTreeMap<InternalOrderId, Instant>,
-    shutdown_reason: Option<String>,
-    stop_internal_order_id: Option<InternalOrderId>,
-}
-
-impl CancelRejectPolicy {
-    pub(super) fn record_cycles(&mut self, cycles: &[StrategyEngineOrderEventCycle]) {
-        for cycle in cycles {
-            if let Some(event) = cycle.applied_order_event.as_ref() {
-                self.record_applied_order_event(event);
-            }
-        }
-    }
-
-    pub(super) fn record_applied_order_event(&mut self, event: &OrderEvent) {
-        match event {
-            OrderEvent::CancelRejected {
-                reason: RejectReason::BatchRolledBack | RejectReason::RateLimited(_),
-                ..
-            } => {}
-            OrderEvent::CancelRejected {
-                internal_order_id,
-                reason: RejectReason::OrderAlreadyFilled,
-                ..
-            } => {
-                self.filled_unconfirmed_since
-                    .entry(internal_order_id.clone())
-                    .or_insert_with(instant_now);
-            }
-            OrderEvent::CancelRejected {
-                internal_order_id, ..
-            } => {
-                let count = self.counts.entry(internal_order_id.clone()).or_default();
-                *count += 1;
-                if *count == 3 && self.shutdown_reason.is_none() {
-                    eprintln!(
-                        "live cancel rejected 3 times for {internal_order_id}; requesting graceful shutdown"
-                    );
-                    self.shutdown_reason = Some(format!(
-                        "cancel_rejected_threshold internal_order_id={internal_order_id} rejects=3"
-                    ));
-                }
-                if *count >= 6 && self.stop_internal_order_id.is_none() {
-                    eprintln!(
-                        "live cancel rejected 6 times for {internal_order_id}; stopping immediately"
-                    );
-                    self.stop_internal_order_id = Some(internal_order_id.clone());
-                }
-            }
-            OrderEvent::CancelAccepted {
-                internal_order_id, ..
-            }
-            | OrderEvent::Expired {
-                internal_order_id, ..
-            }
-            | OrderEvent::Rejected {
-                internal_order_id, ..
-            } => {
-                self.counts.remove(internal_order_id);
-            }
-            _ => {}
-        }
-    }
-
-    /// Request a graceful shutdown if an order refused as already filled has
-    /// waited `FILL_UNCONFIRMED_SHUTDOWN` without its fill. `pending_fill`
-    /// says whether an order is still waiting; one that is not, filled or
-    /// otherwise, is forgotten. Run on every loop pass, since a missed fill
-    /// sends nothing that would wake the policy.
-    pub(super) fn check_filled_unconfirmed(
-        &mut self,
-        now: Instant,
-        pending_fill: impl Fn(&InternalOrderId) -> bool,
-    ) {
-        self.filled_unconfirmed_since
-            .retain(|internal_order_id, _| pending_fill(internal_order_id));
-        if self.shutdown_reason.is_some() {
-            return;
-        }
-        let Some(internal_order_id) = self
-            .filled_unconfirmed_since
-            .iter()
-            .find(|(_, since)| now.saturating_duration_since(**since) >= FILL_UNCONFIRMED_SHUTDOWN)
-            .map(|(internal_order_id, _)| internal_order_id.clone())
-        else {
-            return;
-        };
-        eprintln!(
-            "live cancel of {internal_order_id} refused as already filled 60s ago and its fill has not arrived; requesting graceful shutdown"
-        );
-        self.shutdown_reason = Some(format!(
-            "fill_unconfirmed internal_order_id={internal_order_id} seconds=60"
-        ));
-    }
-
-    pub(super) fn take_shutdown_reason(&mut self) -> Option<String> {
-        self.shutdown_reason.take()
-    }
-
-    pub(super) fn stop_reason(&self) -> Option<String> {
-        self.stop_internal_order_id
-            .as_ref()
-            .map(|internal_order_id| {
-                format!(
-                    "cancel_rejected_limit internal_order_id={} rejects=6",
-                    internal_order_id
-                )
-            })
-    }
-}
+#[path = "cancel_reject_policy.rs"]
+mod cancel_reject_policy;
+pub(super) use cancel_reject_policy::CancelRejectPolicy;
 
 pub(super) type LiveRunner<V> = StrategyRunner<V, RuntimePostTradeSink>;
 
@@ -938,9 +810,9 @@ impl<V: LiveVenue> LiveRuntime<V> {
             );
             self.record_market_cycles(&cycles);
         }
-        self.feed_silence.heard(
+        self.feed_silence.heard_envelope(
             &self.runner.engine.market_data,
-            &envelope.meta.instrument,
+            &envelope,
             now,
         );
         let Some(packet) = envelope.packet else {
@@ -969,9 +841,12 @@ impl<V: LiveVenue> LiveRuntime<V> {
         // Marked before the packet is applied, so data the strategy cannot
         // trust never prices an order, and recovering releases the hold in the
         // same cycle.
-        // A snapshot the filter below drops as not from its recorder says
-        // nothing true about the feed's age, so it is left out.
-        let age_change = match is_unexpected_snapshot(&packet, &self.runner.engine.market_data) {
+        // A snapshot the filter below drops as not from its recorder, or a
+        // repeated/older off-chain timestamp (such as a synthetic minute book
+        // image), says nothing new about feed freshness, so it is left out.
+        let age_change = match !self.feed_silence.last_envelope_was_new(packet.instrument())
+            || is_unexpected_snapshot(&packet, &self.runner.engine.market_data)
+        {
             true => None,
             false => update_feed_age(&mut self.runner.engine.market_data, &packet, envelope, now),
         };

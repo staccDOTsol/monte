@@ -84,6 +84,7 @@ class DeploymentServicesTests(unittest.TestCase):
                 encoding="utf-8"
             )
             self.assertIn("ExecStart=/srv/monte/target/release/coinbase_recorder", unit)
+            self.assertIn("\nUMask=0077\n", unit)
             self.assertNotIn("MARKET_DATA_CONFIG", unit)
             self.assertIn("Environment=MARKET_DATA_SEGMENT_SPOOL=/data/monte-segment-spool", unit)
             self.assertIn("Environment=RUN_SECONDS=60", unit)
@@ -111,12 +112,33 @@ class DeploymentServicesTests(unittest.TestCase):
                 self.assertIn(path, written)
                 self.assertEqual(path.read_text(encoding="utf-8"), contents)
 
+            tmpfiles = root / "etc" / "tmpfiles.d" / "monte-wallets.conf"
+            self.assertIn(tmpfiles, written)
+            self.assertEqual(
+                tmpfiles.read_text(encoding="utf-8"),
+                "d /run/monte-wallets 0700 monte monte -\n",
+            )
+            for bad_field, bad_val in (
+                ("user", ""),
+                ("user", "-"),
+                ("user", "monte\nL /etc/shadow"),
+                ("group", "monte wheel"),
+            ):
+                bad_config = DeploymentConfig.from_dict(
+                    {"repo_path": "/srv/monte", "colo": "fal", bad_field: bad_val}
+                )
+                with self.assertRaises(ValueError):
+                    generate_deployment(bad_config, Path(tmp) / f"bad-{bad_field}")
+
             upload_script = (root / "bin" / "monte-catalog-upload.sh").read_text(
                 encoding="utf-8"
             )
             self.assertIn("scripts/market_data/catalog.py build", upload_script)
             self.assertNotIn("ingest-spool", upload_script)
-            self.assertIn("scripts/market_data/sync.py upload-db", upload_script)
+            upload_db_branch = upload_script.split("\nelse\n", 1)[0]
+            self.assertIn("scripts/market_data/sync.py upload-db", upload_db_branch)
+            self.assertIn('--market-data-root "$MARKET_DATA_ROOT"', upload_db_branch)
+            self.assertIn("--verify-local-sha256", upload_db_branch)
             self.assertIn("scripts/market_data/sync.py upload", upload_script)
             self.assertIn("REMOTE=hetzner:your-bucket-name", upload_script)
             self.assertIn("--closed-only", upload_script)
@@ -1287,6 +1309,7 @@ WantedBy=multi-user.target
                     "strategy_subjects": ["strategy.*.status", "strategy.*.log"],
                     "book_depth": 25,
                     "allowed_origins": ["https://viewer.example.com"],
+                    "read_only": True,
                 },
             }
         )
@@ -1306,10 +1329,41 @@ WantedBy=multi-user.target
             "Environment=LIVE_VIEWER_ALLOWED_ORIGINS=https://viewer.example.com",
             unit,
         )
+        self.assertIn("Environment=LIVE_VIEWER_READ_ONLY=true", unit)
+        self.assertIn("ExecStart=/srv/monte/target/release/live_viewer --read-only", unit)
+
+        writable = DeploymentConfig.from_dict(
+            {
+                "repo_path": "/srv/monte",
+                "colo": "fal",
+                "viewer_service": {"enabled": True, "read_only": False},
+            }
+        )
+        writable_unit = viewer_unit(writable)
+        self.assertNotIn("LIVE_VIEWER_READ_ONLY", writable_unit)
+        self.assertIn("ExecStart=/srv/monte/target/release/live_viewer\n", writable_unit)
+
+    def test_viewer_service_rejects_non_bool_read_only(self) -> None:
+        for bad in ("true", 1, None):
+            with self.assertRaisesRegex(ValueError, "viewer_service.read_only"):
+                DeploymentConfig.from_dict(
+                    {
+                        "repo_path": "/srv/monte",
+                        "colo": "fal",
+                        "viewer_service": {"enabled": True, "read_only": bad},
+                    }
+                )
 
     def test_viewer_unit_is_only_generated_when_enabled(self) -> None:
         enabled = DeploymentConfig.from_dict(
             {"repo_path": "/srv/monte", "colo": "fal", "viewer_service": {"enabled": True}}
+        )
+        read_only = DeploymentConfig.from_dict(
+            {
+                "repo_path": "/srv/monte",
+                "colo": "fal",
+                "viewer_service": {"enabled": True, "read_only": True},
+            }
         )
         disabled = DeploymentConfig.from_dict({"repo_path": "/srv/monte", "colo": "fal"})
         unit_name = "monte-live-viewer.service"
@@ -1317,7 +1371,16 @@ WantedBy=multi-user.target
         with TemporaryDirectory() as tmp:
             written = generate_deployment(enabled, tmp)
             self.assertIn(Path(tmp) / "systemd" / unit_name, written)
-            self.assertIn(unit_name, (Path(tmp) / "README.md").read_text())
+            readme = (Path(tmp) / "README.md").read_text()
+            self.assertIn(unit_name, readme)
+            self.assertIn("It is not read-only", readme)
+        with TemporaryDirectory() as tmp:
+            written = generate_deployment(read_only, tmp)
+            self.assertIn(Path(tmp) / "systemd" / unit_name, written)
+            readme = (Path(tmp) / "README.md").read_text()
+            self.assertIn(unit_name, readme)
+            self.assertIn("in read-only mode", readme)
+            self.assertNotIn("It is not read-only", readme)
         with TemporaryDirectory() as tmp:
             written = generate_deployment(disabled, tmp)
             self.assertNotIn(Path(tmp) / "systemd" / unit_name, written)

@@ -136,6 +136,7 @@ class DeploymentHostsTests(unittest.TestCase):
         self.assertIn("apt-get install -y", bootstrap)
         self.assertIn("postgresql-client", bootstrap)
         self.assertIn("/data/hourly-market-stats", bootstrap)
+        self.assertIn("/data/historical_outputs", bootstrap)
         self.assertIn("chown -R monte:monte", bootstrap)
         # The service user owns the checkout, even when root deploys, and the
         # toolchain lives in that user's home, which older users may lack.
@@ -174,6 +175,8 @@ class DeploymentHostsTests(unittest.TestCase):
         # where there is none, and its config only while it is the package's
         # stock file, so a re-run never restarts a running server.
         self.assertIn("nats-server", bootstrap.split("apt-get install -y", 1)[1].split(")", 1)[0])
+        from monte.deployment.nats_server import NATS_SERVER_CONF
+
         self.assertIn(
             "dpkg -s nats-server >/dev/null && "
             "if [ ! -e /etc/systemd/system/nats-server.service.d/gomaxprocs.conf ]; then "
@@ -182,8 +185,10 @@ class DeploymentHostsTests(unittest.TestCase):
             "tee /etc/systemd/system/nats-server.service.d/gomaxprocs.conf >/dev/null && "
             "systemctl daemon-reload; fi && "
             "if ! dpkg -V nats-server | grep -q ' /etc/nats-server.conf$'; then "
-            "printf %s 'host: 127.0.0.1\nport: 4222\nmax_payload: 8MB\nhttp: 127.0.0.1:8222\n' | "
+            f"printf %s {shlex.quote(NATS_SERVER_CONF)} | "
             "tee /etc/nats-server.conf >/dev/null && "
+            "chown root:nats /etc/nats-server.conf && "
+            "chmod 0640 /etc/nats-server.conf && "
             "systemctl restart nats-server; fi && systemctl enable --now nats-server",
             bootstrap,
         )
@@ -229,6 +234,18 @@ class DeploymentHostsTests(unittest.TestCase):
                 install.index(command),
                 install.index("systemctl daemon-reload", install.index(command)),
             )
+        tmpfiles_install = (
+            f"install -D -m 0644 {BUNDLE}/etc/tmpfiles.d/monte-wallets.conf "
+            "/etc/tmpfiles.d/monte-wallets.conf"
+        )
+        tmpfiles_create = "systemd-tmpfiles --create /etc/tmpfiles.d/monte-wallets.conf"
+        self.assertIn(tmpfiles_install, install)
+        self.assertIn(tmpfiles_create, install)
+        self.assertLess(install.index(tmpfiles_install), install.index(tmpfiles_create))
+        self.assertLess(
+            install.index(tmpfiles_create),
+            install.index("systemctl daemon-reload", install.index(tmpfiles_create)),
+        )
         self.assertIn("systemctl enable --now monte-spool-ingest.timer", install)
         self.assertIn(f"install -m 0755 {BUNDLE}/bin/monte-spool-ingest.sh /opt/monte/bin/monte-spool-ingest.sh", install)
         self.assertIn("systemctl enable --now monte-catalog-upload.timer", install)

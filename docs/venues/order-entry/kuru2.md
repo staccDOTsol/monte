@@ -150,6 +150,12 @@ Market data: [KURU2 Market Data](../market-data/kuru2.md).
 - **A call that runs out of gas** (`direct`) reverts, still pays its whole
   limit, and its orders do not happen; every order in it shows
   `transaction reverted: out of gas in a nested call`. See [Gas](#gas).
+- **In-run reconciliation**: a background `kuru2-reconcile` thread periodically
+  reads all 62 order slots (`getOrderId`) and AccountCore's free + reserved
+  base balance pinned to one block from `RECONCILE_RPC_URL` (an independent
+  `https://` host). A mismatch that persists across 5 confirmation reads (20 s),
+  3 consecutive RPC read failures, or unexpected thread exit stops the strategy
+  fatally and triggers graceful shutdown.
 
 ## Configuration
 
@@ -210,6 +216,9 @@ In `secrets.env`:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `RPC_URL` | required | Primary `https://` Monad JSON-RPC endpoint for transaction sends and receipt polling. Non-`https://` URLs are refused. |
+| `RECONCILE_RPC_URL` | required | Independent second `https://` Monad JSON-RPC endpoint (distinct host from `RPC_URL`) for periodic in-run reconciliation of all 62 order slots (`getOrderId`) and AccountCore base balance against the strategy's position. Divergence stops the strategy fatally. |
+| `KURU2_RECONCILE_INTERVAL_SECS` | 30 | Interval in seconds (1–300) between KURU2 in-run reconciliation passes. |
 | `KURU2_ADDITIONAL_TRADING_KEYS` | none | `relay` only. Extra trading keys for the same account, comma-separated, each onboarded like the first. Each adds one call in flight; useful up to about the number of order groups the strategy updates independently. |
 | `KURU_RELAY_URL` | By chain | Relay's base URL: mainnet for chain 143, testnet for 10143. The websocket is the same host over `wss`. |
 | `KURU_RELAY_DEADLINE_SECS` | 10 | How long a signed intent stays valid. |
@@ -218,7 +227,7 @@ In `secrets.env`:
 | `KURU2_PACKED_BASE_GAS` | 420,000 | `direct` only. Overrides `venue.gas.packed_base`. |
 | `KURU2_PACKED_OP_GAS` | 100,000 | `direct` only. Overrides `venue.gas.packed_per_op`. |
 | `KURU2_IOC_GAS` | 600,000 | `direct` only. Overrides `venue.gas.ioc`. |
-| `MAX_FEE_PER_GAS_WEI`, `MAX_PRIORITY_FEE_PER_GAS_WEI` | network gas price | `direct` only. Override `venue.max_fee_per_gas_gwei` / `venue.max_priority_fee_per_gas_gwei`. |
+| `MAX_FEE_PER_GAS_WEI`, `MAX_PRIORITY_FEE_PER_GAS_WEI` | 500 gwei cap / 2 gwei tip | `direct` only. Override `venue.max_fee_per_gas_gwei` / `venue.max_priority_fee_per_gas_gwei`. |
 
 ### Gas
 
@@ -240,8 +249,8 @@ when set, still wins.
 | `gas.packed_base` | 420,000 | Gas limit of a packed call (`replaceBySlotPacked`) before its orders. |
 | `gas.packed_per_op` | 100,000 | Added per order in a packed call. A reprice of a post-only order replaces it in place: one call, two orders (cancel and place). |
 | `gas.ioc` | 600,000 | Gas limit of an IOC. |
-| `max_fee_per_gas_gwei` | network gas price | Cap on the total gas price. |
-| `max_priority_fee_per_gas_gwei` | network gas price | The tip: where in the block the transaction lands. |
+| `max_fee_per_gas_gwei` | `eth_gasPrice`, capped at 500 gwei | Cap on the total gas price. |
+| `max_priority_fee_per_gas_gwei` | 2 gwei (capped at `max_fee_per_gas`) | The tip: where in the block the transaction lands. Cannot exceed `max_fee_per_gas_gwei` (or the 500 gwei default ceiling when unset). |
 
 - **Running out costs the whole limit.** A call that runs out of gas reverts
   and still pays its whole limit, and its orders do not happen.
@@ -317,11 +326,13 @@ host:
   transaction, as on Crystal) and `crates/venues/src/kuru/v2/` (the file map
   is in [Code Map](../../architecture/kuru-relay.md#code-map)). The packed
   codec it shares with the recorder is `crates/venues/src/kuru2/packed.rs`;
-  the runtime wiring is `crates/runtime/src/bot/kuru_live.rs`;
+  the runtime wiring is `crates/runtime/src/bot/kuru_live.rs` and
+  `crates/runtime/src/bot/kuru_reconcile.rs`;
   the onboarding command is `kuru2_onboard`
   (`crates/runtime/src/bin/kuru2_onboard.rs`).
 - **Threads**: through Relay, one `kuru2-relay-<n>` worker per trading key,
-  each with one intent in flight; see
+  each with one intent in flight, plus one `kuru2-reconcile` background thread
+  for independent slot and balance reconciliation; see
   [Intent Nonces And Ordering](../../architecture/kuru-relay.md#intent-nonces-and-ordering)
   and [Several Trading Keys](../../architecture/kuru-relay.md#several-trading-keys).
 - **Intent kinds**: `wallet.execute_replace_by_slot_packed` for resting

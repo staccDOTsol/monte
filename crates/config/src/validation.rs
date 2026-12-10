@@ -109,6 +109,7 @@ impl Default for ValidationRegistry {
             "TradePacketAccumulatorImpulse",
             "MarketDataCounter",
             "Now",
+            "TreeEnsemble",
         ])
     }
 }
@@ -1065,7 +1066,7 @@ fn validate_separate_signing_keys(
             format!("{}.private_key_env", paths[paths.len() - 1]),
             format!(
                 "{} all sign with {name}, and their nonces would collide; give each venue \
-                 that sends its own transactions (Perpl, Crystal, Kuru2 direct) or trades \
+                 that sends its own transactions (Perpl, Crystal, Kuru2 direct, Univ3, Univ4) or trades \
                  HelloTrade, Hyperliquid, Kraken, Lighter, or Coinbase its own key. A Kuru2 venue through Relay may share \
                  one",
                 paths.join(", ")
@@ -1198,11 +1199,13 @@ pub(crate) fn validate_venue(venue: &VenueConfig, errors: &mut Vec<ValidationErr
         VenueConfig::Perpl(config) => validate_perpl_venue(config, errors),
         VenueConfig::Binance(config) => validate_binance_venue(config, errors),
         VenueConfig::Bybit(config) => validate_bybit_venue(config, errors),
+        VenueConfig::Univ3(config) => crate::clmm_validation::validate_univ3_venue(config, errors),
+        VenueConfig::Univ4(config) => crate::clmm_validation::validate_univ4_venue(config, errors),
     }
 }
 
 /// The venue's instrument, which must be one of its own: `VENUE.SYMBOL`.
-fn validate_venue_instrument(
+pub(crate) fn validate_venue_instrument(
     instrument: Option<&InstrumentId>,
     prefix: &str,
     venue: &str,
@@ -1225,7 +1228,10 @@ fn validate_venue_instrument(
 
 /// Optional limits such as timeouts and gas caps: unset takes the default,
 /// but zero is a mistake, not "none".
-fn validate_nonzero_options(values: &[(Option<u64>, &str)], errors: &mut Vec<ValidationError>) {
+pub(crate) fn validate_nonzero_options(
+    values: &[(Option<u64>, &str)],
+    errors: &mut Vec<ValidationError>,
+) {
     for (value, path) in values {
         if *value == Some(0) {
             errors.push(ValidationError::new(*path, "must be positive"));
@@ -1234,7 +1240,7 @@ fn validate_nonzero_options(values: &[(Option<u64>, &str)], errors: &mut Vec<Val
 }
 
 /// The per-order caps every live venue enforces; unset leaves one unchecked.
-fn validate_order_caps(
+pub(crate) fn validate_order_caps(
     max_order_quantity: Option<f64>,
     max_order_quote_notional: Option<f64>,
     errors: &mut Vec<ValidationError>,
@@ -1611,7 +1617,7 @@ fn validate_env_names(fields: &[(Option<&str>, &str)], errors: &mut Vec<Validati
     }
 }
 
-fn is_address(value: &str) -> bool {
+pub(crate) fn is_address(value: &str) -> bool {
     value
         .strip_prefix("0x")
         .is_some_and(|digits| digits.len() == 40 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -1888,20 +1894,20 @@ fn validate_kuru2_gas(venue: &KuruVenueConfig, direct: bool, errors: &mut Vec<Va
             "must be a number of gwei, 0 or more",
         ));
     }
-    if let (Some(Some(max_fee)), Some(Some(priority_fee))) = (max_fee, priority_fee)
-        && priority_fee > max_fee
-    {
-        errors.push(ValidationError::new(
+    // Keep in sync with `monte_venues::evm::fees::DEFAULT_MAX_FEE_PER_GAS_WEI` (500 gwei).
+    match (max_fee, priority_fee) {
+        (Some(Some(max)), Some(Some(prio))) if prio > max => errors.push(ValidationError::new(
             "venue.max_priority_fee_per_gas_gwei",
             "is above venue.max_fee_per_gas_gwei",
-        ));
+        )),
+        (None, Some(Some(prio))) if prio > 500.0 => errors.push(ValidationError::new(
+            "venue.max_priority_fee_per_gas_gwei",
+            "is above the default max fee ceiling (500 gwei); set venue.max_fee_per_gas_gwei explicitly",
+        )),
+        _ => {}
     }
     if !direct {
-        for key in [
-            "gas",
-            "max_fee_per_gas_gwei",
-            "max_priority_fee_per_gas_gwei",
-        ] {
+        for key in ["gas", "max_fee_per_gas_gwei", "max_priority_fee_per_gas_gwei"] {
             if venue.params.contains_key(key) {
                 errors.push(ValidationError::new(
                     format!("venue.{key}"),
@@ -2362,7 +2368,7 @@ fn validate_quoter_levels(quoter: &QuoterConfig, owner: &str, errors: &mut Vec<V
     }
 }
 
-fn validate_required_string_option(
+pub(crate) fn validate_required_string_option(
     value: Option<&str>,
     path: &str,
     errors: &mut Vec<ValidationError>,

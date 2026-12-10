@@ -192,12 +192,14 @@ are uniform across venues:
 | `BINANCE_API_KEY`, `BINANCE_API_SECRET` | Binance | Yes, or `api_*_env` | |
 | `BYBIT_API_KEY`, `BYBIT_API_SECRET` | Bybit | Yes, or `api_*_env` | |
 | `PERPL_API_KEY`, `PERPL_API_SECRET` | Perpl (`forwarded`) | Yes, or `api_*_env` | |
-| `RPC_URL` | Kuru2, Crystal, Perpl | Yes | |
-| `MAX_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl | No | Network gas price |
-| `MAX_PRIORITY_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl | No | Network gas price |
+| `RPC_URL` | Kuru2, Crystal, Perpl, Univ3, Univ4 | Yes (`https://` required) | |
+| `RECONCILE_RPC_URL` | Kuru2 | Yes (`https://`, independent host from `RPC_URL`) | |
+| `MAX_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl, Univ3, Univ4 | No | `eth_gasPrice`, capped at 500 gwei |
+| `MAX_PRIORITY_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl, Univ3, Univ4 | No | 2 gwei (capped at `max_fee_per_gas`) |
 
-- On-chain strategies need `STRATEGY_PRIVATE_KEY` and `RPC_URL` (or for Perpl
-  `forwarded`, `PERPL_API_KEY`, `PERPL_API_SECRET`, and `RPC_URL`);
+- On-chain strategies need `STRATEGY_PRIVATE_KEY` and an `https://` `RPC_URL`
+  (Kuru2 also requires an independent `https://` `RECONCILE_RPC_URL`; Perpl
+  `forwarded` uses `PERPL_API_KEY`, `PERPL_API_SECRET`, and `RPC_URL`);
   HelloTrade, Hyperliquid, and Lighter strategies need only the key (on
   Lighter, the API key's private key); Kraken needs `KRAKEN_API_KEY` and
   `STRATEGY_PRIVATE_KEY` (the base64 API secret); Coinbase needs
@@ -205,9 +207,14 @@ are uniform across venues:
   OKX, Binance, and Bybit use their own API credential variables instead of
   `STRATEGY_PRIVATE_KEY`.
 - **Monad gas fees** (`gas_limit * min(max_fee, base_fee + priority_fee)`):
-  - Neither gas variable set: pay network gas price (`eth_gasPrice`, refreshed
-    every second).
-  - `MAX_FEE_PER_GAS_WEI` alone: pay network price, capped.
+  - Neither gas variable set: `max_fee` follows `eth_gasPrice` (refreshed every
+    second), capped at a 500 gwei default ceiling, and `priority_fee` defaults
+    to 2 gwei (never above `max_fee`).
+  - `MAX_FEE_PER_GAS_WEI` alone: `max_fee` follows `eth_gasPrice` up to the
+    configured cap, with the 2 gwei default priority fee (never above `max_fee`).
+  - `MAX_PRIORITY_FEE_PER_GAS_WEI` alone: `max_fee` follows `eth_gasPrice`
+    between the configured tip and the 500 gwei default ceiling (startup
+    rejects a tip above 500 gwei unless `MAX_FEE_PER_GAS_WEI` is also set).
   - Both set: fixed fees (startup rejects priority fee above max fee).
 - Optional venue-specific tuning variables are listed in
   [Order Entry](../venues/order-entry/README.md).
@@ -271,11 +278,16 @@ Bybit, or Coinbase, startup:
   KURU2: no orders rest after 2 startup cancels
   ```
 
-Startup **refuses without cancelling anything** when it detects:
+Startup **refuses to start** when it detects:
 - **An order in another market:** indicates a shared or misconfigured wallet
-  (KURU2 reads only its own market, so it cannot catch this).
-- **A pending transaction:** an earlier run's in-flight transaction could land
-  after startup cancels and place an untracked order. Reconcile it first.
+  (KURU2 reads only its own market, so it cannot catch this). Startup cancels
+  and confirms its own market's resting orders first so they are not left
+  unmanaged, leaves the foreign-market order untouched, and then refuses to
+  trade. Fatal-error sweeps on Crystal and Perpl filter to their own market so
+  a foreign-market order never blocks cancelling the strategy's own quotes.
+- **A pending transaction:** startup refuses without cancelling anything,
+  because an earlier run's in-flight transaction could land after startup
+  cancels and place an untracked order. Reconcile it first.
 
 **Graceful shutdown** cancels every open order. Venues with cancel-all support
 (`cancel_all` in `crates/core/src/venue_capabilities.rs`, currently HelloTrade,
@@ -338,7 +350,8 @@ KURU2.WETHUSDC: starting from the account's position 0.006
   shared fallback). Two strategies on one wallet race on nonces and net their
   positions into one balance.
 - Live startup takes an exclusive lock on the signer address under
-  `/run/lock/monte-wallets` (override with `MONTE_WALLET_LOCK_DIR`). A
+  `/run/monte-wallets` (provisioned `0700` for `monte` via
+  `/etc/tmpfiles.d/monte-wallets.conf`; override with `MONTE_WALLET_LOCK_DIR`). A
   second strategy or `--live --max-messages 0` check using the same key refuses
   to start and names the lock holder.
 - KURU2 also locks its AccountCore `account_id` because multiple keys can be

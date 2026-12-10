@@ -1311,12 +1311,15 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "flate2",
+ "getrandom 0.3.4",
+ "hex",
  "monte-core",
  "monte-engine",
  "monte-market-data",
  "monte-signals",
  "serde",
  "serde_json",
+ "subtle",
  "zstd 0.13.6",
 ]
 
@@ -1326,6 +1329,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "apache-avro",
+ "base64",
  "chrono",
  "chrono-tz",
  "crc32fast",
@@ -1438,6 +1442,7 @@ dependencies = [
 name = "monte-signals"
 version = "0.1.0"
 dependencies = [
+ "libm",
  "monte-config",
  "monte-core",
  "monte-feed",
@@ -1450,6 +1455,7 @@ dependencies = [
 name = "monte-simulator"
 version = "0.1.0"
 dependencies = [
+ "libm",
  "monte-core",
  "monte-engine",
  "monte-execution",
