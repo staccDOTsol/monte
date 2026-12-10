@@ -1,0 +1,249 @@
+{
+ "_note": "Public Jupiter /swap/v1/quote responses sampled 2026-12-10 (keyless). Each plan's routePlan legs name the pool (ammKey) and venue label; programs[] maps pool-account owner to venue.",
+ "queries": 10,
+ "ok": 10,
+ "errors": [],
+ "legs_by_label": {
+  "BisonFi": 5,
+  "Deriverse": 5,
+  "Whirlpool": 4,
+  "Raydium CLMM": 1,
+  "Byreal": 1
+ },
+ "programs": [
+  {
+   "program": "BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi",
+   "legs": 5,
+   "labels": [
+    "BisonFi"
+   ],
+   "pools": [
+    "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+    "FJnaiidSLXFweWkgbinxEHRykVHsnkzDcYbNDR3RF5LN"
+   ]
+  },
+  {
+   "program": "DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD",
+   "legs": 5,
+   "labels": [
+    "Deriverse"
+   ],
+   "pools": [
+    "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB"
+   ]
+  },
+  {
+   "program": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
+   "legs": 4,
+   "labels": [
+    "Whirlpool"
+   ],
+   "pools": [
+    "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+    "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE"
+   ]
+  },
+  {
+   "program": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+   "legs": 1,
+   "labels": [
+    "Raydium CLMM"
+   ],
+   "pools": [
+    "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv"
+   ]
+  },
+  {
+   "program": "REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2",
+   "legs": 1,
+   "labels": [
+    "Byreal"
+   ],
+   "pools": [
+    "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT"
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "in": "SOL",
+   "out": "USDC",
+   "amount": 1000000000,
+   "outAmount": "60827095",
+   "priceImpactPct": "0.0001770305841585260308930025",
+   "contextSlot": 479711307,
+   "legs": [
+    {
+     "label": "Raydium CLMM",
+     "ammKey": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "SOL",
+   "out": "USDC",
+   "amount": 10000000000,
+   "outAmount": "608196638",
+   "priceImpactPct": "0.0000291588236480621709474107",
+   "contextSlot": 479711318,
+   "legs": [
+    {
+     "label": "BisonFi",
+     "ammKey": "FJnaiidSLXFweWkgbinxEHRykVHsnkzDcYbNDR3RF5LN",
+     "pct": 100
+    },
+    {
+     "label": "Deriverse",
+     "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "SOL",
+   "out": "USDC",
+   "amount": 100000000000,
+   "outAmount": "6081787696",
+   "priceImpactPct": "0.0000784279621252375299675053",
+   "contextSlot": 479711331,
+   "legs": [
+    {
+     "label": "BisonFi",
+     "ammKey": "FJnaiidSLXFweWkgbinxEHRykVHsnkzDcYbNDR3RF5LN",
+     "pct": 77
+    },
+    {
+     "label": "Deriverse",
+     "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+     "pct": 79
+    },
+    {
+     "label": "Byreal",
+     "ammKey": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+     "pct": 21
+    },
+    {
+     "label": "Whirlpool",
+     "ammKey": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "pct": 23
+    }
+   ]
+  },
+  {
+   "in": "USDC",
+   "out": "SOL",
+   "amount": 10000000,
+   "outAmount": "164414034",
+   "priceImpactPct": "0",
+   "contextSlot": 479711345,
+   "legs": [
+    {
+     "label": "BisonFi",
+     "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "USDC",
+   "out": "SOL",
+   "amount": 1000000000,
+   "outAmount": "16441139517",
+   "priceImpactPct": "0",
+   "contextSlot": 479711359,
+   "legs": [
+    {
+     "label": "BisonFi",
+     "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "SOL",
+   "out": "USDT",
+   "amount": 10000000000,
+   "outAmount": "608481313",
+   "priceImpactPct": "0.0000123288605997004297108177",
+   "contextSlot": 479711372,
+   "legs": [
+    {
+     "label": "Whirlpool",
+     "ammKey": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "pct": 100
+    },
+    {
+     "label": "Deriverse",
+     "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "USDT",
+   "out": "SOL",
+   "amount": 10000000,
+   "outAmount": "164341677",
+   "priceImpactPct": "0",
+   "contextSlot": 479711385,
+   "legs": [
+    {
+     "label": "Deriverse",
+     "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+     "pct": 100
+    },
+    {
+     "label": "BisonFi",
+     "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "USDC",
+   "out": "USDT",
+   "amount": 100000000,
+   "outAmount": "100049174",
+   "priceImpactPct": "0",
+   "contextSlot": 479711398,
+   "legs": [
+    {
+     "label": "Deriverse",
+     "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "JUP",
+   "out": "SOL",
+   "amount": 1000000000,
+   "outAmount": "3391827844",
+   "priceImpactPct": "0.0007089821750751240967640105",
+   "contextSlot": 479711409,
+   "legs": [
+    {
+     "label": "Whirlpool",
+     "ammKey": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+     "pct": 100
+    }
+   ]
+  },
+  {
+   "in": "SOL",
+   "out": "JUP",
+   "amount": 10000000000,
+   "outAmount": "2944548756",
+   "priceImpactPct": "0.0006200346785282985103108375",
+   "contextSlot": 479711423,
+   "legs": [
+    {
+     "label": "Whirlpool",
+     "ammKey": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+     "pct": 100
+    }
+   ]
+  }
+ ]
+}
