@@ -38,3 +38,9 @@ The same harness also uses the standard `signal_sampling` entry point to
 sample both captured Jupiter legs through `VenueEventLoop`. The expected
 two-row CSV has SHA-256
 `05245e502906c1eaff75fe870ded18a879d2199965de213be49538ecc8fa74af`.
+
+The offline Signal Viewer trace independently replays the same two samples.
+It contains both trades and the end-of-packet frame, with empty bid and ask
+lists throughout. Its SHA-256 is
+`e08aee6fa6a8009835157c069091433bf37bcc8d88863b63b2d03c9cff6a2d44`.
+This is offline trace parity, not live-viewer/NATS verification.

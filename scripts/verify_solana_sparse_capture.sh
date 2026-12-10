@@ -68,3 +68,32 @@ for entry in archive duplicate; do
         --market-data-root "$dir/$entry" --output-path "$dir/$entry.csv")
     cmp "$root/tests/fixtures/market_data/solana-sparse/jupiter-trade-sampling.csv" "$dir/$entry.csv"
 done
+
+# Verify the offline Signal Viewer trace is the same market-data stream.
+for entry in archive duplicate; do
+    (cd "$dir"; "$root/target/debug/signal_sampling" \
+        --spec "$root/tests/fixtures/market_data/solana-sparse/jupiter-trade-sampling.json" \
+        --market-data-root "$dir/$entry" --trace-json --viewer-instrument JUPITER.SOL-USDC \
+        --output-path "$dir/$entry.trace.json")
+done
+cmp "$dir/archive.trace.json" "$dir/duplicate.trace.json"
+python3 - "$dir/archive.trace.json" "$dir/archive.csv" <<'PY'
+import csv
+import json
+import math
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as f:
+    frames = json.load(f)["frames"]
+with open(sys.argv[2], encoding="utf-8") as f:
+    samples = list(csv.DictReader(f))
+trades = [f for f in frames if f.get("update", {}).get("update_type") == "trade"]
+assert len(trades) == len(samples) == 2
+assert all(not f["book"]["bids"] and not f["book"]["asks"] for f in frames)
+for frame, sample in zip(trades, samples, strict=True):
+    assert frame["timestamp_ns"] == int(sample["timestamp"])
+    assert frame["update"]["source_event_type"] == "Solana(Swap)"
+    assert frame["update"]["instrument"] == "JUPITER.SOL-USDC"
+    assert math.isclose(frame["update"]["trade_quantity"], float(sample["trade_quantity"]))
+    assert math.isclose(frame["update"]["trade_price"], float(sample["trade_price"]))
+PY
