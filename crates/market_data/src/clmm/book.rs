@@ -20,16 +20,18 @@
 //! swap within a tick changes only the two levels of the tick it ends in, and
 //! one that crosses `k` ticks changes about `k + 1` on each side. Ticks further
 //! than [`DEPTH_TICKS`] from the pool's tick are left out.
-use super::math::{MAX_TICK, MIN_TICK, amount0, sqrt_price, sqrt_price_x96_at_tick};
+use super::math::{
+    MAX_TICK, MIN_TICK, amount0, depth_to_capital, seed_capital, sqrt_price, sqrt_price_x96_at_tick,
+};
 use super::pool::PoolState;
 use super::{ClmmMarket, EventContext, PoolChange};
+use anyhow::Result;
 use monte_core::Side;
 use monte_engine::{BookSnapshot, MarketDataUpdate};
 use monte_feed::{
     BlockchainAttrs, BookCurves, BookUpdate, CurveRange, FeedBookLevel, LevelCurve,
     MultiLevelBookUpdate, TradeUpdate,
 };
-use anyhow::Result;
 use std::collections::{BTreeMap, HashMap};
 
 /// How many ticks either side of the pool's tick the book shows: about 5%.
@@ -76,6 +78,39 @@ impl PoolBook {
 
     pub(crate) fn pool(&self) -> &PoolState {
         &self.pool
+    }
+
+    /// Quote value of the active tick's liquidity, marked at the pool price.
+    ///
+    /// The range is that tick: sqrt prices `1.0001^(tick/2)` through the next
+    /// tick. See [`seed_capital`]. An empty pool is zero.
+    pub(crate) fn active_seed_capital(&self) -> f64 {
+        let Some((lower, price, upper)) = self.active_sqrts() else {
+            return 0.0;
+        };
+        seed_capital(self.pool.liquidity as f64, lower, upper, price)
+    }
+
+    /// [`depth_to_capital`] of the same range. Local depth over seed capital.
+    pub(crate) fn active_depth_to_capital(&self) -> f64 {
+        let Some((lower, price, upper)) = self.active_sqrts() else {
+            return 0.0;
+        };
+        depth_to_capital(lower, upper, price)
+    }
+
+    fn active_sqrts(&self) -> Option<(f64, f64, f64)> {
+        if self.pool.is_empty() || self.pool.liquidity == 0 {
+            return None;
+        }
+        let tick = self.pool.tick;
+        if tick >= MAX_TICK {
+            return None;
+        }
+        let price = sqrt_price(&self.pool.sqrt_price_x96);
+        let lower = sqrt_price(&sqrt_price_x96_at_tick(tick));
+        let upper = sqrt_price(&sqrt_price_x96_at_tick(tick + 1));
+        Some((lower, price, upper))
     }
 
     #[cfg(test)]

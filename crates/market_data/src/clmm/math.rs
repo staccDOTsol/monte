@@ -78,6 +78,38 @@ pub(crate) fn amount0(liquidity: f64, lower: f64, upper: f64) -> f64 {
     liquidity * (upper - lower) / (lower * upper)
 }
 
+/// Quote value of a v3 position of `liquidity` on sqrt-price range
+/// `sqrt_lower..sqrt_upper`, marked at `sqrt_price`:
+/// `L * (2 * s - sa - s^2 / sb)`.
+///
+/// This is the seed-capital identity from cascades-lean v2
+/// (`Cascades.DiscreteCLMM.clmmSeedCapital`), checked there with Lean 4.36.0
+/// and Mathlib `v4.36.0`. The unpushed commits are `0d955473` and `ebba30b6`
+/// (2026-12-02) on `github.com/staccDOTsol/cascades-lean`, branch
+/// `v2-upgrade`, from `~/.gemini/antigravity/scratch/cascades-lean` on
+/// Jarett's MacBook Pro. The parent on the remote is `c43370d`.
+pub(crate) fn seed_capital(
+    liquidity: f64,
+    sqrt_lower: f64,
+    sqrt_upper: f64,
+    sqrt_price: f64,
+) -> f64 {
+    if liquidity <= 0.0 || sqrt_lower <= 0.0 || sqrt_upper <= 0.0 || sqrt_price <= 0.0 {
+        return 0.0;
+    }
+    liquidity * (2.0 * sqrt_price - sqrt_lower - sqrt_price * sqrt_price / sqrt_upper)
+}
+
+/// Depth-to-capital multiplier `s / (2 * (2 * s - sa - s^2 / sb))`.
+/// Local depth `L * s / 2` divided by [`seed_capital`] is this value.
+pub(crate) fn depth_to_capital(sqrt_lower: f64, sqrt_upper: f64, sqrt_price: f64) -> f64 {
+    let factor = 2.0 * sqrt_price - sqrt_lower - sqrt_price * sqrt_price / sqrt_upper;
+    if factor <= 0.0 || sqrt_price <= 0.0 {
+        return 0.0;
+    }
+    sqrt_price / (2.0 * factor)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -128,5 +160,17 @@ mod tests {
         assert_eq!(amount0(1e18, 1.0, 2.0), 5e17);
         assert_eq!(amount0(1e18, 2.0, 2.0), 0.0);
         assert_eq!(amount0(0.0, 1.0, 2.0), 0.0);
+    }
+
+    #[test]
+    fn seed_capital_matches_the_cascades_identity() {
+        // L = 4, sa = 1, s = 2, sb = 4.
+        // seed = 4 * (4 - 1 - 4/4) = 4 * 2 = 8.
+        // local depth = 4 * 2 / 2 = 4. kappa = 2 / (2 * 2) = 0.5.
+        let seed = seed_capital(4.0, 1.0, 4.0, 2.0);
+        assert_eq!(seed, 8.0);
+        assert_eq!(depth_to_capital(1.0, 4.0, 2.0), 0.5);
+        assert!((depth_to_capital(1.0, 4.0, 2.0) * seed - 4.0).abs() < 1e-12);
+        assert_eq!(seed_capital(0.0, 1.0, 4.0, 2.0), 0.0);
     }
 }
