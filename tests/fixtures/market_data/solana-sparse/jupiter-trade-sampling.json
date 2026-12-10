@@ -1,0 +1,37 @@
+{
+  "samplers": [
+    {
+      "id": "TradeSampler:a0f0210662a4aeaf",
+      "type": "TradeSampler",
+      "instrument": "JUPITER.SOL-USDC",
+      "min_quantity": 0,
+      "intra_packet": true
+    }
+  ],
+  "signals": [
+    {
+      "id": "TradeAttrImpulse:e1caf15f5c2a8ea5",
+      "type": "TradeAttrImpulse",
+      "instrument": "JUPITER.SOL-USDC",
+      "attr": "quantity"
+    },
+    {
+      "id": "TradeAttrImpulse:cff6b1dd0f36854e",
+      "type": "TradeAttrImpulse",
+      "instrument": "JUPITER.SOL-USDC",
+      "attr": "price"
+    }
+  ],
+  "output_signals": [
+    "TradeAttrImpulse:e1caf15f5c2a8ea5",
+    "TradeAttrImpulse:cff6b1dd0f36854e"
+  ],
+  "feeds": [
+    {
+      "instrument": "JUPITER.SOL-USDC"
+    }
+  ],
+  "start_ts": "2026-12-10T01:41:00 GMT",
+  "end_ts": "2026-12-10T01:50:00 GMT",
+  "output_format": "csv"
+}

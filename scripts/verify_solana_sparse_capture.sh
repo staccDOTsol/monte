@@ -57,3 +57,14 @@ for entry in ORCA.SOL-USDC:1 JUPITER.SOL-USDC:2 METEORA.SOL-USDC:1 \
     [[ $(grep -c 'update_type:' "$dir/first") == "$count" ]]
     printf '%s: %s trades; %s\n' "$instrument" "$count" "$(shasum -a 256 "$dir/first" | cut -d' ' -f1)"
 done
+
+# Sample the same captured legs through the standard VenueEventLoop, not a
+# bespoke decoder. Run outside the checkout so the CLI cannot read any .env.
+cargo build --locked -p monte-signal-sampling --bin signal_sampling
+root="$PWD"
+for entry in archive duplicate; do
+    (cd "$dir"; "$root/target/debug/signal_sampling" \
+        --spec "$root/tests/fixtures/market_data/solana-sparse/jupiter-trade-sampling.json" \
+        --market-data-root "$dir/$entry" --output-path "$dir/$entry.csv")
+    cmp "$root/tests/fixtures/market_data/solana-sparse/jupiter-trade-sampling.csv" "$dir/$entry.csv"
+done

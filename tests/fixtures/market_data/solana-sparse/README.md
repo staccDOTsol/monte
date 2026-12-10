@@ -33,3 +33,8 @@ This is deliberately a sparse, offline archive: there is no claim of
 contiguous coverage, standalone RPC decoding, on-chain order entry, wallet
 access, generated book depth, or live publication. Calls that require
 continuous archive coverage fail closed for these partitions.
+
+The same harness also uses the standard `signal_sampling` entry point to
+sample both captured Jupiter legs through `VenueEventLoop`. The expected
+two-row CSV has SHA-256
+`05245e502906c1eaff75fe870ded18a879d2199965de213be49538ecc8fa74af`.
