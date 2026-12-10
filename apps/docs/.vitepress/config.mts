@@ -409,6 +409,13 @@ const config = withMermaid({
           { text: "Instruments", link: "/reference/instruments" },
         ],
       },
+      {
+        text: "Research notes",
+        collapsed: true,
+        items: [
+          { text: "Composer audit", link: "/research/composer/" },
+        ],
+      },
     ],
     socialLinks: [
       { icon: "github", link: "https://github.com/monad-xyz/monte" },

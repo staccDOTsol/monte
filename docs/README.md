@@ -21,6 +21,7 @@ results.
 | **Research signals & build a strategy** | Read the 4 core concepts ([Market Data](concepts/market-data.md), [Signals](concepts/signals.md), [Actors](concepts/actors/README.md), [Strategies](concepts/strategies/README.md)), then follow [Quant Workflow](quant-workflow.md). |
 | **Deploy recorders & trade live** | [Production Setup](operations/production-setup.md) → [Running Live Strategies](operations/live-strategies.md) → [LiveViewer](core-workflow/live-viewer/README.md). |
 | **Add a venue or hack on Rust** | [System Overview](architecture/overview.md) → [Market Data Internals](#market-data-internals) → [AGENTS.md](../AGENTS.md) and [Testing](core-workflow/testing.md). |
+| **Check a recovered program interface** | [Composer audit](research/composer/README.md) — pin the binary, match a receipt, and classify the accounting with `monte.composer.review_run`. This is not a venue or an order-entry backend. |
 
 ## Five Core Terms
 
