@@ -1,6 +1,7 @@
 mod async_sink;
 mod csv;
 mod csv_writer;
+mod receipt_gate;
 mod simulation_csv;
 
 pub use async_sink::{AsyncPostTradeMetrics, AsyncPostTradeSink};
@@ -8,6 +9,11 @@ pub use csv::{
     CsvPostTradeWriter, PostTradeLogWriter, PostTradeResponseRecord, write_post_trade_csv_logs,
 };
 pub use csv_writer::{CsvFile, CsvRow};
+pub use receipt_gate::{
+    FeeWithholdingSummary, FillReceipt, InvalidReceiptReason, ReceiptFeeGate, ReceiptFinality,
+    ReceiptGatedPostTradeSink, ReceiptReleaseError, ReceiptStanding, ReleasedFeeReceipt,
+    fill_has_receipt, receipt_standing, validate_tx_hash, verified_fee_quote,
+};
 pub use simulation_csv::SimulationCsvWriter;
 
 use monte_actors::StrategyMode;
@@ -507,6 +513,17 @@ pub trait PostTradeSink {
         _timing: ResponseLifecycleTimestamps,
     ) -> Result<(), Self::Error> {
         self.write_order_response_with_bbo(event, fill_record, prod_strategy_id, bbo)
+    }
+
+    fn submit_fill_receipt(
+        &mut self,
+        _receipt: &FillReceipt,
+    ) -> Result<Option<ReleasedFeeReceipt>, ReceiptReleaseError> {
+        Ok(None)
+    }
+
+    fn fee_withholding_summary(&self) -> Option<FeeWithholdingSummary> {
+        None
     }
 }
 

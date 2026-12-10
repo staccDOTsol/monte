@@ -30,6 +30,10 @@ pub fn cancel_identifier_for_exchange(exchange: &SourceExchange) -> CancelOrderI
         SourceExchange::Univ3 => "UNIV3",
         SourceExchange::Univ4 => "UNIV4",
         SourceExchange::Upbit => "UPBIT",
+        SourceExchange::Orca => "ORCA",
+        SourceExchange::Raydium => "RAYDIUM",
+        SourceExchange::Meteora => "METEORA",
+        SourceExchange::Jupiter => "JUPITER",
         SourceExchange::DatabentoMbo(venue) => venue.as_str(),
         SourceExchange::Other(venue) => venue.as_str(),
     };

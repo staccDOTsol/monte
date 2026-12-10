@@ -291,6 +291,16 @@ pub fn venue_capabilities(venue: &str) -> VenueCapabilities {
             modify: ModifySupport::Unsupported,
             ..NO_ADAPTER
         },
+        // Canonical Solana unsigned/dry-run execution adapter (`monte_execution::solana`).
+        // Compiles SIMD-0385 Transaction v1 (0x81) payloads without signing or
+        // broadcasting, assigns no client order id, sends no modify, has no
+        // cancel-all, and does not report fees on unconfirmed dry-run acks.
+        "ORCA" | "RAYDIUM" | "METEORA" | "JUPITER" | "KAMINO" | "MARGINFI" => VenueCapabilities {
+            client_order_ids: false,
+            modify: ModifySupport::Unsupported,
+            fills_report_fees: false,
+            ..NO_ADAPTER
+        },
         _ => NO_ADAPTER,
     }
 }
@@ -431,6 +441,66 @@ mod tests {
                 false,
                 true,
                 true,
+            ),
+            (
+                "ORCA",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "RAYDIUM",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "METEORA",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "JUPITER",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "KAMINO",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
+            ),
+            (
+                "MARGINFI",
+                false,
+                ModifySupport::Unsupported,
+                true,
+                ModifyPipelining::None,
+                false,
+                false,
+                false,
             ),
         ];
         for (

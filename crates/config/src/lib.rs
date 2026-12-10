@@ -6,11 +6,17 @@ use std::collections::BTreeMap;
 
 mod actor_config;
 mod iteration_validation;
+mod solana;
+mod solana_validation;
 mod trading_hours;
 mod validation;
 
 pub use actor_config::{
     ActorConfig, ActorFields, AggressorConfig, IterationConfig, PriceChangeMode, QuoterConfig,
+};
+pub use solana::{
+    DEFAULT_SOLANA_RPC_URL_ENV, SUPPORTED_SOLANA_VENUE_PREFIXES, SolanaKashFlashGateConfig,
+    SolanaMarginfiFlashConfig, SolanaVenueConfig,
 };
 pub use trading_hours::{TradingHours, TradingHoursError, TradingHoursStatus};
 
@@ -230,6 +236,7 @@ pub enum VenueConfig {
     Perpl(PerplVenueConfig),
     Binance(BinanceVenueConfig),
     Bybit(BybitVenueConfig),
+    Solana(SolanaVenueConfig),
 }
 
 impl<'de> Deserialize<'de> for VenueConfig {
@@ -304,6 +311,11 @@ impl<'de> Deserialize<'de> for VenueConfig {
                     .map_err(de::Error::custom)?;
                 Ok(Self::Bybit(config))
             }
+            "Solana" => {
+                let config = serde_json::from_value(Value::Object(object.clone()))
+                    .map_err(de::Error::custom)?;
+                Ok(Self::Solana(config))
+            }
             other => Err(de::Error::custom(format!("unknown venue type {other}"))),
         }
     }
@@ -355,6 +367,7 @@ impl VenueConfig {
             Self::Perpl(_) => "Perpl",
             Self::Binance(_) => "Binance",
             Self::Bybit(_) => "Bybit",
+            Self::Solana(_) => "Solana",
         }
     }
 
@@ -371,6 +384,7 @@ impl VenueConfig {
             Self::Perpl(config) => config.instrument.as_ref(),
             Self::Binance(config) => config.instrument.as_ref(),
             Self::Bybit(config) => config.instrument.as_ref(),
+            Self::Solana(config) => config.instrument.as_ref(),
         }
     }
 
@@ -388,6 +402,7 @@ impl VenueConfig {
                 venue.target_base_quantity
             }
             Self::Coinbase(venue) => venue.target_base_quantity,
+            Self::Solana(venue) => venue.target_base_quantity,
             Self::Bybit(_)
             | Self::HelloTrade(_)
             | Self::Hyperliquid(_)
@@ -406,11 +421,13 @@ impl VenueConfig {
     }
 
     /// Whether the venue signs with `private_key_env` (`STRATEGY_PRIVATE_KEY`):
-    /// a Perpl venue whose orders are forwarded, or an OKX, Binance, or Bybit
-    /// venue (which sign with API keys and secrets), holds none.
+    /// a Perpl venue whose orders are forwarded, an OKX, Binance, or Bybit
+    /// venue (API keys/secrets), or an unsigned/dry-run Solana venue holds none.
     pub fn signs_with_key(&self) -> bool {
-        !matches!(self, Self::Okx(_) | Self::Binance(_) | Self::Bybit(_))
-            && !matches!(self, Self::Perpl(config) if config.forwarded())
+        !matches!(
+            self,
+            Self::Okx(_) | Self::Binance(_) | Self::Bybit(_) | Self::Solana(_)
+        ) && !matches!(self, Self::Perpl(config) if config.forwarded())
     }
 
     /// How the venue uses its signing key; see [`KeyUse`].
@@ -428,7 +445,8 @@ impl VenueConfig {
             | Self::Okx(_)
             | Self::Binance(_)
             | Self::Bybit(_)
-            | Self::Coinbase(_) => KeyUse::Unshared,
+            | Self::Coinbase(_)
+            | Self::Solana(_) => KeyUse::Unshared,
         }
     }
 
@@ -441,7 +459,7 @@ impl VenueConfig {
             Self::Hyperliquid(config) => config.private_key_env.as_deref(),
             Self::Kraken(config) => config.private_key_env.as_deref(),
             Self::Lighter(config) => config.private_key_env.as_deref(),
-            Self::Okx(_) | Self::Binance(_) | Self::Bybit(_) => None,
+            Self::Okx(_) | Self::Binance(_) | Self::Bybit(_) | Self::Solana(_) => None,
             Self::Coinbase(config) => config.private_key_env.as_deref(),
             Self::Perpl(config) => config.private_key_env.as_deref(),
         }
@@ -460,183 +478,56 @@ impl VenueConfig {
             Self::Perpl(config) => config.tick_size,
             Self::Binance(config) => config.tick_size,
             Self::Bybit(config) => config.tick_size,
+            Self::Solana(config) => config.tick_size,
         }
     }
 
     pub fn as_kuru2(&self) -> Option<&KuruVenueConfig> {
-        match self {
-            Self::Kuru2(config) => Some(config),
-            Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Kuru2(config) => Some(config), _ => None }
     }
 
     pub fn as_crystal(&self) -> Option<&CrystalVenueConfig> {
-        match self {
-            Self::Crystal(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Crystal(config) => Some(config), _ => None }
     }
 
     pub fn as_perpl(&self) -> Option<&PerplVenueConfig> {
-        match self {
-            Self::Perpl(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_) => None,
-        }
+        match self { Self::Perpl(config) => Some(config), _ => None }
     }
 
     pub fn as_hellotrade(&self) -> Option<&HelloTradeVenueConfig> {
-        match self {
-            Self::HelloTrade(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::HelloTrade(config) => Some(config), _ => None }
     }
 
     pub fn as_lighter(&self) -> Option<&LighterVenueConfig> {
-        match self {
-            Self::Lighter(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Lighter(config) => Some(config), _ => None }
     }
 
     pub fn as_okx(&self) -> Option<&OkxVenueConfig> {
-        match self {
-            Self::Okx(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Okx(config) => Some(config), _ => None }
     }
 
     pub fn as_coinbase(&self) -> Option<&CoinbaseVenueConfig> {
-        match self {
-            Self::Coinbase(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Coinbase(config) => Some(config), _ => None }
     }
 
     pub fn as_hyperliquid(&self) -> Option<&HyperliquidVenueConfig> {
-        match self {
-            Self::Hyperliquid(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Hyperliquid(config) => Some(config), _ => None }
     }
 
     pub fn as_kraken(&self) -> Option<&KrakenVenueConfig> {
-        match self {
-            Self::Kraken(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Kraken(config) => Some(config), _ => None }
     }
 
     pub fn as_binance(&self) -> Option<&BinanceVenueConfig> {
-        match self {
-            Self::Binance(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Bybit(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Binance(config) => Some(config), _ => None }
     }
 
     pub fn as_bybit(&self) -> Option<&BybitVenueConfig> {
-        match self {
-            Self::Bybit(config) => Some(config),
-            Self::Kuru2(_)
-            | Self::Crystal(_)
-            | Self::HelloTrade(_)
-            | Self::Hyperliquid(_)
-            | Self::Kraken(_)
-            | Self::Lighter(_)
-            | Self::Okx(_)
-            | Self::Binance(_)
-            | Self::Coinbase(_)
-            | Self::Perpl(_) => None,
-        }
+        match self { Self::Bybit(config) => Some(config), _ => None }
+    }
+
+    pub fn as_solana(&self) -> Option<&SolanaVenueConfig> {
+        match self { Self::Solana(config) => Some(config), _ => None }
     }
 }
 

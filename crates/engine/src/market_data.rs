@@ -74,6 +74,10 @@ pub enum SourceExchange {
     /// Uniswap v4 pools, drawn as a book of one-tick levels.
     Univ4,
     Upbit,
+    Orca,
+    Raydium,
+    Meteora,
+    Jupiter,
     /// Databento order-by-order subscriptions (`XNAS.DBMBO.*`, `ARCX.DBMBO.*`,
     /// `BATS.DBMBO.*`, `XNYS.DBMBO.*`, `EDGX.DBMBO.*`), carrying the exchange
     /// venue prefix.
@@ -121,6 +125,10 @@ impl SourceExchange {
             Some(("UNIV3", _)) => Self::Univ3,
             Some(("UNIV4", _)) => Self::Univ4,
             Some(("UPBIT", _)) => Self::Upbit,
+            Some(("ORCA", _)) => Self::Orca,
+            Some(("RAYDIUM", _)) => Self::Raydium,
+            Some(("METEORA", _)) => Self::Meteora,
+            Some(("JUPITER", _)) => Self::Jupiter,
             Some((venue, rest)) if is_databento_mbo_instrument(venue, rest) => {
                 Self::DatabentoMbo(venue.to_owned())
             }
@@ -134,9 +142,8 @@ impl SourceExchange {
     /// the feed was received, which is what a live strategy actually had.
     pub fn is_onchain(&self) -> bool {
         match self {
-            Self::Kuru | Self::Kuru2 | Self::Perpl | Self::Crystal | Self::Univ3 | Self::Univ4 => {
-                true
-            }
+            Self::Kuru | Self::Kuru2 | Self::Perpl | Self::Crystal | Self::Univ3 | Self::Univ4
+            | Self::Orca | Self::Raydium | Self::Meteora | Self::Jupiter => true,
             Self::Binance
             | Self::Bitget
             | Self::Bybit
@@ -178,9 +185,7 @@ impl SourceExchange {
             | Self::Lighter
             | Self::Okx
             | Self::HelloTrade
-            | Self::Univ3
-            | Self::Univ4
-            | Self::Upbit
+            | Self::Univ3 | Self::Univ4 | Self::Upbit | Self::Orca | Self::Raydium | Self::Meteora | Self::Jupiter
             | Self::Other(_) => false,
         }
     }
@@ -214,10 +219,8 @@ impl SourceExchange {
             | Self::Kuru2
             | Self::Perpl
             | Self::Crystal
-            | Self::HelloTrade
-            | Self::Upbit
-            | Self::DatabentoMbo(_)
-            | Self::Other(_) => false,
+            | Self::HelloTrade | Self::Upbit | Self::Orca | Self::Raydium | Self::Meteora | Self::Jupiter
+            | Self::DatabentoMbo(_) | Self::Other(_) => false,
         }
     }
 
@@ -270,7 +273,8 @@ impl SourceExchange {
             | Self::Upbit
             | Self::DatabentoMbo(_) => true,
             // An unknown venue keeps the seeding it had before it was named.
-            Self::Bybit | Self::Coinbase | Self::Lighter | Self::Okx | Self::Other(_) => false,
+            Self::Bybit | Self::Coinbase | Self::Lighter | Self::Okx
+            | Self::Orca | Self::Raydium | Self::Meteora | Self::Jupiter | Self::Other(_) => false,
         }
     }
 
@@ -298,11 +302,8 @@ impl SourceExchange {
             | Self::Kuru2
             | Self::Perpl
             | Self::Crystal
-            | Self::Univ3
-            | Self::Univ4
-            | Self::Upbit
-            | Self::DatabentoMbo(_)
-            | Self::Other(_) => false,
+            | Self::Univ3 | Self::Univ4 | Self::Upbit | Self::Orca | Self::Raydium | Self::Meteora | Self::Jupiter
+            | Self::DatabentoMbo(_) | Self::Other(_) => false,
         }
     }
 }
@@ -386,6 +387,7 @@ pub enum SourceEventType {
     Kuru2(Kuru2SourceEventType),
     Perpl(PerplSourceEventType),
     Crystal(CrystalSourceEventType),
+    Solana(crate::solana::SolanaSourceEventType),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

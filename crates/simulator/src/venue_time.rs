@@ -57,6 +57,10 @@ pub fn supports_venue_time(instrument: &InstrumentId) -> bool {
         | SourceExchange::Crystal
         | SourceExchange::Univ3
         | SourceExchange::Univ4
+        | SourceExchange::Orca
+        | SourceExchange::Raydium
+        | SourceExchange::Meteora
+        | SourceExchange::Jupiter
         | SourceExchange::HelloTrade
         | SourceExchange::Upbit
         | SourceExchange::DatabentoMbo(_)

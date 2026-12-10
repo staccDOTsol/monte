@@ -1198,6 +1198,7 @@ pub(crate) fn validate_venue(venue: &VenueConfig, errors: &mut Vec<ValidationErr
         VenueConfig::Perpl(config) => validate_perpl_venue(config, errors),
         VenueConfig::Binance(config) => validate_binance_venue(config, errors),
         VenueConfig::Bybit(config) => validate_bybit_venue(config, errors),
+        VenueConfig::Solana(config) => crate::solana_validation::validate_solana_venue(config, errors),
     }
 }
 

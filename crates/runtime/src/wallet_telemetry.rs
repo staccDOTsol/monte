@@ -82,8 +82,12 @@ impl WalletSnapshot {
 pub struct WalletMonitor(Arc<Mutex<WalletSnapshot>>, Option<InstrumentId>);
 
 impl WalletMonitor {
-    /// Poll `config`'s account; `None` without a signing key, as in shadow runs.
+    /// Poll `config`'s account; `None` without a signing key, as in shadow or
+    /// Solana dry-run runs.
     pub fn start(config: &VenueConfig) -> Option<Self> {
+        if matches!(config, VenueConfig::Solana(_)) {
+            return None;
+        }
         // Shadow runs without a signing key have no associated wallet.
         let address = crate::venue_position::account_address(config).ok()?;
         let state = Arc::new(Mutex::new(WalletSnapshot {
@@ -108,6 +112,7 @@ impl WalletMonitor {
             VenueConfig::Binance(v) => v.instrument.clone(),
             VenueConfig::Bybit(v) => v.instrument.clone(),
             VenueConfig::Coinbase(v) => v.instrument.clone(),
+            VenueConfig::Solana(v) => v.instrument.clone(),
         };
         let config = config.clone();
         std::thread::Builder::new()
@@ -303,6 +308,9 @@ pub(crate) fn balance_reader(
                 quote_currency,
                 signer,
             }
+        }
+        VenueConfig::Solana(_) => {
+            return Err("Solana dry-run venue does not poll live wallet balances".into());
         }
     };
     let rpc_url = if matches!(

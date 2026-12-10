@@ -472,6 +472,11 @@ pub(super) fn live_runtime(
                 let (venue, rules, grace) = kuru2_live_venue(venue_config)?;
                 (LiveVenueSlot::Kuru2(Box::new(venue)), rules, grace)
             }
+            VenueConfig::Solana(_) => {
+                return Err(CliError::Live(
+                    "Solana venue unsigned dry-run slot is wired in Pillar A".into(),
+                ));
+            }
             VenueConfig::Crystal(_)
             | VenueConfig::Perpl(_)
             | VenueConfig::HelloTrade(_)

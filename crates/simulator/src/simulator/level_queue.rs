@@ -65,6 +65,10 @@ impl QueueModel {
             SourceExchange::Cdc
             | SourceExchange::Univ3
             | SourceExchange::Univ4
+            | SourceExchange::Orca
+            | SourceExchange::Raydium
+            | SourceExchange::Meteora
+            | SourceExchange::Jupiter
             | SourceExchange::Kucoin
             | SourceExchange::Upbit
             | SourceExchange::DatabentoMbo(_)

@@ -347,6 +347,11 @@ fn cancel_identifier_for_venue(venue: &VenueConfig) -> CancelOrderIdentifier {
         VenueConfig::Binance(_) => SourceExchange::Binance,
         VenueConfig::Bybit(_) => SourceExchange::Bybit,
         VenueConfig::Coinbase(_) => SourceExchange::Coinbase,
+        VenueConfig::Solana(v) => v
+            .instrument
+            .as_ref()
+            .map(SourceExchange::from_instrument)
+            .unwrap_or(SourceExchange::Orca),
     })
 }
 

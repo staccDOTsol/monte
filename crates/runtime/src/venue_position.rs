@@ -51,6 +51,13 @@ pub fn venue_starting_positions(
                  balance the account holds when flat",
             )?)
         }
+        VenueConfig::Solana(_) => {
+            let instrument = config
+                .instrument()
+                .ok_or("the venue names no instrument")?
+                .clone();
+            return Ok(BTreeMap::from([(instrument, 0.0)]));
+        }
     };
     let instrument = config
         .instrument()
@@ -103,6 +110,12 @@ pub(crate) fn account_address(config: &VenueConfig) -> Result<String, String> {
     if let VenueConfig::Coinbase(venue) = config {
         strategy_key::from_env_named(config.private_key_env())?;
         return crate::coinbase::coinbase_api_key_name(venue);
+    }
+    if let VenueConfig::Solana(venue) = config {
+        return Ok(venue
+            .fee_payer
+            .clone()
+            .unwrap_or_else(|| "solana-dry-run".to_owned()));
     }
     let key_address = strategy_key::from_env_named(config.private_key_env())
         .and_then(|key| strategy_key::address(&key))?;
