@@ -1,5 +1,5 @@
 use super::*;
-use super::live::{between_messages, quoting_strategy_runtime};
+use super::live::{between_messages, tests::quoting_strategy_runtime};
 use std::sync::{Arc, Mutex};
 
 const KURU2: &str = "KURU2.CBBTCUSDC";
@@ -111,6 +111,7 @@ fn submit(instrument: &str, id: &str) -> OrderRequest {
         order_type: monte_core::OrderType::Limit,
         time_in_force: monte_core::TimeInForce::Gtc,
         post_only: true,
+        reference_price: None,
     })
 }
 

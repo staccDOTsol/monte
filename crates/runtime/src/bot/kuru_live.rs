@@ -820,6 +820,7 @@ mod tests {
                 post_only: true,
                 price: 100.0,
                 quantity: 1.0,
+                reference_price: None,
             })
             .unwrap();
 

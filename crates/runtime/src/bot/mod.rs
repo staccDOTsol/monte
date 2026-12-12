@@ -18,7 +18,9 @@ use monte_market_data::live_consume::{
 };
 #[cfg(test)]
 use monte_market_data::nats_auth::{parse_nats_url, redact_nats_url};
-use monte_post_trade::{ActionRecord, ActionTriggerType, ActionType};
+use monte_post_trade::{ActionRecord, ActionTriggerType};
+#[cfg(test)]
+use monte_post_trade::ActionType;
 use crate::{
     DEFAULT_OUTPUT_ROOT, RunOutput, RuntimeBuildError, RuntimePostTradeSink,
     build_kuru_execution_limits, build_kuru_market, build_strategy_engine_starting_at,
@@ -58,6 +60,7 @@ mod envelope_timing;
 mod feed_silence;
 mod kuru_live;
 mod live;
+mod live_sim;
 mod multi_venue;
 mod strategy_control;
 
@@ -190,17 +193,50 @@ fn run_with_registry(
             registry,
             extension,
         ),
+        CliMode::LiveSim {
+            settings,
+            sim_config,
+        } => {
+            let sim_runtime_config = live_sim::isolate_live_sim_config(&config)?;
+            run_live(
+                &sim_runtime_config,
+                &args.config_path,
+                0,
+                settings,
+                run_output(&sim_runtime_config, args.output_dir.as_deref())?,
+                extension,
+                |sink| {
+                    live_sim::live_sim_runtime(
+                        &sim_runtime_config,
+                        sink,
+                        sim_config.as_deref(),
+                        registry,
+                    )
+                },
+            )
+        }
         // The config names the venues, so it alone picks order entry and fill
         // handling; the command line only says "trade".
-        CliMode::Live(settings) => run_live(
-            &config,
-            &args.config_path,
-            args.prod_strategy_id,
-            settings,
-            run_output(&config, args.output_dir.as_deref())?,
-            extension,
-            |sink| multi_venue::live_runtime(&config, sink, args.prod_strategy_id, registry),
-        ),
+        CliMode::Live(settings) => {
+            let disable_kuru2_reconcile = settings.disable_kuru2_reconcile;
+            run_live(
+                &config,
+                &args.config_path,
+                args.prod_strategy_id,
+                settings,
+                run_output(&config, args.output_dir.as_deref())?,
+                extension,
+                |sink| {
+                    multi_venue::live_runtime(
+                        &config,
+                        sink,
+                        args.prod_strategy_id,
+                        registry,
+                        disable_kuru2_reconcile,
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -331,7 +367,7 @@ fn run_shadow_live(
     let mut client = NatsClient::connect(&settings.nats_addr, "monte-shadow-bot", &subjects)
         .map_err(|error| CliError::Shadow(format!("{error:#}")))?;
     let mut stats = ShadowLiveStats::default();
-    let comms = start_strategy_comms(config, prod_strategy_id, &settings, &output)?;
+    let comms = start_strategy_comms(config, prod_strategy_id, &settings, &output, true)?;
     runtime.strategy_log.attach(&comms);
     runtime
         .strategy_log
@@ -705,6 +741,7 @@ fn start_strategy_comms(
     prod_strategy_id: u64,
     settings: &ShadowLiveSettings,
     output: &RunOutput,
+    start_wallet_monitors: bool,
 ) -> Result<strategy_control::StrategyComms, CliError> {
     let mut comms = strategy_control::StrategyComms::start(
         settings.nats_addr.clone(),
@@ -715,11 +752,13 @@ fn start_strategy_comms(
         settings.strategy_control_subject.clone(),
         output.strategy_log(),
     );
-    comms.context.wallet_monitors = config
-        .venues
-        .iter()
-        .filter_map(crate::wallet_telemetry::WalletMonitor::start)
-        .collect();
+    if start_wallet_monitors {
+        comms.context.wallet_monitors = config
+            .venues
+            .iter()
+            .filter_map(crate::wallet_telemetry::WalletMonitor::start)
+            .collect();
+    }
     Ok(comms)
 }
 
@@ -792,19 +831,13 @@ fn record_action_diagnostics(
     records: &[ActionRecord],
 ) {
     for record in records {
-        match record.action_type {
-            ActionType::Submit | ActionType::IocSubmit => {
-                diagnostics.submit_actions_sent = diagnostics.submit_actions_sent.saturating_add(1);
-            }
-            ActionType::Cancel => {
-                diagnostics.cancel_actions_sent = diagnostics.cancel_actions_sent.saturating_add(1);
-            }
-            // A modify cancels its parent and submits a new order.
-            ActionType::Modify => {
-                diagnostics.submit_actions_sent = diagnostics.submit_actions_sent.saturating_add(1);
-                diagnostics.cancel_actions_sent = diagnostics.cancel_actions_sent.saturating_add(1);
-            }
-        }
+        let (submits, cancels) = record.action_type.submit_and_cancel_counts();
+        diagnostics.submit_actions_sent = diagnostics
+            .submit_actions_sent
+            .saturating_add(submits as u64);
+        diagnostics.cancel_actions_sent = diagnostics
+            .cancel_actions_sent
+            .saturating_add(cancels as u64);
     }
 }
 
@@ -2179,6 +2212,7 @@ mod tests {
             initial_strategy_mode: Some(StrategyMode::Stopped),
             busy_poll: false,
             pin_cpu: None,
+            disable_kuru2_reconcile: false,
         }
     }
 
@@ -2314,6 +2348,21 @@ mod tests {
                 CliArgs {
                     output_dir: Some(PathBuf::from("/data/post_trade/kuru")),
                     mode: CliMode::Live(default_live_settings()),
+                    ..base()
+                },
+            ),
+            (
+                "disable kuru2 reconcile",
+                cli_args(&[
+                    "--live",
+                    "--allow-unauthenticated-nats",
+                    "--disable-kuru2-reconcile",
+                ]),
+                CliArgs {
+                    mode: CliMode::Live(ShadowLiveSettings {
+                        disable_kuru2_reconcile: true,
+                        ..default_live_settings()
+                    }),
                     ..base()
                 },
             ),
@@ -3712,6 +3761,7 @@ mod tests {
                 price: 1.0,
                 quantity: 2.0,
                 post_only: false,
+                reference_price: None,
             })
             .unwrap();
 

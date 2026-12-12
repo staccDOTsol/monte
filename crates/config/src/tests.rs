@@ -746,6 +746,60 @@ fn strategy_with(field: &str) -> String {
 }
 
 #[test]
+fn parses_and_validates_max_order_price_deviation_bps() {
+    let config = StrategyConfig::from_json(&strategy_with(
+        r#""max_order_price_deviation_bps": {"KURU2.MONUSDC": 500}"#,
+    ))
+    .unwrap();
+    assert_eq!(
+        config
+            .max_order_price_deviation_bps
+            .get(&InstrumentId::from("KURU2.MONUSDC")),
+        Some(&500.0)
+    );
+
+    let err = StrategyConfig::from_json(&strategy_with(
+        r#""max_order_price_deviation_bps": {"KURU2.MONUSDC": 0}"#,
+    ))
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("max_order_price_deviation_bps.KURU2.MONUSDC: must be a positive number of basis points"),
+        "unexpected error: {err}"
+    );
+
+    let err = StrategyConfig::from_json(&strategy_with(
+        r#""max_order_price_deviation_bps": {"KURU2.MONUSDC": -10}"#,
+    ))
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("max_order_price_deviation_bps.KURU2.MONUSDC: must be a positive number of basis points"),
+        "unexpected error: {err}"
+    );
+
+    let err = StrategyConfig::from_json(&strategy_with(
+        r#""max_order_price_deviation_bps": {"UNKNOWN.PAIR": 250}"#,
+    ))
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("max_order_price_deviation_bps.UNKNOWN.PAIR: names an instrument with no feed"),
+        "unexpected error: {err}"
+    );
+
+    let err = StrategyConfig::from_json(&strategy_with(
+        r#""max_order_price_deviation_bps": {"COINBASE.MONUSD": 250}"#,
+    ))
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("max_order_price_deviation_bps.COINBASE.MONUSD: names an instrument no actor trades"),
+        "unexpected error: {err}"
+    );
+}
+
+#[test]
 fn a_removed_starting_position_of_zero_still_loads() {
     for field in [
         r#""starting_position": 0"#,
@@ -1323,6 +1377,50 @@ fn rejects_invalid_signal_sampling_configs() {
                 {"id": "BookSampler:duplicate", "type": "BookSampler", "instrument": "OKX.MONUSDT"}
             ]}),
             Validation("samplers[1].id: duplicate sampler id BookSampler:duplicate"),
+        ),
+        (
+            "rejects_sampler_id_with_newline",
+            json!({"samplers": [
+                {"id": "ClockSampler:s\nINJECTED", "type": "ClockSampler", "interval_ms": 1000}
+            ]}),
+            Validation("samplers[0].id: sampler id must have the form SamplerName:identifier"),
+        ),
+        (
+            "rejects_sampler_id_without_component_separator",
+            json!({"samplers": [
+                {"id": "plain_sampler", "type": "ClockSampler", "interval_ms": 1000}
+            ]}),
+            Validation("samplers[0].id: sampler id must have the form SamplerName:identifier"),
+        ),
+        (
+            "rejects_lookahead_id_with_newline",
+            json!({
+                "signals": [midpoint],
+                "output_signals": ["Midpoint:coinbase"],
+                "samplers": [{"id": "ClockSampler:1s", "type": "ClockSampler", "interval_ms": 1000}],
+                "lookaheads": [{
+                    "id": "TimeLookahead:l\nINJECTED",
+                    "type": "TimeLookahead",
+                    "signal": "Midpoint:coinbase",
+                    "seconds": 1
+                }]
+            }),
+            Validation("lookaheads[0].id: lookahead id must have the form LookaheadName:identifier"),
+        ),
+        (
+            "rejects_lookahead_id_without_component_separator",
+            json!({
+                "signals": [midpoint],
+                "output_signals": ["Midpoint:coinbase"],
+                "samplers": [{"id": "ClockSampler:1s", "type": "ClockSampler", "interval_ms": 1000}],
+                "lookaheads": [{
+                    "id": "plain_lookahead",
+                    "type": "TimeLookahead",
+                    "signal": "Midpoint:coinbase",
+                    "seconds": 1
+                }]
+            }),
+            Validation("lookaheads[0].id: lookahead id must have the form LookaheadName:identifier"),
         ),
         (
             "rejects_feed_without_instrument",
