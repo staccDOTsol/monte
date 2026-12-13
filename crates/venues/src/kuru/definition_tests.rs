@@ -260,7 +260,8 @@ fn params_that_disagree_with_the_tokens_are_refused() {
 }
 
 /// The live chain still names every market recorded before the rule as before, with the
-/// scales recorded above. The markets are retired but still deployed. Run
+/// immutable token and scale parameters recorded above (governance-mutable order size
+/// limits may move over time). The markets are retired but still deployed. Run
 /// with `cargo test -p monte-venues -- --ignored kuru::definition`.
 #[tokio::test]
 #[ignore = "calls the live Monad RPC"]
@@ -268,11 +269,22 @@ async fn live_chain_names_recorded_markets_as_before() {
     let views = live(MONAD_RPC);
     for &(address, instrument) in RECORDED {
         let definition = fetch_definition(&views, address).await.unwrap();
-        assert_eq!(
-            definition,
-            resolve(address, &chain_market(address)).unwrap(),
-            "{address}"
-        );
-        assert_eq!(definition.instrument, instrument);
+        let expected = resolve(address, &chain_market(address)).unwrap();
+        assert_eq!(definition.schema_version, expected.schema_version, "{address}");
+        assert_eq!(definition.instrument, instrument, "{address}");
+        assert_eq!(definition.instrument, expected.instrument, "{address}");
+        assert_eq!(definition.market_address, expected.market_address, "{address}");
+        assert_eq!(definition.kind, expected.kind, "{address}");
+        assert_eq!(definition.base, expected.base, "{address}");
+        assert_eq!(definition.base_token, expected.base_token, "{address}");
+        assert_eq!(definition.quote, expected.quote, "{address}");
+        assert_eq!(definition.quote_token, expected.quote_token, "{address}");
+        assert_eq!(definition.base_decimals, expected.base_decimals, "{address}");
+        assert_eq!(definition.quote_decimals, expected.quote_decimals, "{address}");
+        assert_eq!(definition.price_precision, expected.price_precision, "{address}");
+        assert_eq!(definition.size_precision, expected.size_precision, "{address}");
+        assert_eq!(definition.tick_size, expected.tick_size, "{address}");
+        assert!(definition.min_size.is_some(), "{address}");
+        assert!(definition.max_size.is_some(), "{address}");
     }
 }

@@ -120,12 +120,20 @@ impl MarketDefinition {
     /// What one unit of a recorded size is in the base: the contract value
     /// (`unitSize`) for a perpetual, 1 for spot.
     pub fn quantity_multiplier(&self) -> Result<f64, String> {
-        let Some(value) = &self.contract_value else {
-            return Ok(1.0);
-        };
-        parse_positive_decimal(value).ok_or_else(|| {
-            format!("KuCoin {} has invalid contract value {value:?}", self.symbol)
-        })
+        match (self.category, self.contract_value.as_deref()) {
+            (Category::Spot, None) => Ok(1.0),
+            (Category::Spot, Some(value)) => Err(format!(
+                "KuCoin spot {} unexpectedly carries contract value {value:?}",
+                self.symbol
+            )),
+            (Category::Perp, None) => Err(format!(
+                "KuCoin perp {} is missing contract value",
+                self.symbol
+            )),
+            (Category::Perp, Some(value)) => parse_positive_decimal(value).ok_or_else(|| {
+                format!("KuCoin {} has invalid contract value {value:?}", self.symbol)
+            }),
+        }
     }
 }
 
@@ -414,12 +422,14 @@ pub async fn fetch_definitions(
 
     let mut spot_iter = spot_defs.drain(..);
     let mut perp_iter = perp_defs.drain(..);
+    let mut names = DistinctNames::new("KuCoin markets");
     let mut ordered = Vec::with_capacity(markets.len());
     for market in markets {
         let def = match market.category {
             Category::Spot => spot_iter.next().expect("spot def count matches"),
             Category::Perp => perp_iter.next().expect("perp def count matches"),
         };
+        names.insert(&def.instrument, format!("{}:{}", def.category.as_str(), def.symbol))?;
         ordered.push(def);
     }
     Ok(ordered)
@@ -666,5 +676,81 @@ mod tests {
         assert!(sizes_in_contracts("BTCUSDTP"));
         assert!(sizes_in_contracts("BTCUSDCP"));
         assert!(!sizes_in_contracts("BTCGBP"));
+    }
+
+    #[test]
+    fn definition_round_trips_json_and_denies_unknown_fields() {
+        let perp_listed: Vec<FuturesInstrument> = serde_json::from_str(PERP_LISTING).unwrap();
+        let def = resolve_perp(
+            &[MarketId {
+                category: Category::Perp,
+                symbol: "XBTUSDTM".into(),
+            }],
+            &perp_listed,
+        )
+        .unwrap()
+        .pop()
+        .unwrap();
+        let json = serde_json::to_string(&def).unwrap();
+        let parsed: MarketDefinition = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed, def);
+        assert_eq!(parsed.instrument_symbol(), "BTCUSDTP");
+
+        let with_unknown = json.replacen('}', r#","extra":1}"#, 1);
+        assert!(serde_json::from_str::<MarketDefinition>(&with_unknown).is_err());
+    }
+
+    #[test]
+    fn quantity_multiplier_enforces_category_contract_value_invariant() {
+        let mut perp_def = MarketDefinition {
+            schema_version: DEFINITION_SCHEMA_VERSION,
+            instrument: "KUCOIN.BTCUSDTP".into(),
+            category: Category::Perp,
+            symbol: "XBTUSDTM".into(),
+            base: "BTC".into(),
+            quote: "USDT".into(),
+            tick_size: "0.1".into(),
+            qty_step: "1".into(),
+            contract_value: None,
+            min_size: Some("1".into()),
+            min_notional: None,
+        };
+        assert!(perp_def
+            .quantity_multiplier()
+            .unwrap_err()
+            .contains("missing contract value"));
+
+        perp_def.contract_value = Some("-0.001".into());
+        assert!(perp_def
+            .quantity_multiplier()
+            .unwrap_err()
+            .contains("invalid contract value"));
+
+        let spot_with_cv = MarketDefinition {
+            schema_version: DEFINITION_SCHEMA_VERSION,
+            instrument: "KUCOIN.BTCUSDT".into(),
+            category: Category::Spot,
+            symbol: "BTC-USDT".into(),
+            base: "BTC".into(),
+            quote: "USDT".into(),
+            tick_size: "0.1".into(),
+            qty_step: "0.00000001".into(),
+            contract_value: Some("1".into()),
+            min_size: None,
+            min_notional: None,
+        };
+        assert!(spot_with_cv
+            .quantity_multiplier()
+            .unwrap_err()
+            .contains("unexpectedly carries contract value"));
+    }
+
+    #[tokio::test]
+    async fn fetch_definitions_empty_markets_skips_http() {
+        let client = reqwest::Client::new();
+        assert!(fetch_definitions(&client, "http://127.0.0.1:1", &[])
+            .await
+            .unwrap()
+            .is_empty());
     }
 }

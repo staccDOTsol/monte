@@ -684,14 +684,21 @@ impl RpcTransport {
             let receipts = pending_by_block.remove(&block).unwrap_or_default();
             let stale: Vec<String> = receipts
                 .iter()
-                .filter(|receipt| receipt["blockHash"].as_str() != Some(hash))
+                .filter(|receipt| {
+                    !receipt["blockHash"]
+                        .as_str()
+                        .is_some_and(|block_hash| block_hash.eq_ignore_ascii_case(hash))
+                })
                 .filter_map(|receipt| receipt["transactionHash"].as_str().map(str::to_owned))
                 .collect();
             if !stale.is_empty() {
                 // The node that ran the send saw another block at this height.
                 // Ask for those receipts again rather than trust either.
-                for hash in stale {
-                    if let Some(pending) = self.pending.get_mut(&hash) {
+                for tx_hash in stale {
+                    if let Some(pending) = self.pending.get_mut(&tx_hash) {
+                        pending.state = SendState::Unconfirmed;
+                    } else if let Some(pending) = self.pending.get_mut(&tx_hash.to_ascii_lowercase())
+                    {
                         pending.state = SendState::Unconfirmed;
                     }
                 }
@@ -773,11 +780,15 @@ impl RpcTransport {
         // Do not advance any cursor or drop pending hashes until the full poll
         // succeeds. This permits retries without losing earlier blocks.
         for receipt in &output {
+            let removed = self
+                .pending
+                .remove(&receipt.transaction_hash)
+                .or_else(|| self.pending.remove(&receipt.transaction_hash.to_ascii_lowercase()));
             if let Some(Pending {
                 gas_limit,
                 state: SendState::Executed(receipt),
                 ..
-            }) = self.pending.remove(&receipt.transaction_hash)
+            }) = removed
             {
                 self.gas_spent
                     .charge(gas_limit, receipt["effectiveGasPrice"].as_str());

@@ -213,8 +213,15 @@ impl BybitOrders {
             _ => fallback_side,
         };
 
-        let (fee_quote, base_fee_deducted) =
-            self.compute_fee_quote(side, price, quantity, raw_fee, fee_currency, fee_rate);
+        let (fee_quote, base_fee_deducted) = self.compute_fee_quote(
+            side,
+            price,
+            quantity,
+            raw_fee,
+            fee_currency,
+            fee_rate,
+            liquidity,
+        );
 
         let stamp = Stamp::from_ms(parse_u64_field(&item["execTime"]), now);
         self.accept_if_needed(&internal_order_id, stamp, events);
@@ -226,7 +233,7 @@ impl BybitOrders {
             order.filled_qty += quantity;
             match side {
                 Side::Buy => self.position_delta += quantity - base_fee_deducted,
-                Side::Sell => self.position_delta -= quantity,
+                Side::Sell => self.position_delta -= quantity + base_fee_deducted,
             }
             order.filled_qty + qty_eps(order.qty) >= order.qty
         };
@@ -251,6 +258,7 @@ impl BybitOrders {
         Ok(())
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn compute_fee_quote(
         &self,
         side: Side,
@@ -259,14 +267,16 @@ impl BybitOrders {
         raw_fee: f64,
         fee_currency: Option<&str>,
         fee_rate: Option<f64>,
+        liquidity: FillLiquidity,
     ) -> (f64, f64) {
         match self.units.category {
             Category::Linear => (raw_fee, 0.0),
             Category::Spot => match fee_currency {
                 Some(coin) if coin.eq_ignore_ascii_case(&self.units.base) => {
-                    // Spot Buy fees are typically deducted from the received base coin.
-                    let base_deducted = if side == Side::Buy { raw_fee } else { 0.0 };
-                    (raw_fee * price, base_deducted)
+                    // Spot fee charged in base coin affects base balance on
+                    // either side (Buy deducts from received base; Sell deducts
+                    // from remaining base; negative rebate adds to base).
+                    (raw_fee * price, raw_fee)
                 }
                 Some(coin) if coin.eq_ignore_ascii_case(&self.units.quote) => (raw_fee, 0.0),
                 None => {
@@ -278,10 +288,17 @@ impl BybitOrders {
                     }
                 }
                 Some(_) => {
-                    // Fee paid in a third asset (e.g. MNT): approximate in quote via feeRate.
+                    // Fee paid in a third asset (e.g. MNT): approximate in quote
+                    // via feeRate, or fall back to Bybit's default schedule when
+                    // feeRate is absent rather than booking MNT units as quote.
                     let quote_fee = fee_rate
                         .filter(|r| r.is_finite())
-                        .map_or(raw_fee, |r| r * price * quantity);
+                        .map(|r| r * price * quantity)
+                        .or_else(|| {
+                            crate::fees::default_fee_bps(self.instrument.as_str())
+                                .map(|fees| fees.fee_quote(liquidity, price * quantity))
+                        })
+                        .unwrap_or(raw_fee);
                     (quote_fee, 0.0)
                 }
             },
@@ -727,5 +744,52 @@ mod tests {
             classify_submit_code(110007, "insufficient balance"),
             RejectReason::VenueError(_)
         ));
+    }
+
+    #[test]
+    fn spot_base_fee_on_sell_and_third_asset_fee_without_rate() {
+        let units = crate::bybit::units::OrderUnits::from_definition(
+            &crate::bybit::MarketDefinition {
+                schema_version: 2,
+                instrument: "BYBIT.BTCUSDT".to_owned(),
+                category: Category::Spot,
+                symbol: "BTCUSDT".to_owned(),
+                base: "BTC".to_owned(),
+                quote: "USDT".to_owned(),
+                tick_size: "0.1".to_owned(),
+                qty_step: "0.001".to_owned(),
+                min_order_qty: Some("0.001".to_owned()),
+                min_notional: Some("5".to_owned()),
+            },
+        )
+        .unwrap();
+        let orders = BybitOrders::new(monte_core::InstrumentId::from("BYBIT.BTCUSDT"), units, 1);
+
+        // Spot Sell with base-denominated fee deducts base from expected balance.
+        let (fee_quote, base_deducted) = orders.compute_fee_quote(
+            Side::Sell,
+            80_000.0,
+            0.01,
+            0.00001,
+            Some("BTC"),
+            None,
+            FillLiquidity::Passive,
+        );
+        assert!((fee_quote - 0.8).abs() < 1e-12);
+        assert!((base_deducted - 0.00001).abs() < 1e-12);
+
+        // Third-asset fee (MNT) with missing feeRate uses default schedule (10 bps of 800 USDT = 0.8)
+        // instead of booking raw MNT units (e.g. 1.25 MNT) directly as USDT.
+        let (mnt_fee_quote, mnt_base) = orders.compute_fee_quote(
+            Side::Buy,
+            80_000.0,
+            0.01,
+            1.25,
+            Some("MNT"),
+            None,
+            FillLiquidity::Aggressive,
+        );
+        assert!((mnt_fee_quote - 0.8).abs() < 1e-12, "got {mnt_fee_quote}");
+        assert_eq!(mnt_base, 0.0);
     }
 }

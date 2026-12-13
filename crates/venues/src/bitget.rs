@@ -346,6 +346,7 @@ pub async fn fetch_definitions(
 
     let mut spot_iter = spot_defs.drain(..);
     let mut perp_iter = perp_defs.drain(..);
+    let mut names = DistinctNames::new("Bitget markets");
     let mut ordered = Vec::with_capacity(markets.len());
     for market in markets {
         let def = match market.category {
@@ -353,6 +354,7 @@ pub async fn fetch_definitions(
             Category::Perp => perp_iter.next(),
         }
         .ok_or_else(|| format!("missing resolved definition for {}", market.symbol))?;
+        names.insert(&def.instrument, format!("{}:{}", def.category.as_str(), def.symbol))?;
         ordered.push(def);
     }
     Ok(ordered)
@@ -654,5 +656,24 @@ mod tests {
 
         let with_unknown = json.replacen('}', r#","extra":1}"#, 1);
         assert!(serde_json::from_str::<MarketDefinition>(&with_unknown).is_err());
+    }
+
+    #[test]
+    fn resolve_step_handles_empty_multiplier_and_rejects_invalid_precision() {
+        assert_eq!(resolve_step("BTCUSDT", "priceMultiplier", Some(""), "2").unwrap(), "0.01");
+        assert_eq!(resolve_step("BTCUSDT", "priceMultiplier", None, "0").unwrap(), "1");
+        assert!(resolve_step("BTCUSDT", "priceMultiplier", Some("0"), "2").is_err());
+        assert!(resolve_step("BTCUSDT", "priceMultiplier", Some("-0.1"), "2").is_err());
+        assert!(resolve_step("BTCUSDT", "priceMultiplier", None, "19").is_err());
+        assert!(resolve_step("BTCUSDT", "priceMultiplier", None, "bad").is_err());
+    }
+
+    #[tokio::test]
+    async fn fetch_definitions_empty_markets_skips_http() {
+        let client = reqwest::Client::new();
+        assert!(fetch_definitions(&client, "http://127.0.0.1:1", &[])
+            .await
+            .unwrap()
+            .is_empty());
     }
 }

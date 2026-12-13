@@ -1386,16 +1386,18 @@ fn perp_in_flight_modify_during_recovery_queries_parent_only_and_rejects_child()
     assert_eq!(open.len(), 1, "shadowed unaccepted child must not be queried");
     assert_eq!(open[0].0.as_str(), "p1");
 
-    let settled = orders.settle_order(
-        &InternalOrderId::from("p1"),
-        Some(&RestOrderStatus {
-            order_id: 600,
-            status: "CANCELED".into(),
-            update_time_ms: Some(1_700_000_000_020),
-            orig_qty: Some("0.010".into()),
-        }),
-        4_000,
-    );
+    let settled = orders
+        .settle_order(
+            &InternalOrderId::from("p1"),
+            Some(&RestOrderStatus {
+                order_id: 600,
+                status: "CANCELED".into(),
+                update_time_ms: Some(1_700_000_000_020),
+                orig_qty: Some("0.010".into()),
+            }),
+            4_000,
+        )
+        .unwrap();
     assert_eq!(settled.len(), 2);
     assert!(matches!(
         &settled[0].event,
@@ -1842,7 +1844,9 @@ fn recovery_ends_an_order_a_hidden_modify_shrank_and_filled() {
     assert!(events.is_empty());
     let fills = orders.settle_trades(&[rest_trade(301, "0.004")], 5_000).unwrap();
     assert_eq!(summary(&fills), ["Filled p1 0.004 left_book=false"]);
-    let settled = orders.settle_order(&settle_as, Some(&rest_status("FILLED", "0.004")), 6_000);
+    let settled = orders
+        .settle_order(&settle_as, Some(&rest_status("FILLED", "0.004")), 6_000)
+        .unwrap();
     assert_eq!(
         summary(&settled),
         [
@@ -1868,7 +1872,173 @@ fn recovery_hands_an_order_a_hidden_modify_grew_to_the_child() {
     assert_eq!(summary(&events), ["CancelAccepted p1", "Accepted p2"]);
     let fills = orders.settle_trades(&[rest_trade(302, "0.006")], 5_000).unwrap();
     assert_eq!(summary(&fills), ["Filled p2 0.006 left_book=false"]);
-    let settled = orders.settle_order(&settle_as, Some(&rest_status("CANCELED", "0.010")), 6_000);
+    let settled = orders
+        .settle_order(&settle_as, Some(&rest_status("CANCELED", "0.010")), 6_000)
+        .unwrap();
     assert_eq!(summary(&settled), ["Expired p2"]);
     assert!(!orders.has_open_orders());
+}
+
+#[test]
+fn ioc_order_type_accepted_replace_validated_and_vanished_accepted_order_is_fatal() {
+    let signer = || {
+        crate::binance::signing::BinanceSigner::new("k".into(), "s".into()).unwrap()
+    };
+    let spot_units = crate::binance::units::OrderUnits::from_definition(&super::MarketDefinition {
+        schema_version: 2,
+        instrument: "BINANCE.BTCUSDT".into(),
+        category: Category::Spot,
+        symbol: "BTCUSDT".into(),
+        base: "BTC".into(),
+        quote: "USDT".into(),
+        tick_size: "0.01".into(),
+        step_size: "0.001".into(),
+        min_qty: Some("0.001".into()),
+        min_notional: Some("5".into()),
+    })
+    .unwrap();
+    let mut spot = super::orders::BinanceOrders::new(
+        InstrumentId::from("BINANCE.BTCUSDT"),
+        Category::Spot,
+        "BTCUSDT".into(),
+        "BTC".into(),
+        "USDT".into(),
+        spot_units,
+        signer(),
+        1,
+    );
+
+    // OrderManager sends OrderType::Ioc + TimeInForce::Ioc: must be accepted as LIMIT + IOC.
+    let mut ioc = submit("ioc1", "BINANCE.BTCUSDT", Side::Buy, 80000.0, 0.01, false);
+    ioc.order_type = OrderType::Ioc;
+    ioc.time_in_force = TimeInForce::Ioc;
+    let ws = spot.prepare_submit(&ioc, 1_000, 1_700_000_000_000).unwrap();
+    let wire: Value = serde_json::from_str(&ws.payload).unwrap();
+    assert_eq!(wire["params"]["type"], "LIMIT");
+    assert_eq!(wire["params"]["timeInForce"], "IOC");
+
+    // OrderType::Ioc + post_only must be rejected locally.
+    let mut bad_ioc = submit("ioc2", "BINANCE.BTCUSDT", Side::Buy, 80000.0, 0.01, true);
+    bad_ioc.order_type = OrderType::Ioc;
+    bad_ioc.time_in_force = TimeInForce::Ioc;
+    let err = spot
+        .prepare_submit(&bad_ioc, 1_001, 1_700_000_000_001)
+        .unwrap_err();
+    assert!(matches!(
+        &err[0].event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    ));
+
+    // Perp: OrderType::Ioc accepted; replace rejects IOC and side flip; vanished accepted order is fatal.
+    let perp_units = crate::binance::units::OrderUnits::from_definition(&super::MarketDefinition {
+        schema_version: 2,
+        instrument: "BINANCE.BTCUSDTP".into(),
+        category: Category::Perp,
+        symbol: "BTCUSDT".into(),
+        base: "BTC".into(),
+        quote: "USDT".into(),
+        tick_size: "0.1".into(),
+        step_size: "0.001".into(),
+        min_qty: Some("0.001".into()),
+        min_notional: Some("5".into()),
+    })
+    .unwrap();
+    let mut perp = super::orders::BinanceOrders::new(
+        InstrumentId::from("BINANCE.BTCUSDTP"),
+        Category::Perp,
+        "BTCUSDT".into(),
+        "BTC".into(),
+        "USDT".into(),
+        perp_units,
+        signer(),
+        2,
+    );
+    let mut perp_ioc = submit("pioc", "BINANCE.BTCUSDTP", Side::Sell, 80000.0, 0.01, false);
+    perp_ioc.order_type = OrderType::Ioc;
+    perp_ioc.time_in_force = TimeInForce::Ioc;
+    let ws = perp.prepare_submit(&perp_ioc, 2_000, 1_700_000_000_000).unwrap();
+    let wire: Value = serde_json::from_str(&ws.payload).unwrap();
+    assert_eq!(wire["params"]["type"], "LIMIT");
+    assert_eq!(wire["params"]["timeInForce"], "IOC");
+
+    // Unaccepted order missing on recovery -> Rejected(NotSent).
+    let unacked = perp
+        .settle_order(&InternalOrderId::from("pioc"), None, 2_100)
+        .unwrap();
+    assert!(matches!(
+        &unacked[0].event,
+        OrderEvent::Rejected {
+            reason: RejectReason::NotSent(_),
+            ..
+        }
+    ));
+
+    // Place and accept a resting GTC perp order.
+    let ws = perp
+        .prepare_submit(
+            &submit("p1", "BINANCE.BTCUSDTP", Side::Buy, 80000.0, 0.01, true),
+            3_000,
+            1_700_000_000_010,
+        )
+        .unwrap();
+    let req: Value = serde_json::from_str(&ws.payload).unwrap();
+    perp.on_ws_reply(
+        &json!({
+            "id": req["id"],
+            "status": 200,
+            "result": {"orderId": 900, "updateTime": 1_700_000_000_011u64}
+        }),
+        3_100,
+    )
+    .unwrap();
+
+    // Perp replace cannot flip side.
+    let flip = perp
+        .prepare_replace(
+            &ReplaceOrderRequest {
+                cancel: cancel("p1", "BINANCE.BTCUSDTP", Side::Buy),
+                submit: submit("p2", "BINANCE.BTCUSDTP", Side::Sell, 80001.0, 0.01, true),
+            },
+            3_200,
+            1_700_000_000_012,
+        )
+        .unwrap_err();
+    assert!(flip.iter().any(|e| matches!(
+        &e.event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    )));
+
+    // Perp replace cannot switch to IOC.
+    let mut ioc_child = submit("p3", "BINANCE.BTCUSDTP", Side::Buy, 80001.0, 0.01, false);
+    ioc_child.order_type = OrderType::Ioc;
+    ioc_child.time_in_force = TimeInForce::Ioc;
+    let ioc_rep = perp
+        .prepare_replace(
+            &ReplaceOrderRequest {
+                cancel: cancel("p1", "BINANCE.BTCUSDTP", Side::Buy),
+                submit: ioc_child,
+            },
+            3_300,
+            1_700_000_000_013,
+        )
+        .unwrap_err();
+    assert!(ioc_rep.iter().any(|e| matches!(
+        &e.event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    )));
+
+    // Acknowledged order missing (-2013) on recovery must be fatal, not Rejected after Accepted.
+    let err = perp
+        .settle_order(&InternalOrderId::from("p1"), None, 3_400)
+        .unwrap_err();
+    assert!(err.message().contains("vanished"), "{}", err.message());
 }

@@ -367,7 +367,12 @@ impl Session {
                     if let Err(error) = result {
                         self.orders.clear_cancel_requested(&remote_ids);
                         let reject_ts = now_timestamp_ns();
-                        let reason = if error.contains("10006") || error.contains("429") {
+                        let reason = if error.contains("10006")
+                            || error.contains("10018")
+                            || error.contains("10403")
+                            || error.contains("10429")
+                            || error.contains("429")
+                        {
                             RejectReason::RateLimited(error)
                         } else {
                             RejectReason::VenueError(error)

@@ -1678,4 +1678,91 @@ fn rejection_replies_preserve_exchange_venue_ts() {
     assert_eq!(evs2[0].venue_ts, Some(1_700_000_000_456_789_000));
 }
 
+#[test]
+fn replace_refuses_ioc_time_in_force_and_duplicate_pending_child_id() {
+    let mut orders = OkxOrders::new(InstrumentId::from("OKX.BTCUSDT"), btc_spot_units(), 88);
+    orders
+        .queue_submit(submit_req(
+            "OKX.BTCUSDT",
+            "p1",
+            Side::Buy,
+            95_000.0,
+            0.001,
+            true,
+            TimeInForce::Gtc,
+        ))
+        .unwrap();
+    orders
+        .queue_submit(submit_req(
+            "OKX.BTCUSDT",
+            "p2",
+            Side::Buy,
+            94_900.0,
+            0.001,
+            true,
+            TimeInForce::Gtc,
+        ))
+        .unwrap();
+    let _ = orders.next_post().unwrap();
+
+    // Limit + TimeInForce::Ioc cannot be amended in-place.
+    let ioc_rep = ReplaceOrderRequest {
+        cancel: cancel_req("OKX.BTCUSDT", "p1", Side::Buy),
+        submit: submit_req(
+            "OKX.BTCUSDT",
+            "c-ioc",
+            Side::Buy,
+            95_010.0,
+            0.001,
+            false,
+            TimeInForce::Ioc,
+        ),
+    };
+    let err = orders.queue_replace(ioc_rep, 1_000).unwrap_err();
+    assert!(err.iter().any(|e| matches!(
+        &e.event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    )));
+
+    // Valid amend on p1 with child "c1".
+    let valid = ReplaceOrderRequest {
+        cancel: cancel_req("OKX.BTCUSDT", "p1", Side::Buy),
+        submit: submit_req(
+            "OKX.BTCUSDT",
+            "c1",
+            Side::Buy,
+            95_010.0,
+            0.001,
+            true,
+            TimeInForce::Gtc,
+        ),
+    };
+    orders.queue_replace(valid, 1_100).unwrap();
+
+    // Reusing pending amend child_id "c1" on p2 must be rejected.
+    let dup_child = ReplaceOrderRequest {
+        cancel: cancel_req("OKX.BTCUSDT", "p2", Side::Buy),
+        submit: submit_req(
+            "OKX.BTCUSDT",
+            "c1",
+            Side::Buy,
+            94_910.0,
+            0.001,
+            true,
+            TimeInForce::Gtc,
+        ),
+    };
+    let err = orders.queue_replace(dup_child, 1_200).unwrap_err();
+    assert!(err.iter().any(|e| matches!(
+        &e.event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    )));
+}
+
 

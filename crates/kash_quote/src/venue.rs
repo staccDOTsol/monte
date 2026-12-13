@@ -23,6 +23,7 @@ const VERSION_BYTE: u8 = 0x81;
 pub struct KashBundleVenue {
     events: VecDeque<OrderEvent>,
     last_wire: Vec<u8>,
+    next_batch_id: u64,
 }
 
 impl KashBundleVenue {
@@ -30,6 +31,7 @@ impl KashBundleVenue {
         Self {
             events: VecDeque::new(),
             last_wire: Vec::new(),
+            next_batch_id: 0,
         }
     }
 
@@ -46,12 +48,17 @@ impl Default for KashBundleVenue {
     }
 }
 
-fn leg_instruction(request: &OrderRequest) -> Vec<u8> {
+fn leg_instruction(request: &OrderRequest) -> Result<Vec<u8>, ExecutionError> {
     let (side, quantity) = match request {
         OrderRequest::Submit(submit) => (submit.side, submit.quantity),
         OrderRequest::Replace(replace) => (replace.submit.side, replace.submit.quantity),
         OrderRequest::Cancel(cancel) => (cancel.side, 0.0),
     };
+    if !quantity.is_finite() || quantity < 0.0 {
+        return Err(ExecutionError::new(
+            "Kash bundle order quantity must be finite and non-negative",
+        ));
+    }
     let tag = match request {
         OrderRequest::Cancel(_) => ix_tags::HARVEST_AND_BURN_FEES,
         OrderRequest::Submit(_) | OrderRequest::Replace(_) => match side {
@@ -59,11 +66,11 @@ fn leg_instruction(request: &OrderRequest) -> Vec<u8> {
             Side::Sell => ix_tags::UNWRAP_AND_SELL,
         },
     };
-    let atoms = quantity.max(0.0).round() as u64;
+    let atoms = quantity.round() as u64;
     let mut payload = Vec::with_capacity(9);
     payload.push(u8::from(side == Side::Sell));
     payload.extend_from_slice(&atoms.to_le_bytes());
-    pack_monolith_ix(module_id::KASH_WRAP, tag, &payload)
+    Ok(pack_monolith_ix(module_id::KASH_WRAP, tag, &payload))
 }
 
 pub fn pack_unsigned_bundle(requests: &[OrderRequest]) -> Result<Vec<u8>, ExecutionError> {
@@ -72,7 +79,7 @@ pub fn pack_unsigned_bundle(requests: &[OrderRequest]) -> Result<Vec<u8>, Execut
     }
     let mut body = Vec::new();
     for request in requests {
-        let instruction = leg_instruction(request);
+        let instruction = leg_instruction(request)?;
         let next = 1 + 2 + body.len() + 2 + instruction.len();
         if next > UNSIGNED_BUNDLE_LIMIT {
             return Err(ExecutionError::new(
@@ -121,18 +128,43 @@ impl ExecutionVenue for KashBundleVenue {
             sent_internal_order_ids: Vec::new(),
         })?;
         self.last_wire = wire;
+        let batch_id = self.next_batch_id;
+        self.next_batch_id = self.next_batch_id.wrapping_add(1);
         for (index, request) in requests.iter().enumerate() {
-            let timestamp = match request {
-                OrderRequest::Submit(submit) => submit.timestamp,
-                OrderRequest::Cancel(cancel) => cancel.timestamp,
-                OrderRequest::Replace(replace) => replace.submit.timestamp,
-            };
-            self.events.push_back(OrderEvent::Accepted {
-                timestamp,
-                internal_order_id: request.internal_order_id().clone(),
-                venue_order_id: VenueOrderId::from(format!("kash-bundle-{index}")),
-                transaction_hash: None,
-            });
+            match request {
+                OrderRequest::Submit(submit) => {
+                    self.events.push_back(OrderEvent::Accepted {
+                        timestamp: submit.timestamp,
+                        internal_order_id: submit.internal_order_id.clone(),
+                        venue_order_id: VenueOrderId::from(format!(
+                            "kash-bundle-{batch_id}-{index}"
+                        )),
+                        transaction_hash: None,
+                    });
+                }
+                OrderRequest::Cancel(cancel) => {
+                    self.events.push_back(OrderEvent::CancelAccepted {
+                        timestamp: cancel.timestamp,
+                        internal_order_id: cancel.internal_order_id.clone(),
+                        transaction_hash: None,
+                    });
+                }
+                OrderRequest::Replace(replace) => {
+                    self.events.push_back(OrderEvent::CancelAccepted {
+                        timestamp: replace.cancel.timestamp,
+                        internal_order_id: replace.cancel.internal_order_id.clone(),
+                        transaction_hash: None,
+                    });
+                    self.events.push_back(OrderEvent::Accepted {
+                        timestamp: replace.submit.timestamp,
+                        internal_order_id: replace.submit.internal_order_id.clone(),
+                        venue_order_id: VenueOrderId::from(format!(
+                            "kash-bundle-{batch_id}-{index}"
+                        )),
+                        transaction_hash: None,
+                    });
+                }
+            }
         }
         Ok(())
     }
@@ -193,5 +225,85 @@ mod tests {
         assert!(error.error.to_string().contains("4096"));
         assert!(venue.poll().is_empty());
         assert!(venue.last_unsigned_wire().is_empty());
+    }
+
+    #[test]
+    fn cancel_replace_and_multi_batch_emit_distinct_lifecycle_events() {
+        let mut venue = KashBundleVenue::new();
+        let batch_1 = vec![submit("o1", Side::Buy, 10.0)];
+        ExecutionVenue::send_batch(&mut venue, &batch_1).unwrap();
+        let events_1 = venue.poll();
+        let OrderEvent::Accepted {
+            venue_order_id: id_1,
+            ..
+        } = &events_1[0]
+        else {
+            panic!("expected Accepted");
+        };
+
+        let cancel_req = CancelOrderRequest {
+            timestamp: 1_001,
+            internal_order_id: InternalOrderId::from("o1"),
+            venue_order_id: Some(id_1.clone()),
+            actor_id: ActorId::from("Quoter:kash"),
+            instrument: bundle_instrument(),
+            side: Side::Buy,
+        };
+        let replace_req = ReplaceOrderRequest {
+            cancel: CancelOrderRequest {
+                timestamp: 1_002,
+                internal_order_id: InternalOrderId::from("o2"),
+                venue_order_id: Some(VenueOrderId::from("prev")),
+                actor_id: ActorId::from("Quoter:kash"),
+                instrument: bundle_instrument(),
+                side: Side::Sell,
+            },
+            submit: SubmitOrderRequest {
+                timestamp: 1_002,
+                internal_order_id: InternalOrderId::from("o3"),
+                actor_id: ActorId::from("Quoter:kash"),
+                instrument: bundle_instrument(),
+                side: Side::Sell,
+                order_type: OrderType::Limit,
+                time_in_force: TimeInForce::Ioc,
+                price: 1.0,
+                quantity: 7.0,
+                post_only: false,
+            },
+        };
+        let batch_2 = vec![
+            OrderRequest::Cancel(cancel_req),
+            OrderRequest::Replace(replace_req),
+        ];
+        ExecutionVenue::send_batch(&mut venue, &batch_2).unwrap();
+        let events_2 = venue.poll();
+        assert_eq!(events_2.len(), 3);
+        assert!(matches!(
+            &events_2[0],
+            OrderEvent::CancelAccepted { internal_order_id, .. } if internal_order_id.as_str() == "o1"
+        ));
+        assert!(matches!(
+            &events_2[1],
+            OrderEvent::CancelAccepted { internal_order_id, .. } if internal_order_id.as_str() == "o2"
+        ));
+        match &events_2[2] {
+            OrderEvent::Accepted {
+                internal_order_id,
+                venue_order_id,
+                ..
+            } => {
+                assert_eq!(internal_order_id.as_str(), "o3");
+                assert_ne!(venue_order_id, id_1);
+            }
+            other => panic!("expected Accepted, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn non_finite_or_negative_quantity_is_refused() {
+        for bad in [f64::NAN, f64::INFINITY, -1.0] {
+            let err = pack_unsigned_bundle(&[submit("bad", Side::Buy, bad)]).unwrap_err();
+            assert!(err.to_string().contains("finite and non-negative"), "{err}");
+        }
     }
 }

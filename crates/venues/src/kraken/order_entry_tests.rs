@@ -2051,5 +2051,101 @@ mod live_tests {
     }
 }
 
+#[test]
+fn ioc_order_type_accepted_and_late_new_after_full_fill_is_ignored() {
+    let units = super::units::OrderUnits {
+        pair: "BTC/USD".to_owned(),
+        base: "BTC".to_owned(),
+        quote: "USD".to_owned(),
+        altname: Some("XBTUSD".to_owned()),
+        wsname: Some("XBT/USD".to_owned()),
+        symbol: "BTCUSD".to_owned(),
+        price_precision: 1,
+        qty_precision: 8,
+        tick_size: 0.1,
+        min_quantity: 0.00005,
+        min_notional: 0.5,
+    };
+    let mut orders = super::orders::KrakenOrders::new(
+        InstrumentId::from("KRAKEN.BTCUSD"),
+        units,
+        1_700_000_000_000_000_000,
+    );
+
+    // OrderManager sends OrderType::Ioc + TimeInForce::Ioc -> limit + ioc on wire.
+    let mut ioc = submit_req("ioc-om", Side::Buy, 65_000.0, 0.001, false);
+    ioc.order_type = OrderType::Ioc;
+    ioc.time_in_force = TimeInForce::Ioc;
+    orders.queue_submit(ioc, 1_700_000_000).unwrap();
+    let reqs = orders.next_requests("tok");
+    assert_eq!(reqs.len(), 1);
+    let wire: Value = serde_json::from_str(&reqs[0].text).unwrap();
+    assert_eq!(wire["params"]["order_type"], "limit");
+    assert_eq!(wire["params"]["time_in_force"], "ioc");
+    assert_eq!(wire["params"]["post_only"], false);
+    let cl_ord_id = wire["params"]["cl_ord_id"].as_str().unwrap().to_owned();
+    let req_id = wire["req_id"].as_u64().unwrap();
+
+    // OrderType::Ioc + post_only must be rejected locally.
+    let mut bad = submit_req("ioc-po", Side::Buy, 65_000.0, 0.001, true);
+    bad.order_type = OrderType::Ioc;
+    bad.time_in_force = TimeInForce::Ioc;
+    assert!(matches!(
+        orders.queue_submit(bad, 1_700_000_001),
+        Err(RejectReason::InvalidOrder(_))
+    ));
+
+    // Ack via add_order reply, then immediate full fill removes the order.
+    orders
+        .on_message(
+            &json!({
+                "method": "add_order",
+                "req_id": req_id,
+                "success": true,
+                "result": {"order_id": "O-IOC-1"}
+            }),
+            1_000,
+        )
+        .unwrap();
+    orders
+        .on_message(
+            &json!({
+                "channel": "executions",
+                "data": [{
+                    "exec_type": "trade",
+                    "exec_id": "T-IOC-1",
+                    "order_id": "O-IOC-1",
+                    "cl_ord_id": cl_ord_id,
+                    "symbol": "BTC/USD",
+                    "last_qty": 0.001,
+                    "last_price": 65_000.0,
+                    "order_status": "filled",
+                    "liquidity_ind": "t",
+                    "fees": [{"asset": "USD", "qty": 0.05}]
+                }]
+            }),
+            2_000,
+        )
+        .unwrap();
+    assert!(!orders.has_open_orders());
+
+    // A late reordered exec_type: "new" for the same closed order must be ignored, not fatal.
+    let late = orders
+        .on_message(
+            &json!({
+                "channel": "executions",
+                "data": [{
+                    "exec_type": "new",
+                    "order_id": "O-IOC-1",
+                    "cl_ord_id": cl_ord_id,
+                    "symbol": "BTC/USD"
+                }]
+            }),
+            3_000,
+        )
+        .unwrap();
+    assert!(late.is_empty());
+}
+
 
 

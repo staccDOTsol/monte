@@ -106,6 +106,10 @@ pub(crate) struct KrakenOrders {
     orders: HashMap<String, Order>,
     by_internal_id: HashMap<InternalOrderId, String>,
     by_order_id: HashMap<String, String>,
+    /// Recently closed `cl_ord_id` and `order_id` strings so a late reordered
+    /// `exec_type: "new"` for a closed order from this session is ignored
+    /// instead of tripping a fatal unknown-order error.
+    finished_ids: HashSet<String>,
     queued_places: Vec<String>,
     queued_cancels: Vec<String>,
     in_flight: HashMap<u64, InFlight>,
@@ -128,6 +132,7 @@ impl KrakenOrders {
             orders: HashMap::new(),
             by_internal_id: HashMap::new(),
             by_order_id: HashMap::new(),
+            finished_ids: HashSet::new(),
             queued_places: Vec::new(),
             queued_cancels: Vec::new(),
             in_flight: HashMap::new(),
@@ -193,22 +198,15 @@ impl KrakenOrders {
                 self.instrument, request.instrument
             )));
         }
-        if request.order_type != OrderType::Limit {
-            return Err(RejectReason::InvalidOrder(format!(
-                "Kraken spot adapter supports Limit orders only, got {:?}",
-                request.order_type
-            )));
-        }
-        if request.post_only && request.time_in_force == TimeInForce::Ioc {
+        let tif = match (request.order_type, request.time_in_force) {
+            (OrderType::Limit, TimeInForce::Gtc) => TimeInForce::Gtc,
+            (OrderType::Limit | OrderType::Ioc, TimeInForce::Ioc)
+            | (OrderType::Ioc, TimeInForce::Gtc) => TimeInForce::Ioc,
+        };
+        if request.post_only && tif == TimeInForce::Ioc {
             return Err(RejectReason::InvalidOrder(
                 "Kraken does not allow post_only with IOC".to_owned(),
             ));
-        }
-        if !matches!(request.time_in_force, TimeInForce::Gtc | TimeInForce::Ioc) {
-            return Err(RejectReason::InvalidOrder(format!(
-                "unsupported time_in_force {:?}",
-                request.time_in_force
-            )));
         }
         if self.by_internal_id.contains_key(&request.internal_order_id) {
             return Err(RejectReason::InvalidOrder(format!(
@@ -229,7 +227,7 @@ impl KrakenOrders {
                 internal_order_id: request.internal_order_id,
                 cl_ord_id: cl_ord_id.clone(),
                 side: request.side,
-                tif: request.time_in_force,
+                tif,
                 post_only: request.post_only,
                 price_text,
                 quantity,
@@ -551,6 +549,11 @@ impl KrakenOrders {
                     let mut events = self.accept_order(&cid, oid, stamp)?;
                     events.extend(self.drain_parked_fills(now)?);
                     return Ok(events);
+                }
+                if cl_ord_id.is_some_and(|cid| self.finished_ids.contains(cid))
+                    || order_id.is_some_and(|oid| self.finished_ids.contains(oid))
+                {
+                    return Ok(Vec::new());
                 }
                 if symbol.is_some_and(|s| s == self.units.pair)
                     && !self.has_unacknowledged_placements()
@@ -922,8 +925,10 @@ impl KrakenOrders {
     fn remove_order(&mut self, cl_ord_id: &str) -> Option<Order> {
         let order = self.orders.remove(cl_ord_id)?;
         self.by_internal_id.remove(&order.internal_order_id);
+        self.finished_ids.insert(order.cl_ord_id.clone());
         if let Some(ref oid) = order.order_id {
             self.by_order_id.remove(oid);
+            self.finished_ids.insert(oid.clone());
         }
         Some(order)
     }

@@ -44,16 +44,28 @@ impl ChainMarket {
             return Err(error("Crystal getMarket ABI mismatch"));
         }
         let words: Vec<_> = data.chunks_exact(32).collect();
-        let decimals = |word: &[u8]| -> Result<u8> {
-            let token = format!("0x{}", hex::encode(&word[12..]));
-            let raw = rpc.eth_call(&token, &call("decimals()", &[]))?;
+        let token_address = |word: &[u8], field: &str| -> Result<String> {
+            if word[..12].iter().any(|&byte| byte != 0) {
+                return Err(error(format!("Crystal getMarket {field} is not an address")));
+            }
+            if word[12..].iter().all(|&byte| byte == 0) {
+                return Err(error(format!(
+                    "Crystal router {router} lists no market {market}"
+                )));
+            }
+            Ok(format!("0x{}", hex::encode(&word[12..])))
+        };
+        let quote_token = token_address(words[get_market::QUOTE_TOKEN], "quote token")?;
+        let base_token = token_address(words[get_market::BASE_TOKEN], "base token")?;
+        let decimals = |token: &str| -> Result<u8> {
+            let raw = rpc.eth_call(token, &call("decimals()", &[]))?;
             u8::try_from(read_uint(&raw)?).map_err(|_| error("Crystal token decimals out of range"))
         };
         Ok(Self {
             market_type: u64::try_from(read_uint(words[get_market::MARKET_TYPE])?)
                 .map_err(|_| error("Crystal market type out of range"))?,
-            quote_decimals: decimals(words[get_market::QUOTE_TOKEN])?,
-            base_decimals: decimals(words[get_market::BASE_TOKEN])?,
+            quote_decimals: decimals(&quote_token)?,
+            base_decimals: decimals(&base_token)?,
             scale_factor: read_uint(words[get_market::SCALE_FACTOR])?,
             tick_size: read_uint(words[get_market::TICK_SIZE])?,
             max_price: read_uint(words[get_market::MAX_PRICE])?,
@@ -337,6 +349,51 @@ mod tests {
         // The decimals reads go to the token contracts the market names.
         assert_eq!(calls[1][0]["to"], quote);
         assert_eq!(calls[2][0]["to"], base);
+    }
+
+    #[test]
+    fn refuses_unlisted_market_and_malformed_token_addresses_before_reading_decimals() {
+        // Router answers an unlisted market with all zeros.
+        let zeros = vec![word(0); 14];
+        let (url, server) = mock_rpc(vec![(
+            "eth_call",
+            json!({"result": format!("0x{}", zeros.concat())}),
+        )]);
+        let error = CrystalMarketParams::fetch(
+            &url,
+            super::super::DEFAULT_ROUTER,
+            super::super::MON_USDC_MARKET,
+            InstrumentId::from("CRYSTAL.MONUSDC"),
+        )
+        .unwrap_err();
+        assert!(
+            error.message().contains("lists no market"),
+            "{}",
+            error.message()
+        );
+        assert_eq!(server.join().unwrap().len(), 1);
+
+        // Non-zero upper 12 bytes in an ABI address word are rejected.
+        let mut dirty = vec![word(0); 14];
+        dirty[0] = format!("01{:0>62}", "aa");
+        dirty[1] = address_word("0x00000000000000000000000000000000000000bb");
+        let (url, server) = mock_rpc(vec![(
+            "eth_call",
+            json!({"result": format!("0x{}", dirty.concat())}),
+        )]);
+        let error = CrystalMarketParams::fetch(
+            &url,
+            super::super::DEFAULT_ROUTER,
+            super::super::MON_USDC_MARKET,
+            InstrumentId::from("CRYSTAL.MONUSDC"),
+        )
+        .unwrap_err();
+        assert!(
+            error.message().contains("not an address"),
+            "{}",
+            error.message()
+        );
+        assert_eq!(server.join().unwrap().len(), 1);
     }
 
     /// `getAllOrdersByCloid`'s return: the cloid list, then the orders, each

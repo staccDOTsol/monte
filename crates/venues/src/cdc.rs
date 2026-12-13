@@ -267,6 +267,9 @@ pub async fn fetch_definitions(
     rest_url: &str,
     markets: &[MarketId],
 ) -> Result<Vec<MarketDefinition>, String> {
+    if markets.is_empty() {
+        return Ok(Vec::new());
+    }
     let base = rest_url.trim_end_matches('/');
     let url = format!("{base}/public/get-instruments");
     let response: InstrumentsResponse = get_json(http, "CDC", &url).await?;
@@ -556,5 +559,71 @@ mod tests {
         )
         .unwrap_err();
         assert!(err.contains("CDC.BTCUSD"), "{err}");
+    }
+
+    #[test]
+    fn refuses_invalid_ticks_missing_perp_contract_size_and_unknown_json_fields() {
+        let bad_tick = vec![InstrumentInfo {
+            symbol: "BTC_USD".to_string(),
+            inst_type: Some("CCY_PAIR".to_string()),
+            base_ccy: Some("BTC".to_string()),
+            quote_ccy: Some("USD".to_string()),
+            quote_decimals: Some(2),
+            quantity_decimals: Some(5),
+            price_tick_size: Some("0".to_string()),
+            qty_tick_size: Some("0.00001".to_string()),
+            contract_size: None,
+        }];
+        let err = resolve_instruments(
+            &[MarketId {
+                instrument_name: "BTC_USD".to_string(),
+            }],
+            &bad_tick,
+        )
+        .unwrap_err();
+        assert!(err.contains("price_tick_size"), "{err}");
+
+        let missing_cs = vec![InstrumentInfo {
+            symbol: "BTCUSD-PERP".to_string(),
+            inst_type: Some("PERPETUAL_SWAP".to_string()),
+            base_ccy: Some("BTC".to_string()),
+            quote_ccy: Some("USD".to_string()),
+            quote_decimals: Some(1),
+            quantity_decimals: Some(4),
+            price_tick_size: Some("0.1".to_string()),
+            qty_tick_size: Some("0.0001".to_string()),
+            contract_size: None,
+        }];
+        let err = resolve_instruments(
+            &[MarketId {
+                instrument_name: "BTCUSD-PERP".to_string(),
+            }],
+            &missing_cs,
+        )
+        .unwrap_err();
+        assert!(err.contains("missing contract_size"), "{err}");
+
+        let listed = sample_listed();
+        let def = resolve_instruments(
+            &[MarketId {
+                instrument_name: "BTC_USD".to_string(),
+            }],
+            &listed,
+        )
+        .unwrap()
+        .pop()
+        .unwrap();
+        let json = serde_json::to_string(&def).unwrap();
+        let with_unknown = json.replacen('}', r#","extra":1}"#, 1);
+        assert!(serde_json::from_str::<MarketDefinition>(&with_unknown).is_err());
+    }
+
+    #[tokio::test]
+    async fn fetch_definitions_empty_markets_skips_http() {
+        let client = reqwest::Client::new();
+        assert!(fetch_definitions(&client, "http://127.0.0.1:1", &[])
+            .await
+            .unwrap()
+            .is_empty());
     }
 }

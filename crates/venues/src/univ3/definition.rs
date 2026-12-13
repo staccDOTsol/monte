@@ -144,7 +144,12 @@ pub async fn fetch_chain_pool(
     let spacing = view(call, &to, "tickSpacing()", &[]).await?;
     let tick_spacing = spacing
         .get(28..32)
-        .filter(|_| spacing.len() == 32)
+        .filter(|_| {
+            spacing.len() == 32 && {
+                let sign = if spacing[29] & 0x80 != 0 { 0xff } else { 0x00 };
+                spacing[..29].iter().all(|byte| *byte == sign)
+            }
+        })
         .map(|bytes| i32::from_be_bytes(bytes.try_into().unwrap()))
         .ok_or_else(|| format!("tickSpacing() on {to} is not an int24"))?;
     let fee = u32::try_from(fee).map_err(|_| format!("fee() on {to} is {fee}"))?;

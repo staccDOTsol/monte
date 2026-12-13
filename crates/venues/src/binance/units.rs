@@ -34,31 +34,28 @@ impl OrderUnits {
             .map_err(|e| format!("Binance {} invalid tick_size: {e}", definition.symbol))?;
         let (qty_decimals, step_units, step_size) = parse_decimal_step(&definition.step_size)
             .map_err(|e| format!("Binance {} invalid step_size: {e}", definition.symbol))?;
-        let min_qty = definition
-            .min_qty
-            .as_deref()
-            .map(|text| {
-                text.parse::<f64>().map_err(|e| {
-                    format!("Binance {} invalid min_qty {text:?}: {e}", definition.symbol)
-                })
-            })
-            .transpose()?
-            .unwrap_or(0.0);
-        let min_qty_steps = if min_qty > 0.0 {
-            (min_qty / step_size).ceil() as u64
-        } else {
-            0
+        let min_qty_steps = match definition.min_qty.as_deref() {
+            Some(text) => parse_decimal_steps_ceil(text, qty_decimals, step_units)
+                .map_err(|e| format!("Binance {} invalid min_qty {text:?}: {e}", definition.symbol))?,
+            None => 0,
         };
         let min_notional = definition
             .min_notional
             .as_deref()
             .map(|text| {
-                text.parse::<f64>().map_err(|e| {
+                let value = text.parse::<f64>().map_err(|e| {
                     format!(
                         "Binance {} invalid min_notional {text:?}: {e}",
                         definition.symbol
                     )
-                })
+                })?;
+                if !value.is_finite() || value < 0.0 {
+                    return Err(format!(
+                        "Binance {} invalid min_notional {text:?}: must be finite and non-negative",
+                        definition.symbol
+                    ));
+                }
+                Ok(value)
             })
             .transpose()?
             .unwrap_or(0.0);
@@ -188,6 +185,70 @@ impl OrderUnits {
     }
 }
 
+/// Parse a non-negative decimal string `text` into `ceil(value / step)` using
+/// exact `u128` arithmetic so IEEE 754 `f64` division noise (such as
+/// `0.14 / 0.01 = 14.000000000000002` or `0.00001 / 1e-8 = 1000.0000000000001`)
+/// never inflates `min_qty_steps` by one step.
+fn parse_decimal_steps_ceil(
+    text: &str,
+    step_decimals: u32,
+    step_units: u64,
+) -> Result<u64, String> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return Ok(0);
+    }
+    if trimmed.starts_with('-') {
+        return Err("must be non-negative".to_owned());
+    }
+    let unsigned = trimmed.strip_prefix('+').unwrap_or(trimmed);
+    let (int_part, frac_part) = match unsigned.split_once('.') {
+        Some((i, f)) => (i, f.trim_end_matches('0')),
+        None => (unsigned, ""),
+    };
+    if int_part.is_empty()
+        || !int_part.bytes().all(|b| b.is_ascii_digit())
+        || !frac_part.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err("not a valid decimal".to_owned());
+    }
+    let frac_len = u32::try_from(frac_part.len()).map_err(|_| "too many decimals".to_owned())?;
+    let raw = format!("{int_part}{frac_part}")
+        .parse::<u128>()
+        .map_err(|_| "decimal overflow".to_owned())?;
+    if raw == 0 {
+        return Ok(0);
+    }
+    let (num, den) = if frac_len <= step_decimals {
+        let factor = 10u128
+            .checked_pow(step_decimals - frac_len)
+            .ok_or_else(|| "decimal overflow".to_owned())?;
+        (
+            raw.checked_mul(factor)
+                .ok_or_else(|| "decimal overflow".to_owned())?,
+            u128::from(step_units),
+        )
+    } else {
+        let factor = 10u128
+            .checked_pow(frac_len - step_decimals)
+            .ok_or_else(|| "decimal overflow".to_owned())?;
+        (
+            raw,
+            u128::from(step_units)
+                .checked_mul(factor)
+                .ok_or_else(|| "decimal overflow".to_owned())?,
+        )
+    };
+    let quot = num / den;
+    let ceil = if num.is_multiple_of(den) {
+        quot
+    } else {
+        quot.checked_add(1)
+            .ok_or_else(|| "decimal overflow".to_owned())?
+    };
+    u64::try_from(ceil).map_err(|_| "overflows u64 steps".to_owned())
+}
+
 /// Parse a positive decimal string like `"0.01000000"` into
 /// `(trimmed_decimals, integer_units, f64_value)`.
 fn parse_decimal_step(text: &str) -> Result<(u32, u64, f64), String> {
@@ -283,5 +344,34 @@ mod tests {
         ));
         assert_eq!(units.format_quantity(10.0).unwrap(), (10, "10".to_owned()));
         assert_eq!(units.signed_qty_to_string(-10), "-10");
+    }
+
+    #[test]
+    fn exact_min_qty_does_not_inflate_due_to_float_ceil() {
+        // 0.14_f64 / 0.01_f64 = 14.000000000000002; float ceil would inflate to 15.
+        let units = OrderUnits::from_definition(&def("0.01", "0.01", Some("0.14"), None)).unwrap();
+        assert_eq!(units.format_quantity(0.14).unwrap(), (14, "0.14".to_owned()));
+        assert!(matches!(
+            units.format_quantity(0.13),
+            Err(RejectReason::InvalidSize(_))
+        ));
+
+        // 0.00001_f64 / 1e-8_f64 = 1000.0000000000001; float ceil would inflate to 1001.
+        let btc = OrderUnits::from_definition(&def(
+            "0.01",
+            "0.00000001",
+            Some("0.00001000"),
+            Some("5.0"),
+        ))
+        .unwrap();
+        assert_eq!(
+            btc.format_quantity(0.00001).unwrap(),
+            (1_000, "0.00001".to_owned())
+        );
+
+        // Negative or non-finite min_qty / min_notional are refused.
+        assert!(OrderUnits::from_definition(&def("0.01", "0.01", Some("-1"), None)).is_err());
+        assert!(OrderUnits::from_definition(&def("0.01", "0.01", None, Some("-5"))).is_err());
+        assert!(OrderUnits::from_definition(&def("0.01", "0.01", None, Some("NaN"))).is_err());
     }
 }

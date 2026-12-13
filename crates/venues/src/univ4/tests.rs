@@ -99,3 +99,15 @@ fn slot_addition_carries() {
     let sum = slot_plus(slot, 1);
     assert_eq!(&sum[29..], &[1, 0, 0]);
 }
+
+#[test]
+fn swap_fee_does_not_overflow_u32_for_high_protocol_and_lp_fees() {
+    // Standard v4 max protocol fee (1000 pips) + 0.3% LP fee (3000 pips):
+    // 1000 + 3000 - (1000 * 3000 / 1_000_000) = 3997.
+    assert_eq!(swap_fee(1_000, 3_000), 3_997);
+    // High 12-bit protocol fee * high 24-bit lp_fee exceeds u32::MAX in u32 math.
+    assert_eq!(
+        swap_fee(0xfff, 0xff_ffff),
+        (0xfff_u64 + 0xff_ffff_u64 - (0xfff_u64 * 0xff_ffff_u64) / 1_000_000) as u32
+    );
+}

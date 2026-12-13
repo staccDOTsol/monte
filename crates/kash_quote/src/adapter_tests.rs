@@ -943,5 +943,67 @@ mod tests {
         assert_eq!(&sw.instruction.data[0..8], &ORCA_IX_SWAP_V2);
         assert_eq!(sw.account_metas.len(), 15);
     }
+
+    #[test]
+    fn u256_ord_base58_length_and_canonical_whirlpool_high_fee_regression() {
+        // U256 stores little-endian limbs: 2^64 must sort strictly above 1.
+        let two_pow_64 = U256([0, 1, 0, 0]);
+        let one = U256([1, 0, 0, 0]);
+        assert!(two_pow_64 > one);
+        assert_eq!(two_pow_64.cmp(&one), std::cmp::Ordering::Greater);
+        assert_eq!(U256::isqrt_ceil_u512([u64::MAX; 8]), Err(AdapterError::Overflow));
+
+        // Base58 decoder rejects truncated strings while accepting 32-byte System Program.
+        assert_eq!(Pubkey::from_base58("1"), Err(AdapterError::InvalidBase58));
+        assert_eq!(Pubkey::from_base58("2"), Err(AdapterError::InvalidBase58));
+        assert_eq!(
+            Pubkey::from_base58(SYSTEM_PROGRAM_STR).unwrap(),
+            Pubkey([0u8; 32])
+        );
+
+        // Canonical Orca pool with total_fee_bps >= 43 previously overflowed u32 in fee_retention_bps.
+        let snap_high_fee = CustomWhirlpoolAmmSnapshot {
+            pool: pk(110),
+            whirlpools_config: pk(111),
+            fee_authority: pk(112),
+            collect_protocol_fees_authority: pk(113),
+            is_custom_config: false,
+            token_mint_a: pk(114),
+            token_mint_b: pk(115),
+            token_program_a: Pubkey::from_base58(TOKEN_2022_PROGRAM_STR).unwrap(),
+            token_program_b: Pubkey::from_base58(SPL_TOKEN_PROGRAM_STR).unwrap(),
+            token_vault_a: pk(116),
+            token_vault_b: pk(117),
+            tick_arrays: [pk(118), pk(119), pk(120)],
+            oracle: pk(121),
+            fee_rate: 3_000,          // 30 bps pool fee
+            protocol_fee_rate: 1_300, // 13% Orca protocol cut
+            liquidity: 10_000_000_000,
+            sqrt_price_x64: 1u128 << 64,
+            t22_fee_a_bps: 20, // total_fee_bps = 50 >= 43
+            t22_max_fee_a: u64::MAX,
+            t22_fee_b_bps: 0,
+            t22_max_fee_b: 0,
+        };
+        let q = quote_custom_whirlpool_swap(&snap_high_fee, 10_000_000, true).unwrap();
+        assert_eq!(q.effective_total_bps, 50);
+        // (50 * 10_000 - 30 * 1_300) * 10_000 / (50 * 10_000) = 461_000 * 10_000 / 500_000 = 9_220
+        assert_eq!(q.fee_retention_bps, 9_220);
+
+        // Toro unwrap rejects burning more than wrapped_supply.
+        let vault = ToroWrapVaultQuoteState {
+            escrow_balance: 150_000,
+            wrapped_supply: 100_000,
+            min_initial_wrap: 1_000,
+            wrap_referral_bps: 0,
+            unwrap_fee_bps: 0,
+            underlying_t22_fee_bps: 0,
+            underlying_t22_max_fee: 0,
+        };
+        assert_eq!(
+            quote_toro_unwrap_route(100_001, &vault),
+            Err(AdapterError::ExceedsSupply)
+        );
+    }
 }
 

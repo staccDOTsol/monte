@@ -52,9 +52,18 @@ pub struct OrderbookInstrument {
     pub tick_size: String,
 }
 
+/// Maximum number of market codes sent per `/v1/orderbook/instruments` request
+/// so large market lists stay below Upbit's URL length limit (HTTP 414).
+pub const MAX_INSTRUMENTS_PER_REQUEST: usize = 100;
+
+fn parse_positive_decimal(raw: &str) -> Option<f64> {
+    let value: f64 = raw.trim().parse().ok()?;
+    (value.is_finite() && value > 0.0).then_some(value)
+}
+
 /// The definitions of `markets`, in order, from the `/v1/orderbook/instruments`
 /// listing. Refuses a market the venue does not list, a malformed market code,
-/// and two markets given one name.
+/// an invalid tick size, and two markets given one name.
 pub fn resolve(
     markets: &[String],
     listed: &[OrderbookInstrument],
@@ -78,6 +87,13 @@ pub fn resolve(
                     entry.market, entry.quote_currency
                 ));
             }
+            let tick_size = entry.tick_size.trim();
+            if parse_positive_decimal(tick_size).is_none() {
+                return Err(format!(
+                    "Upbit market {} has invalid tick_size {:?}",
+                    entry.market, entry.tick_size
+                ));
+            }
             let symbol = format!("{}{}", symbol_part(base)?, symbol_part(quote)?);
             let instrument = format!("{VENUE}.{symbol}");
             names.insert(&instrument, market)?;
@@ -88,7 +104,7 @@ pub fn resolve(
                 kind: "spot".to_owned(),
                 base: base.to_owned(),
                 quote: quote.to_owned(),
-                tick_size: entry.tick_size.clone(),
+                tick_size: tick_size.to_owned(),
             })
         })
         .collect()
@@ -99,7 +115,8 @@ fn symbol_part(value: &str) -> Result<String, String> {
 }
 
 /// Look `markets` up on `/v1/orderbook/instruments` at `rest_url` and resolve
-/// them.
+/// them. Requests are chunked to [`MAX_INSTRUMENTS_PER_REQUEST`] markets per
+/// call so large market lists do not hit HTTP 414 Request-URI Too Large.
 pub async fn fetch_definitions(
     http: &reqwest::Client,
     rest_url: &str,
@@ -108,17 +125,19 @@ pub async fn fetch_definitions(
     if markets.is_empty() {
         return Ok(Vec::new());
     }
-    let query = markets.join(",");
-    let url = reqwest::Url::parse_with_params(
-        &format!(
-            "{}/v1/orderbook/instruments",
-            rest_url.trim_end_matches('/')
-        ),
-        &[("markets", query.as_str())],
-    )
-    .map_err(|error| format!("bad Upbit REST URL {rest_url}: {error}"))?;
-    let listed: Vec<OrderbookInstrument> =
-        crate::market_rest::get_json(http, "Upbit", url.as_str()).await?;
+    let endpoint = format!(
+        "{}/v1/orderbook/instruments",
+        rest_url.trim_end_matches('/')
+    );
+    let mut listed = Vec::with_capacity(markets.len());
+    for chunk in markets.chunks(MAX_INSTRUMENTS_PER_REQUEST) {
+        let query = chunk.join(",");
+        let url = reqwest::Url::parse_with_params(&endpoint, &[("markets", query.as_str())])
+            .map_err(|error| format!("bad Upbit REST URL {rest_url}: {error}"))?;
+        let mut batch: Vec<OrderbookInstrument> =
+            crate::market_rest::get_json(http, "Upbit", url.as_str()).await?;
+        listed.append(&mut batch);
+    }
     resolve(markets, &listed)
 }
 
@@ -229,5 +248,102 @@ mod tests {
         let encoded = serde_json::to_string(&def).unwrap();
         let decoded: MarketDefinition = serde_json::from_str(&encoded).unwrap();
         assert_eq!(decoded, def);
+
+        let with_unknown = encoded.replacen('}', r#","extra":1}"#, 1);
+        assert!(serde_json::from_str::<MarketDefinition>(&with_unknown).is_err());
+    }
+
+    #[test]
+    fn refuses_invalid_tick_size_and_trims_valid_tick_size() {
+        for bad_tick in ["", "0", "-1", "NaN", "inf", "abc"] {
+            let bad = vec![OrderbookInstrument {
+                market: "KRW-BTC".to_owned(),
+                quote_currency: "KRW".to_owned(),
+                tick_size: bad_tick.to_owned(),
+            }];
+            let error = resolve(&["KRW-BTC".to_owned()], &bad).unwrap_err();
+            assert!(
+                error.contains("tick_size"),
+                "expected tick_size error for {bad_tick:?}, got: {error}"
+            );
+        }
+
+        let padded = vec![OrderbookInstrument {
+            market: "KRW-BTC".to_owned(),
+            quote_currency: "KRW".to_owned(),
+            tick_size: " 1000 ".to_owned(),
+        }];
+        let defs = resolve(&["KRW-BTC".to_owned()], &padded).unwrap();
+        assert_eq!(defs[0].tick_size, "1000");
+    }
+
+    #[tokio::test]
+    async fn fetch_definitions_chunks_large_market_lists() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+
+        let http = reqwest::Client::new();
+        assert!(fetch_definitions(&http, "http://127.0.0.1:1", &[])
+            .await
+            .unwrap()
+            .is_empty());
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let request_count = Arc::new(AtomicUsize::new(0));
+        let request_count_server = Arc::clone(&request_count);
+
+        let total = MAX_INSTRUMENTS_PER_REQUEST + 5;
+        let markets: Vec<String> = (0..total).map(|i| format!("KRW-COIN{i}")).collect();
+
+        let server = std::thread::spawn(move || {
+            for _ in 0..2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                request_count_server.fetch_add(1, Ordering::SeqCst);
+                let mut buf = [0u8; 8192];
+                let n = stream.read(&mut buf).unwrap();
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let first_line = req.lines().next().unwrap();
+                let target = first_line.split_whitespace().nth(1).unwrap();
+                let url = reqwest::Url::parse(&format!("http://localhost{target}")).unwrap();
+                let codes: Vec<String> = url
+                    .query_pairs()
+                    .find(|(k, _)| k == "markets")
+                    .map(|(_, v)| v.split(',').map(str::to_owned).collect())
+                    .unwrap_or_default();
+                assert!(codes.len() <= MAX_INSTRUMENTS_PER_REQUEST);
+                let payload: Vec<_> = codes
+                    .iter()
+                    .map(|code| {
+                        json!({
+                            "market": code,
+                            "quote_currency": "KRW",
+                            "tick_size": "1"
+                        })
+                    })
+                    .collect();
+                let body = serde_json::to_string(&payload).unwrap();
+                let response = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+                stream.write_all(response.as_bytes()).unwrap();
+            }
+        });
+
+        let defs = fetch_definitions(&http, &format!("http://{addr}"), &markets)
+            .await
+            .unwrap();
+        server.join().unwrap();
+
+        assert_eq!(request_count.load(Ordering::SeqCst), 2);
+        assert_eq!(defs.len(), total);
+        assert_eq!(defs[0].instrument, "UPBIT.COIN0KRW");
+        assert_eq!(defs[total - 1].instrument, format!("UPBIT.COIN{}KRW", total - 1));
     }
 }

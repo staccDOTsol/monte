@@ -258,15 +258,16 @@ impl CoinbaseOrders {
                 request.instrument, self.instrument
             ))));
         }
-        if request.order_type != OrderType::Limit {
+        if self.orders.contains_key(&request.internal_order_id) {
             return Err(reject(RejectReason::InvalidOrder(format!(
-                "Coinbase spot order entry supports only limit orders, got {:?}",
-                request.order_type
+                "duplicate internal_order_id {}",
+                request.internal_order_id
             ))));
         }
-        let is_ioc = match request.time_in_force {
-            TimeInForce::Gtc => false,
-            TimeInForce::Ioc => true,
+        let is_ioc = match (request.order_type, request.time_in_force) {
+            (OrderType::Limit, TimeInForce::Gtc) => false,
+            (OrderType::Limit | OrderType::Ioc, TimeInForce::Ioc)
+            | (OrderType::Ioc, TimeInForce::Gtc) => true,
         };
         if is_ioc && request.post_only {
             return Err(reject(RejectReason::InvalidOrder(

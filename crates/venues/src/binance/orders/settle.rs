@@ -119,17 +119,19 @@ impl BinanceOrders {
 
     /// Close one open order based on its REST status after cancel-all and trade
     /// settlement. `None` means Binance reported `-2013 Order does not exist`
-    /// (never reached the matching engine).
+    /// (never reached the matching engine). An already-acknowledged or filled
+    /// order vanishing (`None`) is fatal rather than emitting an illegal
+    /// `Rejected` after `Accepted`.
     pub(crate) fn settle_order(
         &mut self,
         internal_order_id: &InternalOrderId,
         rest_status: Option<&RestOrderStatus>,
         now_ns: Timestamp,
-    ) -> Vec<VenueEvent> {
+    ) -> EventResult {
         let mut events = Vec::new();
         let (parent_cloid, already_terminal, pending_child) = {
             let Some(order) = self.orders.get(internal_order_id) else {
-                return events;
+                return Ok(events);
             };
             (
                 order.client_order_id.clone(),
@@ -149,6 +151,12 @@ impl BinanceOrders {
             let order = self.orders.get_mut(internal_order_id).expect("checked above");
             match rest_status {
                 None => {
+                    if order.accepted || order.filled_steps > 0 {
+                        return Err(ExecutionError::new(format!(
+                            "Binance acknowledged order {} ({}) vanished during recovery",
+                            internal_order_id, order.client_order_id
+                        )));
+                    }
                     // Never reached Binance.
                     order.terminal = true;
                     order.pending_replace = None;
@@ -265,6 +273,6 @@ impl BinanceOrders {
                 }));
             }
         }
-        events
+        Ok(events)
     }
 }

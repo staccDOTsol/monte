@@ -78,14 +78,53 @@ fn read_u64(data: &[u8], offset: usize) -> u128 {
     ))
 }
 
-fn ceil_div(num: u128, den: u128) -> Option<u128> {
+fn mul_u128_wide(a: u128, b: u128) -> (u128, u128) {
+    const MASK64: u128 = (1u128 << 64) - 1;
+    let a_lo = a & MASK64;
+    let a_hi = a >> 64;
+    let b_lo = b & MASK64;
+    let b_hi = b >> 64;
+    let p0 = a_lo * b_lo;
+    let p1 = a_lo * b_hi;
+    let p2 = a_hi * b_lo;
+    let p3 = a_hi * b_hi;
+    let mid = (p0 >> 64) + (p1 & MASK64) + (p2 & MASK64);
+    let lo = (p0 & MASK64) | ((mid & MASK64) << 64);
+    let hi = p3 + (p1 >> 64) + (p2 >> 64) + (mid >> 64);
+    (hi, lo)
+}
+
+fn mul_div_rem(a: u128, b: u128, den: u128) -> Option<(u128, u128)> {
     if den == 0 {
         return None;
     }
-    if num == 0 {
-        return Some(0);
+    if let Some(prod) = a.checked_mul(b) {
+        return Some((prod / den, prod % den));
     }
-    num.checked_sub(1)?.checked_div(den)?.checked_add(1)
+    let (hi, lo) = mul_u128_wide(a, b);
+    if hi >= den {
+        return None;
+    }
+    let mut rem = hi;
+    let mut q = 0u128;
+    for bit in (0..128).rev() {
+        let rem_overflow = (rem >> 127) != 0;
+        rem = (rem << 1) | ((lo >> bit) & 1);
+        if rem_overflow || rem >= den {
+            rem = rem.wrapping_sub(den);
+            q |= 1u128 << bit;
+        }
+    }
+    Some((q, rem))
+}
+
+fn mul_div_floor(a: u128, b: u128, den: u128) -> Option<u128> {
+    mul_div_rem(a, b, den).map(|(q, _)| q)
+}
+
+fn mul_div_ceil(a: u128, b: u128, den: u128) -> Option<u128> {
+    let (q, rem) = mul_div_rem(a, b, den)?;
+    if rem == 0 { Some(q) } else { q.checked_add(1) }
 }
 
 /// Uncapped quote atoms a sale of `base_in` base atoms would return.
@@ -99,10 +138,10 @@ pub fn cumulative_quote_out(state: &CurveState, base_in: u128) -> Option<u128> {
     if base == 0 || quote == 0 {
         return Some(0);
     }
-    let invariant = base.checked_mul(quote)?;
+    // Identical to `quote - ceil(base * quote / (base + base_in))`, without
+    // overflowing `u128` when `base * quote >= 2^128`.
     let base_after = base.checked_add(base_in)?;
-    let quote_after = ceil_div(invariant, base_after)?;
-    Some(quote.saturating_sub(quote_after))
+    mul_div_floor(quote, base_in, base_after)
 }
 
 /// Quote atoms required to buy `base_out` base atoms from the curve.
@@ -115,10 +154,10 @@ pub fn quote_in_for_base_out(state: &CurveState, base_out: u128) -> Option<u128>
     if base == 0 || quote == 0 || base_out >= base {
         return None;
     }
-    let invariant = base.checked_mul(quote)?;
+    // Identical to `ceil(base * quote / (base - base_out)) - quote`, without
+    // overflowing `u128` when `base * quote >= 2^128`.
     let base_after = base - base_out;
-    let quote_after = ceil_div(invariant, base_after)?;
-    Some(quote_after.saturating_sub(quote))
+    mul_div_ceil(quote, base_out, base_after)
 }
 
 /// How much a deposit of `deposit` base atoms adds to the curve's valuation
@@ -222,5 +261,34 @@ mod tests {
             preview_redeem_quote(&state, held + deposit, deposit).unwrap(),
             after - before
         );
+    }
+
+    #[test]
+    fn large_reserves_do_not_overflow_intermediate_u128_product() {
+        // Two u64::MAX reserves give effective_base * effective_quote > u128::MAX.
+        let state = CurveState {
+            virtual_base: u128::from(u64::MAX),
+            virtual_quote: u128::from(u64::MAX),
+            real_base: u128::from(u64::MAX),
+            real_quote: u128::from(u64::MAX),
+            total_supply: u128::from(u64::MAX),
+            complete: false,
+            quote_mint: WSOL_MINT,
+        };
+        assert!(state.effective_base().checked_mul(state.effective_quote()).is_none());
+        let amount = state.effective_base();
+        // Selling an amount equal to effective_base yields floor(quote / 2).
+        assert_eq!(
+            cumulative_quote_out(&state, amount).unwrap(),
+            state.effective_quote() / 2
+        );
+        // Buying half of effective_base costs exactly effective_quote.
+        let half = state.effective_base() / 2;
+        assert_eq!(
+            quote_in_for_base_out(&state, half).unwrap(),
+            state.effective_quote()
+        );
+        // Buying the entire base reserve or more is impossible.
+        assert!(quote_in_for_base_out(&state, state.effective_base()).is_none());
     }
 }

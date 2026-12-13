@@ -51,7 +51,7 @@ impl Pubkey {
             }
         }
         let actual_leading_zeros = num.iter().take_while(|&&x| x == 0).count();
-        if actual_leading_zeros < leading_zeros {
+        if actual_leading_zeros != leading_zeros {
             return Err(AdapterError::InvalidBase58);
         }
         Ok(Self(num))
@@ -338,8 +338,20 @@ pub fn is_pinned_stake_pool_program(program_id: &Pubkey) -> bool {
 // Exact 256-Bit & 512-Bit Unsigned Arithmetic (Bit-Exact Kash L2 Curve Engine)
 // =============================================================================
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct U256(pub [u64; 4]); // little-endian limbs: [lo, ..., hi]
+
+impl Ord for U256 {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.cmp_val(*other)
+    }
+}
+
+impl PartialOrd for U256 {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
 
 impl U256 {
     pub const ZERO: Self = Self([0, 0, 0, 0]);
@@ -619,6 +631,9 @@ impl U256 {
                     hi = mid;
                 }
             }
+        }
+        if cmp_u512(lo.full_mul(lo), wide) == std::cmp::Ordering::Less {
+            return Err(AdapterError::Overflow);
         }
         Ok(lo)
     }

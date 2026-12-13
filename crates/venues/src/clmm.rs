@@ -89,3 +89,50 @@ pub fn pair_name(
         quote,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn token(address: &str, symbol: &str, decimals: u32) -> Token {
+        Token {
+            address: address.to_owned(),
+            symbol: symbol.to_owned(),
+            decimals,
+        }
+    }
+
+    #[test]
+    fn wrapped_mon_normalizes_case_insensitively_to_mon() {
+        let wmon_upper = MONAD_WRAPPED_NATIVE.to_ascii_uppercase();
+        let usdc = token("0x754704bc059f8c67012fed69bc8a327a5aafb603", "USDC", 6);
+        let pair = pair_name(
+            "UNIV3",
+            MONAD_CHAIN_ID,
+            "0x659bd0bc4167ba25c62e05656f78043e7ed4a9da",
+            &token(&wmon_upper, "WMON", 18),
+            &usdc,
+            500,
+        )
+        .unwrap();
+        assert_eq!(pair.base, "MON");
+        assert_eq!(pair.quote, "USDC");
+        assert_eq!(pair.instrument, "UNIV3.143.MONUSDC_500");
+    }
+
+    #[test]
+    fn quote_as_currency0_is_refused_unless_both_are_quotes() {
+        let usdc = token("0x754704bc059f8c67012fed69bc8a327a5aafb603", "USDC", 6);
+        let weth = token("0xee8c0e9f1bffb4eb878d8f15f368a02a35481242", "WETH", 18);
+        let usdt0 = token("0xe7cd86e13ac4309349f30b3435a9d337750fc82d", "USDT0", 6);
+        assert!(pair_name("UNIV3", MONAD_CHAIN_ID, "0xpool", &usdc, &weth, 500).is_err());
+        let stable = pair_name("UNIV3", MONAD_CHAIN_ID, "0xpool", &usdc, &usdt0, 100).unwrap();
+        assert_eq!(stable.instrument, "UNIV3.143.USDCUSDT0_100");
+    }
+
+    #[test]
+    fn unknown_chain_is_refused() {
+        let err = ensure_known_chain("UNIV3", 1).unwrap_err();
+        assert!(err.contains("chain 1 is not supported"), "{err}");
+    }
+}

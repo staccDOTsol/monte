@@ -263,6 +263,9 @@ pub fn quote_toro_unwrap_route(
     if amount_in == 0 || vault.wrapped_supply == 0 || vault.escrow_balance == 0 {
         return Err(AdapterError::ZeroAmount);
     }
+    if amount_in > vault.wrapped_supply {
+        return Err(AdapterError::ExceedsSupply);
+    }
     let gross_unwrapped = u64::try_from(
         u128::from(amount_in)
             .checked_mul(u128::from(vault.escrow_balance))
