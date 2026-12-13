@@ -270,26 +270,27 @@ pub fn dataset_for_venue_namespace(venue: &str, namespace: &str) -> Option<&'sta
 }
 
 /// The dataset named by `instrument`, e.g. `DB.EQUSM.SPY` or `XNAS.DBMBP10.ANT`.
-/// `None` for an ID outside Databento venues or without a known namespace.
+/// `None` for an ID outside Databento venues, without a known namespace, or
+/// with a malformed symbol part.
 pub fn dataset_for_instrument(instrument: &str) -> Option<&'static Dataset> {
     let (venue, rest) = instrument.split_once('.')?;
     let (namespace, symbol) = rest.split_once('.')?;
-    if namespace.is_empty() || symbol.is_empty() {
+    if namespace.is_empty() || !crate::market_rest::is_symbol(symbol) {
         return None;
     }
     dataset_for_venue_namespace(venue, namespace)
 }
 
 /// The namespace in a Databento instrument ID: `EQUSM` for `DB.EQUSM.SPY`,
-/// `DBMBP10` for `XNAS.DBMBP10.ANT`. `None` for an ID outside Databento venues
-/// or without a namespace.
+/// `DBMBP10` for `XNAS.DBMBP10.ANT`. `None` for an ID outside Databento venues,
+/// without a namespace, or with a malformed symbol part.
 pub fn instrument_namespace(instrument: &str) -> Option<&str> {
     let (venue, rest) = instrument.split_once('.')?;
     if !is_venue(venue) {
         return None;
     }
     let (namespace, symbol) = rest.split_once('.')?;
-    (!namespace.is_empty() && !symbol.is_empty()).then_some(namespace)
+    (!namespace.is_empty() && crate::market_rest::is_symbol(symbol)).then_some(namespace)
 }
 
 /// The directory under the venue's archive root holding `dataset`'s streams:
@@ -623,5 +624,44 @@ mod tests {
     fn a_dataset_outside_the_equity_datasets_is_refused() {
         let error = define(&["ESZ5".to_owned()], "GLBX.MDP3").unwrap_err();
         assert!(error.contains("not a US equity dataset"), "{error}");
+    }
+
+    #[test]
+    fn book_schema_parses_formats_and_flags_mbo() {
+        for (raw, expected, canonical, is_mbo) in [
+            ("mbp-1", BookSchema::Mbp1, "mbp-1", false),
+            ("MBP1", BookSchema::Mbp1, "mbp-1", false),
+            ("cmbp-1", BookSchema::Cmbp1, "cmbp-1", false),
+            ("CMBP1", BookSchema::Cmbp1, "cmbp-1", false),
+            ("mbp-10", BookSchema::Mbp10, "mbp-10", false),
+            (" mbp10 ", BookSchema::Mbp10, "mbp-10", false),
+            ("mbo", BookSchema::Mbo, "mbo", true),
+            ("MBO", BookSchema::Mbo, "mbo", true),
+        ] {
+            let parsed = BookSchema::parse(raw).expect(raw);
+            assert_eq!(parsed, expected);
+            assert_eq!(parsed.as_str(), canonical);
+            assert_eq!(parsed.is_order_by_order(), is_mbo);
+        }
+        assert_eq!(BookSchema::parse("trades"), None);
+        assert_eq!(BookSchema::parse(""), None);
+    }
+
+    #[test]
+    fn refuses_colliding_normalized_symbols_and_malformed_instrument_ids() {
+        let err = define(&["BRK.B".to_owned(), "BRK B".to_owned()], "EQUS.MINI").unwrap_err();
+        assert!(err.contains("DB.EQUSM.BRKB"), "{err}");
+
+        assert_eq!(dataset_for_instrument("DB.EQUSM.BRK.B"), None);
+        assert_eq!(dataset_for_instrument("DB.EQUSM. "), None);
+        assert_eq!(instrument_namespace("DB.EQUSM.BRK.B"), None);
+        assert_eq!(instrument_namespace("DB.EQUSM. "), None);
+
+        let def = define(&["SPY".to_owned()], "EQUS.MINI").unwrap().remove(0);
+        let json = serde_json::to_string(&def).unwrap();
+        let parsed: MarketDefinition = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed, def);
+        let with_unknown = json.replacen('}', r#","extra":1}"#, 1);
+        assert!(serde_json::from_str::<MarketDefinition>(&with_unknown).is_err());
     }
 }

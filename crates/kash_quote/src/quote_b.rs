@@ -383,8 +383,11 @@ pub fn quote_kset_mint_from_usdc(
     protocol_fee_bps: u16,
     target_kset_units: u64,
 ) -> Result<KsetMintQuote, AdapterError> {
-    if target_kset_units == 0 {
+    if target_kset_units == 0 || reserve_wad == 0 {
         return Err(AdapterError::ZeroAmount);
+    }
+    if protocol_fee_bps > KASH_MAX_PROTOCOL_FEE_BPS {
+        return Err(AdapterError::Overflow);
     }
     let n = supplies_wad.len();
     let mut cur_r = reserve_wad;
@@ -554,7 +557,10 @@ pub fn build_mint_kset_from_usdc_ix(
     max_excess_bps: u16,
     usdc_per_outcome: &[u64],
 ) -> Result<Instruction, AdapterError> {
-    if usdc_per_outcome.is_empty() || usdc_per_outcome.len() != acc.vault_positions.len() {
+    if usdc_per_outcome.is_empty()
+        || usdc_per_outcome.len() > KASH_MAX_OUTCOMES
+        || usdc_per_outcome.len() != acc.vault_positions.len()
+    {
         return Err(AdapterError::InvalidInstruction);
     }
     let mut payload = Vec::with_capacity(19 + 8 * usdc_per_outcome.len());

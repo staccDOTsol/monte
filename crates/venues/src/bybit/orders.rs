@@ -126,7 +126,7 @@ pub(super) struct TrackedOrder {
 }
 
 pub(crate) struct BybitOrders {
-    instrument: InstrumentId,
+    pub(super) instrument: InstrumentId,
     pub(super) units: OrderUnits,
     /// Prefix for `orderLinkId` (`b<run_hex>-<seq>`), always <= 36 chars.
     run_prefix: String,

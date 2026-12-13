@@ -280,7 +280,7 @@ impl JupiterAmm for MonolithAmm {
                         out_amount: q.out_amount,
                         fee_amount: q.kash_protocol_fee_usdc,
                         fee_mint: snap.usdc_mint,
-                        fee_bps: snap.protocol_fee_bps + snap.sell_fee_bps,
+                        fee_bps: snap.protocol_fee_bps.saturating_add(snap.sell_fee_bps),
                     })
                 } else {
                     Err(AdapterError::UnsupportedMintPair)
@@ -294,9 +294,14 @@ impl JupiterAmm for MonolithAmm {
                     Ok(JupiterQuote {
                         in_amount: q.amount_in,
                         out_amount: q.amount_out,
-                        fee_amount: q.t22_transfer_fee_withheld + q.referral_fee_tokens,
+                        fee_amount: q
+                            .t22_transfer_fee_withheld
+                            .saturating_add(q.referral_fee_tokens),
                         fee_mint: snap.unwrapped_mint,
-                        fee_bps: snap.state.underlying_t22_fee_bps + snap.state.wrap_referral_bps,
+                        fee_bps: snap
+                            .state
+                            .underlying_t22_fee_bps
+                            .saturating_add(snap.state.wrap_referral_bps),
                     })
                 } else if params.input_mint == snap.wrapped_mint
                     && params.output_mint == snap.unwrapped_mint
@@ -307,7 +312,10 @@ impl JupiterAmm for MonolithAmm {
                         out_amount: q.amount_out,
                         fee_amount: q.t22_transfer_fee_withheld,
                         fee_mint: snap.unwrapped_mint,
-                        fee_bps: snap.state.unwrap_fee_bps + snap.state.underlying_t22_fee_bps,
+                        fee_bps: snap
+                            .state
+                            .unwrap_fee_bps
+                            .saturating_add(snap.state.underlying_t22_fee_bps),
                     })
                 } else {
                     Err(AdapterError::UnsupportedMintPair)

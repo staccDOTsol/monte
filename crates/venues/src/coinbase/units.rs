@@ -151,7 +151,12 @@ impl MarketUnits {
         }
         let ratio = tick_size / self.quote_increment;
         let rounded = ratio.round();
-        if rounded < 1.0 || (ratio - rounded).abs() > GRID_TOLERANCE {
+        let tol = (rounded * 16.0 * f64::EPSILON).max(GRID_TOLERANCE);
+        if !rounded.is_finite()
+            || rounded < 1.0
+            || rounded >= (1u64 << 53) as f64
+            || (ratio - rounded).abs() > tol
+        {
             return Err(format!(
                 "tick_size {tick_size} is not a whole multiple of Coinbase {} quote_increment {}",
                 self.product_id, self.quote_increment
@@ -178,7 +183,12 @@ impl MarketUnits {
         }
         let ticks = price / self.quote_increment;
         let rounded = ticks.round();
-        if rounded < 1.0 || (ticks - rounded).abs() > GRID_TOLERANCE {
+        let tol = (rounded * 16.0 * f64::EPSILON).max(GRID_TOLERANCE);
+        if !rounded.is_finite()
+            || rounded < 1.0
+            || rounded >= (1u64 << 53) as f64
+            || (ticks - rounded).abs() > tol
+        {
             return Err(RejectReason::InvalidPrice(format!(
                 "price {price} is not a multiple of quote_increment {}",
                 self.quote_increment
@@ -196,7 +206,12 @@ impl MarketUnits {
         }
         let steps = quantity / self.base_increment;
         let rounded = steps.round();
-        if rounded < 1.0 || (steps - rounded).abs() > GRID_TOLERANCE {
+        let tol = (rounded * 16.0 * f64::EPSILON).max(GRID_TOLERANCE);
+        if !rounded.is_finite()
+            || rounded < 1.0
+            || rounded >= (1u64 << 53) as f64
+            || (steps - rounded).abs() > tol
+        {
             return Err(RejectReason::InvalidSize(format!(
                 "quantity {quantity} is not a multiple of base_increment {}",
                 self.base_increment

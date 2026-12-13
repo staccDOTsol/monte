@@ -167,12 +167,8 @@ fn symbol_part(value: &str) -> Result<String, String> {
     crate::market_rest::symbol_part("HelloTrade", value)
 }
 
-/// Read the `instruments` listing from the market-data websocket at `url`,
-/// on a connection of its own, and resolve `raw_symbols` from it.
-pub async fn fetch_definitions(
-    url: &str,
-    raw_symbols: &[String],
-) -> Result<Vec<MarketDefinition>, String> {
+/// Read the complete `instruments` listing from the market-data websocket at `url`.
+async fn fetch_listing(url: &str) -> Result<InstrumentListing, String> {
     let mut socket = connect(url).await?;
     send_json(
         &mut socket,
@@ -188,6 +184,16 @@ pub async fn fetch_definitions(
     .map_err(|_| "timed out waiting for the HelloTrade instrument list".to_owned());
     let _ = socket.close(None).await;
     read??;
+    Ok(listing)
+}
+
+/// Read the `instruments` listing from the market-data websocket at `url`,
+/// on a connection of its own, and resolve `raw_symbols` from it.
+pub async fn fetch_definitions(
+    url: &str,
+    raw_symbols: &[String],
+) -> Result<Vec<MarketDefinition>, String> {
+    let listing = fetch_listing(url).await?;
     resolve(raw_symbols, &listing)
 }
 
@@ -347,25 +353,47 @@ mod tests {
             })
     }
 
-    /// The live channel still names every recorded market as before. Run
-    /// with `cargo test -p monte-venues -- --ignored live_api`.
+    /// The live channel still names every still-listed recorded market as before,
+    /// and every currently listed active instrument parses into valid order units.
+    /// Run with `cargo test -p monte-venues -- --ignored live_api`.
     #[tokio::test]
     #[ignore = "calls the live HelloTrade market-data websocket"]
     async fn live_api_names_recorded_markets_as_before() {
+        let listing = fetch_listing(super::super::HelloTradeNetwork::Mainnet.market_data_url())
+            .await
+            .unwrap();
         let config: Value = recorded_config();
-        let markets = config["markets"].as_array().unwrap();
-        let raw: Vec<String> = markets
+        let listed_recorded: Vec<&Value> = config["markets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|market| {
+                listing
+                    .rows
+                    .contains_key(market["raw_symbol"].as_str().unwrap())
+            })
+            .collect();
+        assert!(
+            listed_recorded.len() >= 3,
+            "expected core recorded HelloTrade markets to remain listed, got {}",
+            listed_recorded.len()
+        );
+        let raw: Vec<String> = listed_recorded
             .iter()
             .map(|market| market["raw_symbol"].as_str().unwrap().to_owned())
             .collect();
-        let definitions = fetch_definitions(
-            super::super::HelloTradeNetwork::Mainnet.market_data_url(),
-            &raw,
-        )
-        .await
-        .unwrap();
-        for (market, definition) in markets.iter().zip(&definitions) {
+        let definitions = resolve(&raw, &listing).unwrap();
+        for (market, definition) in listed_recorded.iter().zip(&definitions) {
             assert_eq!(definition.symbol(), market["symbol"].as_str().unwrap());
+        }
+        let all_live: Vec<String> = listing.rows.keys().cloned().collect();
+        let all_definitions = resolve(&all_live, &listing).unwrap();
+        assert_eq!(all_definitions.len(), all_live.len());
+        for (symbol, row) in &listing.rows {
+            let instrument = Instrument::parse(row).unwrap();
+            if instrument.activity_status == "ACTIVE" {
+                super::super::instrument::OrderUnits::new(symbol, &instrument).unwrap();
+            }
         }
     }
 }

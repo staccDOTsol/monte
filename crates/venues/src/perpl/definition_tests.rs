@@ -265,28 +265,34 @@ fn a_paused_market_is_skipped_by_the_recorder_lookup() {
     assert_eq!(live.unwrap().instrument, "PERPL.SOLAUSDP");
 }
 
-/// The live exchange still names every recorded market as before. Run
-/// with `cargo test -p monte-venues -- --ignored live_chain`.
+/// The live exchange still names every active recorded market as before,
+/// skipping markets that governance has paused. Run with
+/// `cargo test -p monte-venues -- --ignored live_chain`.
 #[tokio::test]
 #[ignore = "calls the live Monad RPC"]
 async fn live_chain_names_recorded_markets_as_before() {
     let views = live(MONAD_RPC);
     let collateral = fetch_collateral(&views, DEFAULT_EXCHANGE).await.unwrap();
+    let mut active = 0usize;
     for market in recorded_markets() {
-        let definition = fetch_definition(
+        let Some(definition) = fetch_definition_unless_paused(
             &views,
             DEFAULT_EXCHANGE,
             &collateral,
             market["id"].as_u64().unwrap(),
         )
         .await
-        .unwrap();
+        .unwrap() else {
+            continue;
+        };
         assert_matches_config(&definition, &market);
+        active += 1;
     }
+    assert!(active > 0, "expected at least one active recorded Perpl market");
 }
 
 /// The checked-in market IDs order entry trades (`perpl-market-ids.json`)
-/// still name their instruments on chain.
+/// still name their instruments on chain for every active (non-paused) market.
 #[tokio::test]
 #[ignore = "calls the live Monad RPC"]
 async fn live_chain_names_each_order_entry_market_id() {
@@ -296,11 +302,20 @@ async fn live_chain_names_each_order_entry_market_id() {
     .unwrap();
     let views = live(MONAD_RPC);
     let collateral = fetch_collateral(&views, DEFAULT_EXCHANGE).await.unwrap();
+    let mut active = 0usize;
     for (instrument, id) in file["markets"].as_object().unwrap() {
-        let definition =
-            fetch_definition(&views, DEFAULT_EXCHANGE, &collateral, id.as_u64().unwrap())
-                .await
-                .unwrap();
+        let Some(definition) = fetch_definition_unless_paused(
+            &views,
+            DEFAULT_EXCHANGE,
+            &collateral,
+            id.as_u64().unwrap(),
+        )
+        .await
+        .unwrap() else {
+            continue;
+        };
         assert_eq!(&definition.instrument, instrument, "market {id}");
+        active += 1;
     }
+    assert!(active > 0, "expected at least one active order-entry Perpl market");
 }

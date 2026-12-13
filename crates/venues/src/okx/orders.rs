@@ -335,15 +335,23 @@ impl OkxOrders {
                 request.submit.instrument, self.instrument
             ))));
         }
-        if request.submit.order_type != OrderType::Limit {
+        if request.submit.order_type != OrderType::Limit
+            || request.submit.time_in_force != TimeInForce::Gtc
+        {
             return Err(reject(RejectReason::InvalidOrder(format!(
-                "OKX adapter only supports limit orders for replace, got {:?}",
-                request.submit.order_type
+                "OKX adapter only supports GTC limit orders for replace, got {:?}/{:?}",
+                request.submit.order_type, request.submit.time_in_force
             ))));
         }
         if self
             .cl_ord_ids
             .contains_key(&request.submit.internal_order_id)
+            || self.orders.values().any(|order| {
+                order
+                    .pending_amend
+                    .as_ref()
+                    .is_some_and(|amend| amend.child_id == request.submit.internal_order_id)
+            })
         {
             return Err(reject(RejectReason::InvalidOrder(format!(
                 "duplicate order id {}",
@@ -857,9 +865,9 @@ impl OkxOrders {
         // OrderEvent::Filled.fee_quote is positive when paid, negative when rebated.
         let fee_quote = if raw_fee == 0.0 {
             0.0
-        } else if fee_ccy == self.units.quote() {
+        } else if fee_ccy.eq_ignore_ascii_case(self.units.quote()) {
             -raw_fee
-        } else if fee_ccy == self.units.base() {
+        } else if fee_ccy.eq_ignore_ascii_case(self.units.base()) {
             -raw_fee * price
         } else {
             return Err(fatal(format!(
@@ -905,7 +913,7 @@ impl OkxOrders {
                     Side::Sell => -quantity_base,
                 };
                 // On spot buys, OKX deducts fee in base currency (`raw_fee < 0`).
-                let base_fee = if fee_ccy == self.units.base() {
+                let base_fee = if fee_ccy.eq_ignore_ascii_case(self.units.base()) {
                     raw_fee
                 } else {
                     0.0

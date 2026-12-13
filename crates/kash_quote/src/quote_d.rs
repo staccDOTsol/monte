@@ -241,7 +241,7 @@ pub fn gaussian_pm_amm_buy_outcome(
                 let z = diff.saturating_mul(PM_WAD_I128) / (liquidity_l as i128);
                 let slope = (normal_cdf_wad(z) as i128).max(1);
                 let gap = f_init.wrapping_sub(f_mid);
-                let step = (gap / slope) as u64;
+                let step = u64::try_from(gap / slope).unwrap_or(u64::MAX);
                 let cand = mid.saturating_add(step).min(hi - 1);
                 if cand > lo {
                     let f_cand = gaussian_pm_amm_invariant_wad(r_target - cand, y_new, liquidity_l)?;
@@ -309,7 +309,8 @@ pub fn gaussian_pm_amm_sell_outcome(
     let k = if delta_f <= 0 {
         0u64
     } else {
-        ((delta_f / PM_WAD_I128) as u64)
+        u64::try_from(delta_f / PM_WAD_I128)
+            .unwrap_or(u64::MAX)
             .min(r_other)
             .min(outcome_in)
     };
@@ -354,7 +355,8 @@ pub fn compute_kash_vs_pm_amm_basis(
     kash_entry_fee_bps: u16,
     pm_amm_fee_bps: u16,
 ) -> CrossVenueBasisSpread {
-    let kash_prob_bps = ((kash_l2_prob_pass_wad_1e18 * 10_000) / KASH_WAD).min(10_000) as u16;
+    let kash_prob_bps =
+        (kash_l2_prob_pass_wad_1e18.saturating_mul(10_000) / KASH_WAD).min(10_000) as u16;
     let pm_amm_prob_bps = (((pm_amm_prob_pass_wad_1e9 as u128) * 10_000) / PM_WAD_U128).min(10_000) as u16;
     let gross_spread_bps = kash_prob_bps.abs_diff(pm_amm_prob_bps);
     let total_fee_hurdle_bps = kash_entry_fee_bps.saturating_add(pm_amm_fee_bps);
@@ -712,13 +714,13 @@ pub fn quote_custom_whirlpool_swap(
         return Err(AdapterError::ZeroAmount);
     }
 
-    let pool_fee_bps = (snap.fee_rate as u32) / 100;
-    let total_fee_bps = (in_t22_bps as u32) + (out_t22_bps as u32) + pool_fee_bps;
+    let pool_fee_bps = u64::from(snap.fee_rate) / 100;
+    let total_fee_bps = u64::from(in_t22_bps) + u64::from(out_t22_bps) + pool_fee_bps;
     let fee_retention_bps = if snap.is_custom_config || total_fee_bps == 0 {
         10_000u16
     } else {
         let total_x100 = total_fee_bps * 10_000;
-        let orca_cut_x100 = pool_fee_bps * (snap.protocol_fee_rate as u32);
+        let orca_cut_x100 = pool_fee_bps * u64::from(snap.protocol_fee_rate);
         (((total_x100.saturating_sub(orca_cut_x100)) * 10_000) / total_x100) as u16
     };
 

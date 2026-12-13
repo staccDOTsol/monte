@@ -57,15 +57,27 @@ pub async fn view(
 
 /// Word `index` of `data` as an integer.
 pub fn word_u128(data: &[u8], index: usize, field: &str) -> Result<u128, String> {
-    data.get(index * 32..index * 32 + 32)
+    let start = index
+        .checked_mul(32)
+        .ok_or_else(|| format!("{field} is missing or too large"))?;
+    let end = start
+        .checked_add(32)
+        .ok_or_else(|| format!("{field} is missing or too large"))?;
+    data.get(start..end)
         .and_then(word_to_u128)
         .ok_or_else(|| format!("{field} is missing or too large"))
 }
 
 /// Word `index` of `data` as an address.
 pub fn word_address(data: &[u8], index: usize, field: &str) -> Result<[u8; 20], String> {
+    let start = index
+        .checked_mul(32)
+        .ok_or_else(|| format!("{field} is missing"))?;
+    let end = start
+        .checked_add(32)
+        .ok_or_else(|| format!("{field} is missing"))?;
     let word = data
-        .get(index * 32..index * 32 + 32)
+        .get(start..end)
         .ok_or_else(|| format!("{field} is missing"))?;
     if word[..12].iter().any(|byte| *byte != 0) {
         return Err(format!("{field} is not an address"));
@@ -81,12 +93,18 @@ pub fn decode_string(data: &[u8]) -> Result<String, String> {
     } else {
         let offset = usize::try_from(word_u128(data, 0, "string offset")?)
             .map_err(|_| "string offset is too large".to_owned())?;
+        let length_end = offset
+            .checked_add(32)
+            .ok_or_else(|| "string offset is too large".to_owned())?;
         let length = data
-            .get(offset..offset + 32)
+            .get(offset..length_end)
             .and_then(word_to_u128)
             .and_then(|length| usize::try_from(length).ok())
             .ok_or_else(|| "string length is missing".to_owned())?;
-        data.get(offset + 32..offset + 32 + length)
+        let text_end = length_end
+            .checked_add(length)
+            .ok_or_else(|| "string is truncated".to_owned())?;
+        data.get(length_end..text_end)
             .ok_or_else(|| "string is truncated".to_owned())?
     };
     let text: Vec<u8> = text.iter().copied().take_while(|byte| *byte != 0).collect();
@@ -287,6 +305,16 @@ mod tests {
         padded[..3].copy_from_slice(b"MKR");
         assert_eq!(decode_string(&padded).unwrap(), "MKR");
         assert!(decode_string(&[]).is_err());
+
+        // Malformed ABI offset/length equal to usize::MAX must error rather than panic.
+        let mut huge_offset = vec![0u8; 64];
+        huge_offset[24..32].copy_from_slice(&(usize::MAX as u64).to_be_bytes());
+        assert!(decode_string(&huge_offset).is_err());
+
+        let mut huge_length = vec![0u8; 64];
+        huge_length[31] = 32;
+        huge_length[56..64].copy_from_slice(&(usize::MAX as u64).to_be_bytes());
+        assert!(decode_string(&huge_length).is_err());
     }
 
     #[test]

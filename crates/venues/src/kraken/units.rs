@@ -44,7 +44,12 @@ impl OrderUnits {
         }
         let ratio = configured_tick / self.tick_size;
         let rounded = ratio.round();
-        if rounded < 1.0 || (ratio - rounded).abs() > rounded * 1e-6 {
+        let tol = (rounded * 16.0 * f64::EPSILON).max(1e-9);
+        if !rounded.is_finite()
+            || rounded < 1.0
+            || rounded >= (1u64 << 53) as f64
+            || (ratio - rounded).abs() > tol
+        {
             return Err(format!(
                 "tick_size {configured_tick} is not a whole multiple of Kraken's tick_size {} for {}",
                 self.tick_size, self.pair
@@ -63,7 +68,12 @@ impl OrderUnits {
         }
         let ticks = price / self.tick_size;
         let rounded_ticks = ticks.round();
-        if rounded_ticks < 1.0 || (ticks - rounded_ticks).abs() > rounded_ticks.max(1.0) * 1e-9 {
+        let tol = (rounded_ticks * 16.0 * f64::EPSILON).max(1e-9);
+        if !rounded_ticks.is_finite()
+            || rounded_ticks < 1.0
+            || rounded_ticks >= (1u64 << 53) as f64
+            || (ticks - rounded_ticks).abs() > tol
+        {
             return Err(RejectReason::InvalidPrice(format!(
                 "price {price} is not on Kraken's tick_size {}",
                 self.tick_size
@@ -264,5 +274,19 @@ mod tests {
         assert!(units.matches_rest_pair("XBT/USD"));
         assert!(!units.matches_rest_pair("ETHUSD"));
         assert!(!units.matches_rest_pair("ETH/USD"));
+    }
+
+    #[test]
+    fn refuses_off_grid_prices_at_high_tick_counts() {
+        let mut units = btc_units();
+        units.price_precision = 5;
+        units.tick_size = 0.00001;
+        // 100_000.000_01 is 10_000_000_001 ticks -> valid.
+        assert_eq!(units.format_price(100_000.000_01).unwrap(), "100000.00001");
+        // Half-tick off-grid (100_000.000_005) at 1e10 ticks must be rejected, not snapped.
+        assert!(matches!(
+            units.format_price(100_000.000_005),
+            Err(RejectReason::InvalidPrice(_))
+        ));
     }
 }

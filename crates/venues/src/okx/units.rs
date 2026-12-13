@@ -340,12 +340,16 @@ impl OrderUnits {
 }
 
 /// Exact positive whole multiple of `step` for `value`, or `None` if off-grid
-/// or out of `u64` range.
+/// or out of exact `f64` integer range (`2^53`).
 fn grid_count(value: f64, step: f64) -> Option<u64> {
     let count = value / step;
     let nearest = count.round();
-    let tol = (count.abs() * 1e-9).max(GRID_TOLERANCE);
-    if nearest < 1.0 || nearest > u64::MAX as f64 || (count - nearest).abs() > tol {
+    let tol = (count.abs() * 16.0 * f64::EPSILON).max(GRID_TOLERANCE);
+    if !nearest.is_finite()
+        || nearest < 1.0
+        || nearest >= (1u64 << 53) as f64
+        || (count - nearest).abs() > tol
+    {
         return None;
     }
     Some(nearest as u64)
@@ -463,6 +467,21 @@ mod tests {
         // 25 MON is off the 10-MON contract grid
         assert!(matches!(
             mon.size_to_lots(25.0),
+            Err(RejectReason::InvalidSize(_))
+        ));
+    }
+
+    #[test]
+    fn refuses_off_grid_sizes_at_high_lot_counts() {
+        // BTC-USDT spot has lotSz = 1e-8; 10 BTC = 1e9 lots.
+        // Half a lot off-grid (10.000000005 BTC) must be rejected, not snapped.
+        let btc = sample_units("BTC-USDT");
+        assert_eq!(
+            btc.size_to_lots(10.00000001).unwrap(),
+            (1_000_000_001, "10.00000001".to_owned())
+        );
+        assert!(matches!(
+            btc.size_to_lots(10.000000005),
             Err(RejectReason::InvalidSize(_))
         ));
     }

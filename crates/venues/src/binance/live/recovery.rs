@@ -124,7 +124,8 @@ impl Session {
             for (internal_id, status) in &queried {
                 let events = self
                     .orders
-                    .settle_order(internal_id, status.as_ref(), now_ns);
+                    .settle_order(internal_id, status.as_ref(), now_ns)
+                    .map_err(Interrupt::Failed)?;
                 if !events.is_empty() {
                     self.output.emit_all(events);
                 }

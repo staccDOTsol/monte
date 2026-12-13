@@ -184,9 +184,9 @@ impl Slot0 {
 /// direction (`protocol_fee` already shifted to it, 12 bits) combined with
 /// the LP fee, as `ProtocolFeeLibrary.calculateSwapFee` combines them.
 pub fn swap_fee(protocol_fee: u32, lp_fee: u32) -> u32 {
-    let protocol_fee = protocol_fee & 0xfff;
-    let lp_fee = lp_fee & 0xff_ffff;
-    protocol_fee + lp_fee - protocol_fee * lp_fee / PIPS_DENOMINATOR
+    let protocol_fee = u64::from(protocol_fee & 0xfff);
+    let lp_fee = u64::from(lp_fee & 0xff_ffff);
+    (protocol_fee + lp_fee - protocol_fee * lp_fee / u64::from(PIPS_DENOMINATOR)) as u32
 }
 
 /// The fee selling `currency0` for `currency1` pays (zero for one).

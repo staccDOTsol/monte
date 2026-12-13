@@ -1077,3 +1077,58 @@ fn recovery_advances_sequence_across_idle_heartbeats_without_reconnecting() {
         "recovery should not trigger a second spurious reconnect"
     );
 }
+
+#[test]
+fn ioc_order_type_and_duplicate_id_are_handled_cleanly() {
+    let units = super::units::MarketUnits::from_product(&super::units::BrokerageProduct {
+        product_id: PRODUCT_ID.to_owned(),
+        base_currency_id: "MON".to_owned(),
+        quote_currency_id: "USD".to_owned(),
+        product_type: Some("SPOT".to_owned()),
+        quote_increment: "0.000001".to_owned(),
+        base_increment: "1".to_owned(),
+        base_min_size: Some("10".to_owned()),
+        base_max_size: Some("1000000".to_owned()),
+        quote_min_size: Some("1".to_owned()),
+        quote_max_size: Some("10000000".to_owned()),
+        status: Some("online".to_owned()),
+        is_disabled: false,
+        trading_disabled: false,
+        cancel_only: false,
+        view_only: false,
+    })
+    .unwrap();
+    let mut orders =
+        super::orders::CoinbaseOrders::new(InstrumentId::from(INSTRUMENT), units, 1_000_000_000, 0.0);
+
+    // OrderManager sends OrderType::Ioc + TimeInForce::Ioc -> sor_limit_ioc.
+    let mut ioc = submit_req("ioc-om", Side::Buy, 0.025, 100.0, false);
+    ioc.order_type = OrderType::Ioc;
+    ioc.time_in_force = TimeInForce::Ioc;
+    let prepared = orders.prepare_submit(ioc, 2_000_000_000).unwrap();
+    assert!(prepared.payload["order_configuration"]["sor_limit_ioc"].is_object());
+
+    // Duplicate internal_order_id must be rejected locally without overwriting tracked state.
+    let dup = submit_req("ioc-om", Side::Buy, 0.025, 200.0, true);
+    let err = orders.prepare_submit(dup, 2_000_000_001).unwrap_err();
+    assert!(matches!(
+        err.event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    ));
+
+    // OrderType::Ioc + post_only must be rejected locally.
+    let mut bad_ioc = submit_req("ioc-po", Side::Buy, 0.025, 100.0, true);
+    bad_ioc.order_type = OrderType::Ioc;
+    bad_ioc.time_in_force = TimeInForce::Ioc;
+    let err = orders.prepare_submit(bad_ioc, 2_000_000_002).unwrap_err();
+    assert!(matches!(
+        err.event,
+        OrderEvent::Rejected {
+            reason: RejectReason::InvalidOrder(_),
+            ..
+        }
+    ));
+}

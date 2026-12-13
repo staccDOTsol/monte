@@ -32,9 +32,18 @@ pub fn fetch_kuru2_params(
     let market = MarketParams::decode(|index| word(&data, index, "getMarketParams"))?;
     let price_precision = u64::try_from(market.price_precision)
         .map_err(|_| KuruClientError::new("KURU2 pricePrecision exceeds u64"))?;
+    if price_precision == 0 {
+        return Err(KuruClientError::new("KURU2 pricePrecision is zero"));
+    }
     let size_precision = market.size_precision;
+    if size_precision == 0 {
+        return Err(KuruClientError::new("KURU2 sizePrecision is zero"));
+    }
     let tick_size = u64::try_from(market.tick_size)
         .map_err(|_| KuruClientError::new("KURU2 tickSize exceeds u64"))?;
+    if tick_size == 0 {
+        return Err(KuruClientError::new("KURU2 tickSize is zero"));
+    }
     let min_quote_notional = market.min_quote_notional;
     let quote_decimals = word(
         &call(views::QUOTE_TOKEN_DECIMALS, &[])?,
@@ -46,13 +55,26 @@ pub fn fetch_kuru2_params(
         0,
         "baseSizeMultiplier",
     )?;
+    if base_size_multiplier == 0 {
+        return Err(KuruClientError::new("KURU2 baseSizeMultiplier is zero"));
+    }
     let market_state = word(&call(views::MARKET_STATE, &[])?, 0, "marketState")?;
     if market_state != 0 {
         return Err(KuruClientError::new(format!(
             "KURU2 market {market_address} is not active (marketState {market_state})"
         )));
     }
-    let base_decimals = (base_size_multiplier * size_precision).ilog10();
+    let base_atoms = base_size_multiplier
+        .checked_mul(size_precision)
+        .ok_or_else(|| {
+            KuruClientError::new("KURU2 baseSizeMultiplier * sizePrecision overflows u128")
+        })?;
+    let base_decimals = base_atoms.ilog10();
+    if 10u128.checked_pow(base_decimals) != Some(base_atoms) {
+        return Err(KuruClientError::new(format!(
+            "KURU2 baseSizeMultiplier * sizePrecision ({base_atoms}) is not a power of 10"
+        )));
+    }
 
     let account_core =
         format!(
@@ -77,7 +99,8 @@ pub fn fetch_kuru2_params(
     )?;
     let account_id = match account_id {
         Some(account_id) => account_id,
-        None if root_of_signer != 0 => root_of_signer as u64,
+        None if root_of_signer != 0 => u64::try_from(root_of_signer)
+            .map_err(|_| KuruClientError::new("KURU2 rootAccountIdOf exceeds u64"))?,
         None => {
             return Err(KuruClientError::new(format!(
                 "signer {} has no KURU2 account; deposit into AccountCore {account_core} \
@@ -588,6 +611,95 @@ mod tests {
             error.message()
         );
         server.join().unwrap();
+    }
+
+    fn params_words(
+        price_precision: u128,
+        size_precision: u128,
+        tick_size: u128,
+        min_quote_notional: u128,
+    ) -> Value {
+        json!({
+            "result": format!(
+                "0x{price_precision:064x}{size_precision:064x}{tick_size:064x}{min_quote_notional:064x}"
+            )
+        })
+    }
+
+    fn u128_word_json(value: u128) -> Value {
+        json!({"result": format!("0x{value:064x}")})
+    }
+
+    fn rpc_client(url: String) -> KuruRpcTransactionClient {
+        KuruRpcTransactionClient::try_new(
+            KuruRpcTransactionClientConfig::new(url, format!("{:064x}", 1))
+                .with_chain_id(143)
+                .with_fees(10, 1),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn fetch_kuru2_params_refuses_zero_or_invalid_scales_without_panicking() {
+        let cases: &[(&str, Vec<(&'static str, Value)>, &str)] = &[
+            (
+                "zero pricePrecision",
+                vec![("eth_call", params_words(0, 1_000_000, 100, 10_000))],
+                "pricePrecision is zero",
+            ),
+            (
+                "zero sizePrecision",
+                vec![("eth_call", params_words(100_000_000, 0, 100, 10_000))],
+                "sizePrecision is zero",
+            ),
+            (
+                "zero tickSize",
+                vec![("eth_call", params_words(100_000_000, 1_000_000, 0, 10_000))],
+                "tickSize is zero",
+            ),
+            (
+                "zero baseSizeMultiplier",
+                vec![
+                    ("eth_call", params_words(100_000_000, 1_000_000, 100, 10_000)),
+                    ("eth_call", u128_word_json(6)),
+                    ("eth_call", u128_word_json(0)),
+                ],
+                "baseSizeMultiplier is zero",
+            ),
+            (
+                "overflowing baseSizeMultiplier * sizePrecision",
+                vec![
+                    ("eth_call", params_words(100_000_000, u128::MAX, 100, 10_000)),
+                    ("eth_call", u128_word_json(6)),
+                    ("eth_call", u128_word_json(2)),
+                    ("eth_call", u128_word_json(0)),
+                ],
+                "overflows u128",
+            ),
+            (
+                "non-power-of-10 base atoms",
+                vec![
+                    ("eth_call", params_words(100_000_000, 3_000, 100, 10_000)),
+                    ("eth_call", u128_word_json(6)),
+                    ("eth_call", u128_word_json(1_000)),
+                    ("eth_call", u128_word_json(0)),
+                ],
+                "not a power of 10",
+            ),
+        ];
+
+        for (label, script, expected) in cases {
+            let (url, server) = mock_rpc(script.clone());
+            let client = rpc_client(url);
+            let error = fetch_kuru2_params(&client, MARKET, Some(7), Kuru2Gas::default())
+                .unwrap_err();
+            assert!(
+                error.message().contains(expected),
+                "{label}: expected {expected:?}, got {}",
+                error.message()
+            );
+            server.join().unwrap();
+        }
     }
 }
 

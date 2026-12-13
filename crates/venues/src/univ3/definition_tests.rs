@@ -145,3 +145,25 @@ fn an_address_that_is_no_pool_is_refused() {
     .unwrap_err();
     assert!(error.contains("not a UNIV3 pool"), "{error}");
 }
+
+#[test]
+fn a_non_int24_tick_spacing_word_is_refused() {
+    let mut views = recorded(MONAD_FACTORY, MON_USDC_POOL);
+    let key = (
+        MON_USDC_POOL.to_ascii_lowercase(),
+        crate::evm::hex::hex_data(crate::evm::abi::encode_call("tickSpacing()", &[])),
+    );
+    // Upper bytes are nonzero despite low 4 bytes being 60 (0x3c).
+    views.0.insert(
+        key,
+        "0x000000000000000000000000000000000000000000000000000000010000003c".to_owned(),
+    );
+    let error = block_on(fetch_definition(
+        &views,
+        MONAD_CHAIN_ID,
+        MONAD_FACTORY,
+        MON_USDC_POOL,
+    ))
+    .unwrap_err();
+    assert!(error.contains("is not an int24"), "{error}");
+}

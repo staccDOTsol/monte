@@ -304,15 +304,10 @@ impl BinanceOrders {
                 request.internal_order_id
             ))));
         }
-        if request.order_type != OrderType::Limit {
-            return Err(reject(RejectReason::InvalidOrder(format!(
-                "unsupported order type {:?}",
-                request.order_type
-            ))));
-        }
-        let ioc = match request.time_in_force {
-            TimeInForce::Gtc => false,
-            TimeInForce::Ioc => true,
+        let ioc = match (request.order_type, request.time_in_force) {
+            (OrderType::Limit, TimeInForce::Gtc) => false,
+            (OrderType::Limit | OrderType::Ioc, TimeInForce::Ioc)
+            | (OrderType::Ioc, TimeInForce::Gtc) => true,
         };
         if request.post_only && ioc {
             return Err(reject(RejectReason::InvalidOrder(
@@ -476,6 +471,25 @@ impl BinanceOrders {
                 "duplicate internal order id {child_id}"
             ))));
         }
+        let ioc = request.submit.order_type == OrderType::Ioc
+            || request.submit.time_in_force == TimeInForce::Ioc;
+        if request.submit.post_only && ioc {
+            return Err(reject_pair(RejectReason::InvalidOrder(
+                "post_only order cannot be IOC".to_owned(),
+            )));
+        }
+        if self.category == Category::Perp {
+            if ioc {
+                return Err(reject_pair(RejectReason::InvalidOrder(
+                    "Binance USD-M order.modify supports resting GTC limit orders only".to_owned(),
+                )));
+            }
+            if request.submit.side != parent.side {
+                return Err(reject_pair(RejectReason::InvalidOrder(
+                    "Binance USD-M order.modify cannot change order side".to_owned(),
+                )));
+            }
+        }
         let price = request.submit.price;
         let price_str = self.units.format_price(price).map_err(reject_pair)?;
         let (qty_steps, qty_str) = self
@@ -517,10 +531,7 @@ impl BinanceOrders {
                     params.insert("type".into(), Value::String("LIMIT_MAKER".into()));
                 } else {
                     params.insert("type".into(), Value::String("LIMIT".into()));
-                    let tif = match request.submit.time_in_force {
-                        TimeInForce::Gtc => "GTC",
-                        TimeInForce::Ioc => "IOC",
-                    };
+                    let tif = if ioc { "IOC" } else { "GTC" };
                     params.insert("timeInForce".into(), Value::String(tif.into()));
                 }
 

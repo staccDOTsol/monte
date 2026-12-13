@@ -860,3 +860,26 @@ fn sweep_sends_work_when_main_sender_is_at_in_flight_ceiling() {
     assert_eq!(params[0][1], "pending");
     assert_eq!(params[1][0], signed_hex(2, vec![1], 250_000));
 }
+
+#[test]
+fn uppercase_rpc_transaction_hash_clears_pending_and_charges_gas() {
+    let lower_hash = format!("0x{:064x}", 0xabcdef_u64);
+    let upper_hash = format!("0x{}", lower_hash[2..].to_ascii_uppercase());
+    let (url, server) = mock_rpc(vec![
+        ("eth_blockNumber", json!({"result":"0xb"})),
+        ("eth_getBlockByNumber", header(10)),
+        ("eth_getLogs", json!({"result":[]})),
+        ("eth_getBlockByNumber", header(11)),
+        ("eth_getLogs", json!({"result":[]})),
+    ]);
+    let mut client = client(url);
+    client.pending.insert(
+        lower_hash.clone(),
+        pending(9, SendState::Executed(executed(&upper_hash, 10, "0x1"))),
+    );
+    let receipts = client.poll().unwrap();
+    assert_eq!(receipts.len(), 1);
+    assert!(client.pending.is_empty());
+    assert_eq!(client.gas_spent().wei(), 300_000 * 100);
+    server.join().unwrap();
+}
