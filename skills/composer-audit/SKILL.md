@@ -34,7 +34,7 @@ not forward RPC traffic.
 
 ## Classify the run
 
-Call `monte.composer.gate.classify` with the bars you actually have:
+Call `monte.composer.review_run`. It pins the receipt against the deploy slot, checks coverage, then classifies. The bars it reads are:
 
 - `PINNED` — current binary identity is recorded
 - `OUTSIDER` — the caller is not the owner
