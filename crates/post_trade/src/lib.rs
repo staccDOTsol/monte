@@ -1,7 +1,10 @@
 mod async_sink;
 mod csv;
 mod csv_writer;
+mod receipt_gate;
 mod simulation_csv;
+
+pub use receipt_gate::{ReceiptStanding, fill_has_receipt, receipt_standing, verified_fee_quote};
 
 pub use async_sink::{AsyncPostTradeMetrics, AsyncPostTradeSink};
 pub use csv::{
