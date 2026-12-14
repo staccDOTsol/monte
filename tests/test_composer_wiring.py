@@ -45,6 +45,79 @@ class ComposerWiringTests(unittest.TestCase):
         self.assertEqual(review.interface.kind, "learned")
         self.assertEqual(review.route_class.value, "incomplete")
 
+    def test_a_learned_interface_with_no_receipt_shape_is_not_a_finding(self) -> None:
+        review = composer.review_run(
+            receipt_slot=100,
+            last_deploy_slot=90,
+            bars=frozenset(Bar),
+            accounting=Accounting(caller_delta=10, vault_deltas=(-10,)),
+            idl_source="composer",
+        )
+        self.assertIsNone(review.interface.covered)
+        self.assertEqual(review.route_class.value, "incomplete")
+
+    def test_venue_pools_are_not_cut_by_deeper_pools_on_other_venues(self) -> None:
+        from monte.composer.venues import clear_cache
+
+        sol = "So11111111111111111111111111111111111111112"
+        usdt = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+        addresses = [
+            "7XawhbbxtsRcQA8KTkHT9f9nc6d69UwqCDh6U5EEbEmX",
+            "HRYEjwdo3bZ1TpXKWKcezqiwSV2Ywuh4LxMa2PzoCnG6",
+            "9W959DqEETiGZocYWCQPaJ6sBmUzgfxXfqGeTEdp3aQP",
+        ]
+        items = [
+            {
+                "address": address,
+                "source": "Meteora DLMM",
+                "liquidity": 9_000_000 - index,
+                "base": {"address": sol},
+                "quote": {"address": usdt},
+            }
+            for index, address in enumerate(addresses)
+        ] + [
+            {
+                "address": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+                "source": "Raydium Clamm",
+                "liquidity": float("inf"),
+                "base": {"address": sol},
+                "quote": {"address": usdt},
+            },
+            {
+                "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+                "source": "Raydium Clamm",
+                "liquidity": 1_000,
+                "base": {"address": sol},
+                "quote": {"address": usdt},
+            },
+        ]
+
+        class Response:
+            ok = True
+
+            @staticmethod
+            def json() -> dict:
+                return {"data": {"items": items}}
+
+        clear_cache()
+        review = composer.review_run(
+            receipt_slot=100,
+            last_deploy_slot=100,
+            bars=frozenset(Bar),
+            accounting=Accounting(caller_delta=-1, vault_deltas=(1,)),
+            market_source="Raydium Clamm",
+            pool_query={
+                "input_mint": sol,
+                "output_mint": usdt,
+                "api_key": "test-key",
+                "fetcher": lambda *_args, **_kwargs: Response(),
+            },
+        )
+        self.assertEqual(
+            sorted(pool.address for pool in review.pools),
+            sorted(["3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF", "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE"]),
+        )
+
     def test_package_entry_keeps_a_fee_matched_loss(self) -> None:
         instruction, receipt = _shape(4, 100)
         review = composer.review_run(

@@ -15,6 +15,14 @@ from monte.composer.idl import (
 
 
 class IdlModelTests(unittest.TestCase):
+    def test_a_long_array_is_not_clamped_to_a_shorter_length(self) -> None:
+        model = describe_type({"array": ["u8", 1000]})
+        self.assertEqual(model.kind, "raw")
+        short = describe_type({"array": ["u8", 4]})
+        with self.assertRaises(ComposerInputError):
+            normalize_value(short, [1, 2, 3])
+        self.assertEqual(normalize_value(short, [1, 2, 3, 4]), [1, 2, 3, 4])
+
     def test_type_label_rewrites_public_key_and_wrappers(self) -> None:
         self.assertEqual(type_label("publicKey"), "pubkey")
         self.assertEqual(type_label({"option": "u64"}), "Option<u64>")

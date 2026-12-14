@@ -71,11 +71,15 @@ def review_run(
 
     proves_current = proves_current_binary(receipt_slot, last_deploy_slot)
     covered = covers(instruction, receipt) if instruction is not None and receipt is not None else None
+    kind = interface_kind_of(idl_source)
     present = set(bars)
     if not proves_current:
         present.discard(Bar.PINNED)
     route_class = classify(present, accounting)
-    if route_class is RouteClass.FINDING and (not proves_current or covered is False):
+    # A learned interface is confirmed only by a shape that covers the receipt;
+    # with no shape or no receipt there is nothing to confirm it.
+    unconfirmed = covered is False or (kind == "learned" and covered is not True)
+    if route_class is RouteClass.FINDING and (not proves_current or unconfirmed):
         route_class = RouteClass.INCOMPLETE
     normalized: Any = None
     input_error: str | None = None
@@ -93,15 +97,14 @@ def review_run(
             str(pool_query["output_mint"]),
             pool_query.get("fetcher"),
             api_key=pool_query.get("api_key"),
+            venue=venue,
         )
-        if venue is not None:
-            found = [pool for pool in found if pool.venue == venue]
         pools = tuple(found)
     return Review(
         interface=InterfaceCheck(
             proves_current=proves_current,
             covered=covered,
-            kind=interface_kind_of(idl_source),
+            kind=kind,
         ),
         route_class=route_class,
         normalized_value=normalized,
