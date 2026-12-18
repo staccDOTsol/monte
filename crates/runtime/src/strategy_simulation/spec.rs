@@ -2,11 +2,16 @@ use super::gas::{Gas, GasSpec, resolve_gas};
 use monte_config::{StrategyConfig, ValidationRegistry};
 use monte_core::fees::{MAX_FEE_BPS, valid_fee_bps};
 use monte_core::{InstrumentId, Timestamp};
+use monte_engine::SourceExchange;
 use monte_execution::FeeBps;
 use monte_market_data::replay::{recorded_base_asset, recorded_size_rules};
-use monte_simulator::{OrderBookExchangeSimulator, SimulatorClock, supports_venue_time};
+use monte_simulator::{
+    LighterAccountType, OrderBookExchangeSimulator, SimulatorClock, supports_venue_time,
+};
 use monte_strategy::OrderSizeRules;
-use monte_venues::fees::default_fee_bps;
+use monte_venues::fees::{
+    LIGHTER_PLUS_FEE_BPS, LIGHTER_PREMIUM_FEE_BPS, LIGHTER_STANDARD_FEE_BPS, default_fee_bps,
+};
 use monte_venues::hyperliquid;
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
@@ -103,7 +108,7 @@ pub(crate) struct SimulationSpec {
 /// instrument's default.
 #[derive(Clone, Copy, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct FeeBpsSpec {
+pub(crate) struct FeeBpsSpec {
     #[serde(default)]
     maker: Option<f64>,
     #[serde(default)]
@@ -190,22 +195,16 @@ impl SimulationSpec {
             let recorded = recorded_size_rules(&self.market_data_root, instrument.as_str())
                 .with_context(|| format!("failed to read {instrument}'s recorded size rules"))?
                 .unwrap_or_default();
-            let instrument_rules = OrderSizeRules {
-                size_units: self
-                    .size_steps
+            let mut instrument_rules = build_order_rules(
+                instrument,
+                self.size_steps.get(instrument).copied(),
+                self.min_order_notionals
                     .get(instrument)
                     .copied()
-                    .and_then(size_units)
-                    .or(recorded.size_units),
-                min_notional: self
-                    .min_order_notionals
-                    .get(instrument)
-                    .copied()
-                    .or(recorded.min_notional)
-                    .or_else(|| hyperliquid::min_order_notional(instrument.as_str()))
-                    .unwrap_or(0.0),
-                min_quantity: recorded.min_quantity.unwrap_or(0.0),
-            };
+                    .or(recorded.min_notional),
+            );
+            instrument_rules.size_units = instrument_rules.size_units.or(recorded.size_units);
+            instrument_rules.min_quantity = recorded.min_quantity.unwrap_or(0.0);
             if instrument_rules != OrderSizeRules::default() {
                 rules.insert(instrument.clone(), instrument_rules);
             }
@@ -248,20 +247,7 @@ impl SimulationSpec {
         if self.instruments.is_empty() {
             bail!("simulation requires at least one feed instrument");
         }
-        for (instrument, step) in &self.size_steps {
-            if size_units(*step).is_none() {
-                bail!("size_steps.{instrument} must be one over a whole number, not {step}");
-            }
-        }
-        if let Some((instrument, minimum)) = self
-            .min_order_notionals
-            .iter()
-            .find(|(_, minimum)| !(minimum.is_finite() && **minimum >= 0.0))
-        {
-            bail!(
-                "min_order_notionals.{instrument} must be finite and not negative, not {minimum}"
-            );
-        }
+        validate_order_size_inputs(&self.size_steps, &self.min_order_notionals)?;
         if self.start_ns >= self.end_ns {
             bail!("start_ns must be less than end_ns");
         }
@@ -297,29 +283,67 @@ impl SimulationSpec {
                 simulator.instrument
             );
         }
+        if let Some(simulator) = self.simulators.iter().find(|simulator| {
+            simulator.account_type.is_some()
+                && SourceExchange::from_instrument(&simulator.instrument) != SourceExchange::Lighter
+        }) {
+            bail!(
+                "cannot set account_type on {}: account_type is only supported on Lighter",
+                simulator.instrument
+            );
+        }
         Ok(())
     }
 }
 
 /// Every simulated instrument's fees, each side from `overrides` if it gives
-/// it, else from the instrument's default. An instrument with no default must
-/// give both: simulating it at zero fees would overstate its PnL unnoticed.
+/// it, else from the instrument's default (or Lighter's `account_type` tier
+/// default). An instrument with no default must give both: simulating it at
+/// zero fees would overstate its PnL unnoticed.
 fn resolve_fees(
     simulators: &[SimulatorSpec],
     overrides: &BTreeMap<InstrumentId, FeeBpsSpec>,
 ) -> Result<BTreeMap<InstrumentId, FeeBps>> {
-    let simulated: BTreeSet<&InstrumentId> = simulators
-        .iter()
-        .map(|simulator| &simulator.instrument)
-        .collect();
-    if let Some(instrument) = overrides.keys().find(|key| !simulated.contains(key)) {
+    resolve_fees_by_instrument(
+        simulators
+            .iter()
+            .map(|simulator| (&simulator.instrument, simulator.account_type)),
+        overrides,
+    )
+}
+
+/// Every simulated instrument's fees, each side from `overrides` if it gives
+/// it, else from the instrument's default. An instrument with no default must
+/// give both: simulating it at zero fees would overstate its PnL unnoticed.
+pub(crate) fn resolve_fees_for_instruments<'a>(
+    instruments: impl IntoIterator<Item = &'a InstrumentId>,
+    overrides: &BTreeMap<InstrumentId, FeeBpsSpec>,
+) -> Result<BTreeMap<InstrumentId, FeeBps>> {
+    resolve_fees_by_instrument(
+        instruments.into_iter().map(|instrument| (instrument, None)),
+        overrides,
+    )
+}
+
+fn resolve_fees_by_instrument<'a>(
+    instruments: impl IntoIterator<Item = (&'a InstrumentId, Option<AccountTypeSpec>)>,
+    overrides: &BTreeMap<InstrumentId, FeeBpsSpec>,
+) -> Result<BTreeMap<InstrumentId, FeeBps>> {
+    let simulated: BTreeMap<&InstrumentId, Option<AccountTypeSpec>> =
+        instruments.into_iter().collect();
+    if let Some(instrument) = overrides.keys().find(|key| !simulated.contains_key(key)) {
         bail!("fees_bps.{instrument} is not a simulated instrument");
     }
     simulated
         .into_iter()
-        .map(|instrument| {
+        .map(|(instrument, account_type)| {
             let given = overrides.get(instrument).copied().unwrap_or_default();
-            let default = default_fee_bps(instrument.as_str());
+            let default = match account_type {
+                Some(AccountTypeSpec::Premium) => Some(LIGHTER_PREMIUM_FEE_BPS),
+                Some(AccountTypeSpec::Standard) => Some(LIGHTER_STANDARD_FEE_BPS),
+                Some(AccountTypeSpec::Plus) => Some(LIGHTER_PLUS_FEE_BPS),
+                None => default_fee_bps(instrument.as_str()),
+            };
             let side = |given: Option<f64>, default: Option<f64>, name: &str| {
                 let bps = given.or(default).with_context(|| {
                     format!(
@@ -425,6 +449,7 @@ fn load_strategy_config(config_path: &Path, strategy_path: &Path) -> Result<Stra
 }
 
 #[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct SimulatorSpec {
     pub(crate) instrument: InstrumentId,
     #[serde(default)]
@@ -446,6 +471,27 @@ pub(crate) struct SimulatorSpec {
     /// receiving it.
     #[serde(default)]
     pub(crate) response_latency_ms: u64,
+    /// Lighter only: `"premium"` (default), `"standard"`, or `"plus"`.
+    #[serde(default)]
+    pub(crate) account_type: Option<AccountTypeSpec>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum AccountTypeSpec {
+    Premium,
+    Standard,
+    Plus,
+}
+
+impl From<AccountTypeSpec> for LighterAccountType {
+    fn from(account_type: AccountTypeSpec) -> Self {
+        match account_type {
+            AccountTypeSpec::Premium => Self::Premium,
+            AccountTypeSpec::Standard => Self::Standard,
+            AccountTypeSpec::Plus => Self::Plus,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -500,6 +546,40 @@ impl OutputSpec {
         ]
         .into_iter()
         .flatten()
+    }
+}
+
+/// Validate per-instrument `size_steps` and `min_order_notionals` overrides.
+pub(crate) fn validate_order_size_inputs(
+    size_steps: &BTreeMap<InstrumentId, f64>,
+    min_order_notionals: &BTreeMap<InstrumentId, f64>,
+) -> Result<()> {
+    for (instrument, step) in size_steps {
+        if size_units(*step).is_none() {
+            bail!("size_steps.{instrument} must be one over a whole number, not {step}");
+        }
+    }
+    if let Some((instrument, minimum)) = min_order_notionals
+        .iter()
+        .find(|(_, minimum)| !(minimum.is_finite() && **minimum >= 0.0))
+    {
+        bail!("min_order_notionals.{instrument} must be finite and not negative, not {minimum}");
+    }
+    Ok(())
+}
+
+/// Build an instrument's [`OrderSizeRules`] from explicit overrides and venue defaults.
+pub(crate) fn build_order_rules(
+    instrument: &InstrumentId,
+    size_step: Option<f64>,
+    min_notional: Option<f64>,
+) -> OrderSizeRules {
+    OrderSizeRules {
+        size_units: size_step.and_then(size_units),
+        min_notional: min_notional
+            .or_else(|| hyperliquid::min_order_notional(instrument.as_str()))
+            .unwrap_or(0.0),
+        min_quantity: 0.0,
     }
 }
 
@@ -941,6 +1021,8 @@ mod tests {
             "LIGHTER.BTCUSDCP",
             "OKX.BTCUSDT",
             "OKX.BTCUSDTP",
+            "UNIV3.143.MONUSDC_3000",
+            "UNIV4.143.MONUSDC_500",
         ] {
             assert!(simulation_spec(instrument).is_ok(), "{instrument}");
         }
@@ -1104,6 +1186,85 @@ mod tests {
         assert_eq!(
             fees[&InstrumentId::from("NOWHERE.BTCUSD")],
             FeeBps::new(1.0, 3.0).unwrap()
+        );
+    }
+
+    #[test]
+    fn lighter_account_type_sets_default_fees_and_allows_overrides() {
+        for (account_type, expected) in [
+            (None, LIGHTER_PREMIUM_FEE_BPS),
+            (Some("premium"), LIGHTER_PREMIUM_FEE_BPS),
+            (Some("standard"), LIGHTER_STANDARD_FEE_BPS),
+            (Some("plus"), LIGHTER_PLUS_FEE_BPS),
+        ] {
+            let mut spec_json = serde_json::json!({ "instrument": "LIGHTER.BTCUSDCP" });
+            if let Some(account_type) = account_type {
+                spec_json["account_type"] = serde_json::json!(account_type);
+            }
+            let simulated: Vec<SimulatorSpec> =
+                vec![serde_json::from_value(spec_json).unwrap()];
+            let fees = resolve_fees(&simulated, &BTreeMap::new()).unwrap();
+            assert_eq!(fees[&InstrumentId::from("LIGHTER.BTCUSDCP")], expected);
+        }
+
+        let standard: Vec<SimulatorSpec> = vec![
+            serde_json::from_value(serde_json::json!({
+                "instrument": "LIGHTER.BTCUSDCP",
+                "account_type": "standard"
+            }))
+            .unwrap(),
+        ];
+        let overrides = fee_overrides(serde_json::json!({"LIGHTER.BTCUSDCP": {"taker": 1.0}}));
+        let fees = resolve_fees(&standard, &overrides).unwrap();
+        assert_eq!(
+            fees[&InstrumentId::from("LIGHTER.BTCUSDCP")],
+            FeeBps::new(0.0, 1.0).unwrap()
+        );
+    }
+
+    #[test]
+    fn account_type_is_only_allowed_on_lighter() {
+        let error = simulation_spec_with("HYPERLIQUID.BTCUSDCP", r#""account_type": "standard""#)
+            .unwrap_err();
+        assert!(
+            format!("{error:#}").contains("account_type is only supported on Lighter"),
+            "{error:#}"
+        );
+
+        let spec = simulation_spec_with("LIGHTER.BTCUSDCP", r#""account_type": "standard""#)
+            .unwrap();
+        assert_eq!(spec.simulators[1].account_type, Some(AccountTypeSpec::Standard));
+        assert_eq!(
+            spec.fees[&InstrumentId::from("LIGHTER.BTCUSDCP")],
+            LIGHTER_STANDARD_FEE_BPS
+        );
+
+        let plus = simulation_spec_with("LIGHTER.BTCUSDCP", r#""account_type": "plus""#).unwrap();
+        assert_eq!(plus.simulators[1].account_type, Some(AccountTypeSpec::Plus));
+        assert_eq!(
+            plus.fees[&InstrumentId::from("LIGHTER.BTCUSDCP")],
+            LIGHTER_PLUS_FEE_BPS
+        );
+
+        let invalid =
+            serde_json::from_value::<SimulatorSpec>(serde_json::json!({
+                "instrument": "LIGHTER.BTCUSDCP",
+                "account_type": "vip"
+            }))
+            .unwrap_err();
+        assert!(invalid.to_string().contains("unknown variant"), "{invalid}");
+
+        let unknown_field =
+            serde_json::from_value::<SimulatorSpec>(serde_json::json!({
+                "instrument": "LIGHTER.BTCUSDCP",
+                "lighter_account_type": "standard"
+            }))
+            .unwrap_err();
+        assert!(
+            unknown_field
+                .to_string()
+                .contains("unknown field `lighter_account_type`"),
+            "{unknown_field}"
         );
     }
 
