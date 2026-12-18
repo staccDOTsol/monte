@@ -70,6 +70,18 @@ fn level_changes(updates: &[MarketDataUpdate]) -> Vec<BookUpdate> {
         .collect()
 }
 
+#[test]
+fn the_active_tick_seed_capital_matches_the_cascades_identity() {
+    let book = book();
+    let seed = book.active_seed_capital();
+    let kappa = book.active_depth_to_capital();
+    let price = sqrt_price(&book.pool().sqrt_price_x96);
+    let local_depth = book.pool().liquidity as f64 * price / 2.0;
+    assert!(seed.is_finite() && seed > 0.0);
+    assert!(kappa.is_finite() && kappa > 0.0);
+    assert!((kappa * seed - local_depth).abs() / local_depth < 1e-9);
+}
+
 fn best(levels: &Levels, side: Side) -> Level {
     *match side {
         Side::Buy => levels.values().next_back(),

@@ -9,6 +9,8 @@
   carrying the curve range it covers. See
   [How the Book Is Drawn](univ4.md#how-the-book-is-drawn) and
   [Curve Ranges and Exact Prices](univ4.md#curve-ranges-and-exact-prices).
+  The quote value of the liquidity in the active tick is
+  [CLMM seed capital](clmm-seed-capital.md).
 - **What differs** is where the pool lives and what it logs: each v3 pool is
   its own contract, a swap is signed from the pool's side, liquidity changes
   are `Mint` and `Burn`, and the protocol's cut comes out of the pool's fee
