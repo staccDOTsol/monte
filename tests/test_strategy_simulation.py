@@ -219,6 +219,13 @@ class StrategySimulationTests(unittest.TestCase):
                 "response_latency_ms": 5,
             },
         )
+        self.assertEqual(
+            SimulatorConfig("LIGHTER.BTCUSDCP", account_type="standard").to_dict()[
+                "account_type"
+            ],
+            "standard",
+        )
+        self.assertNotIn("account_type", SimulatorConfig("LIGHTER.BTCUSDCP").to_dict())
 
     def test_simulation_fee_overrides_belong_to_the_spec(self) -> None:
         simulation = self._simulation(SimulationOutput(Path("/tmp")))
@@ -2411,6 +2418,67 @@ class StrategySimulationTests(unittest.TestCase):
         self.assertEqual(len(swept), 4)
         self.assertAlmostEqual(sum(float(row["quantity"]) for row in swept), 0.00084)
 
+    def test_lighter_account_type_standard_applies_zero_fees_and_cancel_speed_bump(self) -> None:
+        fixture = self.FIXTURES / "simulations" / "lighter_btcusdcp_2026-10-26_023020_023120"
+        spec = json.loads((fixture / "simulation.json").read_text(encoding="utf-8"))
+        with TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            (tmp / "strategy.json").write_text(
+                (fixture / "strategy.json").read_text(encoding="utf-8"), encoding="utf-8"
+            )
+            spec["market_data_root"] = str(self.FIXTURES / "market_data")
+            spec["simulator"]["account_type"] = "standard"
+            spec["output"] = {
+                "actions_csv": str(tmp / "actions.csv"),
+                "responses_csv": str(tmp / "responses.csv"),
+                "fills_csv": str(tmp / "fills.csv"),
+            }
+            spec_path = tmp / "simulation.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_strategy_simulation_binary(spec_path, self.REPO_ROOT)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+            with (tmp / "fills.csv").open(encoding="utf-8") as handle:
+                fills = list(csv.DictReader(handle))
+            self.assertGreater(len(fills), 0)
+            for row in fills:
+                self.assertEqual(float(row["fee_quote"]), 0.0)
+
+            with (tmp / "actions.csv").open(encoding="utf-8") as handle:
+                cancel_times = {
+                    row["internal_order_id"]: int(row["timestamp"])
+                    for row in csv.DictReader(handle)
+                    if row["action_type"] == "cancel"
+                }
+            with (tmp / "responses.csv").open(encoding="utf-8") as handle:
+                cancel_accepts = [
+                    row
+                    for row in csv.DictReader(handle)
+                    if row["response_type"] == "cancel_accepted"
+                ]
+            self.assertGreater(len(cancel_accepts), 0)
+            for row in cancel_accepts:
+                sent_ns = cancel_times[row["internal_order_id"]]
+                self.assertGreaterEqual(int(row["timestamp"]) - sent_ns, 350_000_000)
+
+            # Non-Lighter instrument must reject account_type.
+            bad = self._simulation(SimulationOutput(tmp / "bad"))
+            bad = replace(
+                bad,
+                simulator=replace(bad.simulator, account_type="standard"),
+            )
+            bad_path = tmp / "bad_simulation.json"
+            bad.output.directory.mkdir(parents=True, exist_ok=True)
+            (bad.output.directory / "strategy.json").write_text(
+                json.dumps(bad.strategy.to_dict()), encoding="utf-8"
+            )
+            bad_payload = bad.to_dict()
+            bad_payload["strategy_path"] = str(bad.output.directory / "strategy.json")
+            bad_path.write_text(json.dumps(bad_payload), encoding="utf-8")
+            rejected = run_strategy_simulation_binary(bad_path, self.REPO_ROOT)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("account_type is only supported on Lighter", rejected.stderr)
+
     def test_okx_btcusdt_simulation_matches_fixtures(self) -> None:
         """OKX.BTCUSDT, a level venue that sends changes after its trades.
         Its prints are small, so changes showing the other side through our
@@ -2445,6 +2513,128 @@ class StrategySimulationTests(unittest.TestCase):
             if row["response_type"] == "fill" and abs(float(row["price"]) - 79606.7) < 1e-6
         ]
         self.assertEqual((fill["side"], fill["quantity"]), ("buy", "0.001"))
+
+    def run_clmm_venue_simulation(
+        self, fixture_dir: str, instrument: str
+    ) -> tuple[dict, list[dict]]:
+        """Run a CLMM venue's combined post-only `modify` Quoter + IOC Aggressor
+        fixture on recorded Monad pool data and verify passive rebate and
+        aggressive taker-fee invariants.
+        """
+        cargo = shutil.which("cargo")
+        if cargo is None:
+            self.skipTest("cargo is required to run the Rust simulation backend")
+
+        expected_dir = self.FIXTURES / "simulations" / fixture_dir
+        expected_config = json.loads((expected_dir / "simulation.json").read_text())
+        expected_strategy_path = expected_dir / "strategy.json"
+        expected_strategy = json.loads(expected_strategy_path.read_text())
+        self.assertEqual(expected_config["simulator"]["instrument"], instrument)
+        self.assertEqual(expected_config["instruments"], [instrument])
+        self.assertLess(expected_config["init_ns"], expected_config["start_ns"])
+        quoter, aggressor = expected_strategy["actors"]
+        self.assertEqual(quoter["type"], "Quoter")
+        self.assertEqual(quoter["instrument"], instrument)
+        self.assertEqual(quoter["price_change_mode"], "modify")
+        self.assertTrue(quoter["post_only"])
+        self.assertEqual(aggressor["type"], "Aggressor")
+        self.assertEqual(aggressor["instrument"], instrument)
+        quantity = float(quoter["quantity"])
+
+        with TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            config = dict(expected_config)
+            config["market_data_root"] = str(self.FIXTURES / "market_data")
+            config["output"] = {
+                "actions_csv": str(tmp_path / "actions.csv"),
+                "responses_csv": str(tmp_path / "responses.csv"),
+                "states_csv": str(tmp_path / "states.csv"),
+                "fills_csv": str(tmp_path / "fills.csv"),
+            }
+            config_path = tmp_path / "simulation.json"
+            config_path.write_text(
+                json.dumps(config, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            shutil.copyfile(expected_strategy_path, tmp_path / "strategy.json")
+
+            completed = run_strategy_simulation_binary(
+                config_path, self.REPO_ROOT, cargo=cargo
+            )
+            self.assertEqual(
+                completed.returncode,
+                0,
+                "strategy simulation failed\n"
+                f"stdout:\n{completed.stdout}\n"
+                f"stderr:\n{completed.stderr}",
+            )
+
+            expected_result = self.load_result_fixture(expected_dir, completed.stdout)
+            self.assert_summary_pnl_identity(expected_result)
+            self.assert_matches_fixture(tmp_path, expected_dir, "actions.csv")
+            self.assert_matches_fixture(tmp_path, expected_dir, "responses.csv")
+            self.assert_matches_fixture(tmp_path, expected_dir, "fills.csv")
+            self.assert_matches_fixture(tmp_path, expected_dir, "states.csv")
+            responses = self.read_responses_and_fills(tmp_path)
+
+        stats = expected_result["instr_stats"][instrument]
+        self.assertGreater(stats["pass_volume"], 0.0)
+        self.assertGreater(stats["aggr_volume"], 0.0)
+        accepted = {
+            row["internal_order_id"]: row for row in responses if row["response_type"] == "accepted"
+        }
+        fills = [row for row in responses if row["response_type"] == "fill"]
+        self.assertEqual(len(fills), stats["num_fills"])
+        self.assertEqual({fill["actor_type"] for fill in fills}, {"Quoter", "Aggressor"})
+        filled = Counter()
+        for fill in fills:
+            order = accepted[fill["internal_order_id"]]
+            self.assertEqual(fill["side"], order["side"])
+            if fill["actor_type"] == "Quoter":
+                self.assertEqual(fill["price"], order["price"])
+                self.assertLess(float(fill["fee_quote"]), 0.0)
+            else:
+                self.assertGreater(float(fill["fee_quote"]), 0.0)
+            filled[fill["internal_order_id"]] += float(fill["quantity"])
+        self.assertLessEqual(max(filled.values()), quantity + 1e-12)
+        for reject in (row for row in responses if row["response_type"] == "rejected"):
+            self.assertIn(
+                reject["response_detail"],
+                {
+                    "post_only_would_cross_resting_liquidity",
+                    "post_only_would_cross_simulated_liquidity",
+                    "replaced order already left the book",
+                },
+            )
+        return stats, responses
+
+    def test_univ3_monusdc_3000_simulation_matches_fixtures(self) -> None:
+        """UNIV3.143.MONUSDC_3000 (0.3% fee tier), post-only modify Quoter
+        plus inventory-flattening IOC Aggressor over 08:15:10-08:45:00 UTC on
+        2026-11-29 with 400 ms block latency.
+        """
+        stats, _ = self.run_clmm_venue_simulation(
+            "univ3_monusdc_3000_2026-11-29_081510_084500",
+            "UNIV3.143.MONUSDC_3000",
+        )
+        self.assertEqual(stats["num_fills"], 33)
+        self.assertAlmostEqual(stats["pass_volume"], 2600.0)
+        self.assertAlmostEqual(stats["aggr_volume"], 700.0)
+        self.assertEqual(stats["num_submit_rejects"], 42)
+
+    def test_univ4_monusdc_500_simulation_matches_fixtures(self) -> None:
+        """UNIV4.143.MONUSDC_500 (0.05% fee tier), post-only modify Quoter
+        plus inventory-flattening IOC Aggressor over 07:45:10-08:00:00 UTC on
+        2026-11-29 with 400 ms block latency.
+        """
+        stats, _ = self.run_clmm_venue_simulation(
+            "univ4_monusdc_500_2026-11-29_074510_080000",
+            "UNIV4.143.MONUSDC_500",
+        )
+        self.assertEqual(stats["num_fills"], 66)
+        self.assertAlmostEqual(stats["pass_volume"], 5200.020376986257)
+        self.assertAlmostEqual(stats["aggr_volume"], 1100.0)
+        self.assertEqual(stats["num_submit_rejects"], 46)
 
     def test_kuru2_monusdc_20261204_simulation_rejects_cutoff_tail(self) -> None:
         cargo = shutil.which("cargo")

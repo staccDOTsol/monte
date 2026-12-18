@@ -23,6 +23,7 @@ mod lost_intent;
 pub mod onboard;
 mod own_orders;
 mod receipt;
+pub mod reconcile;
 mod relay;
 #[cfg(test)]
 mod relay_mock;
@@ -41,12 +42,16 @@ pub use receipt::fill_id;
 pub(super) use receipt::{
     bundled_intents, events_for_never_ran, events_from_receipt, relayed_intent_failure,
 };
+pub use reconcile::{
+    Kuru2SlotConfirmer, Kuru2SlotConfirmerConfig, Kuru2SlotReader, RpcKuru2SlotReader,
+};
 pub(crate) use relay_send::Kuru2Relay;
 pub(super) use relay_send::SentIntent;
 pub(super) use relay_send::spawn as spawn_relay_sender;
 pub(super) use shutdown::Kuru2Sweep;
 pub use startup::{
-    Kuru2OrderEntry, cancel_kuru2_resting_at_startup, connect_kuru2_order_entry, fetch_kuru2_params,
+    Kuru2OrderEntry, Kuru2ReconcileReader, OccupiedSlot, cancel_kuru2_resting_at_startup,
+    connect_kuru2_order_entry, fetch_kuru2_params,
 };
 
 use super::*;
@@ -231,6 +236,14 @@ impl Kuru2Context {
 
     pub fn free_slots(&self) -> usize {
         self.slots().free_count()
+    }
+
+    pub fn slot_of(&self, order_id: u64) -> Option<u8> {
+        self.slots().slot_of(order_id)
+    }
+
+    pub fn slot_snapshot(&self) -> [slots::SlotState; slots::MAX_SLOTS as usize] {
+        self.slots().snapshot()
     }
 }
 

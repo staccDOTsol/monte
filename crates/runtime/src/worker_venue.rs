@@ -4,7 +4,7 @@
 
 use crate::{
     RuntimeBuildError, binance, bybit, coinbase, crystal, hellotrade, hyperliquid, kraken, lighter,
-    okx, perpl,
+    okx, perpl, univ3, univ4,
 };
 use monte_config::VenueConfig;
 use monte_execution::{ExecutionLimits, GuardedExecutionVenue};
@@ -14,6 +14,14 @@ use std::time::Duration;
 
 /// A worker venue as the live runner drives it: off-thread, behind limits.
 pub type WorkerLiveExecutionVenue = GuardedExecutionVenue<WorkerVenue>;
+
+/// Default graceful-shutdown wait for off-chain worker venues whose cancels
+/// are acknowledged within a round trip over REST / WebSocket.
+const DEFAULT_OFFCHAIN_SHUTDOWN_GRACE: Duration = Duration::from_secs(10);
+
+pub(crate) fn offchain_shutdown_grace(secs: Option<u64>) -> Duration {
+    secs.map_or(DEFAULT_OFFCHAIN_SHUTDOWN_GRACE, Duration::from_secs)
+}
 
 /// Connect `config`'s venue and start it, with how long graceful shutdown
 /// should wait for its cancels and the size rules the strategy sizes
@@ -25,6 +33,16 @@ pub fn build_worker_live_venue(
         VenueConfig::Crystal(venue) => Ok((
             crystal::build_crystal_live_venue(config)?,
             crystal::crystal_shutdown_grace(venue),
+            OrderSizeRules::default(),
+        )),
+        VenueConfig::Univ3(venue) => Ok((
+            univ3::build_univ3_live_venue(config)?,
+            univ3::univ3_shutdown_grace(venue),
+            OrderSizeRules::default(),
+        )),
+        VenueConfig::Univ4(venue) => Ok((
+            univ4::build_univ4_live_venue(config)?,
+            univ4::univ4_shutdown_grace(venue),
             OrderSizeRules::default(),
         )),
         VenueConfig::Perpl(venue) => {
@@ -92,4 +110,15 @@ pub(crate) fn guard(
             max_quote_notional: max_order_quote_notional,
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn offchain_shutdown_grace_defaults_to_ten_seconds_and_honors_override() {
+        assert_eq!(offchain_shutdown_grace(None), Duration::from_secs(10));
+        assert_eq!(offchain_shutdown_grace(Some(3)), Duration::from_secs(3));
+    }
 }
