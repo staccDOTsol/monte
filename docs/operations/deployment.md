@@ -65,7 +65,7 @@ flowchart LR
 | `deploy/hosts/<alias>/production-services.json` | Control repo | **What runs on a host:** its `colo`, recorder units and their `instruments`, upload remote, and optional jobs/tuning. |
 | `scripts/deployment/services.py` | `monte` | Validates a services config and previews the systemd bundle locally (control host). |
 | `scripts/deployment/hosts.py` | `monte` | Provisions packages, Rust, `monte` user, NATS, checkout, build, and systemd units over SSH (control host). |
-| `scripts/deployment/ship-release.py` | `monte` | Builds release binaries on one host (usually a research host) and ships them to target hosts (control host). |
+| `scripts/deployment/ship-release.py` | `monte` | Builds release binaries on a production-tier build host and ships them to target hosts (control host). |
 | `scripts/deployment/build-release.sh` | `monte` | Pulls and builds release binaries in place on a host (target host, as `monte`). |
 
 ### Key rules
@@ -199,7 +199,8 @@ checkout.
 SSH into the **target host** for the remaining steps.
 
 7. **Fill in `/etc/monte/monte.env` and restart recorders.** The first run
-   installs a template readable by the `monte` group and never overwrites it.
+   installs a `0600 root:root` template and never overwrites it (systemd reads
+   `EnvironmentFile=` as root, so the `monte` group never needs access).
    Set:
    - `MARKET_DATA_SEGMENTS_DATABASE_URL`: Postgres segment index URL. Without
      it, spool ingestion skips every run and nothing appears on the Data
@@ -317,13 +318,13 @@ sudo -u monte -H /srv/monte/scripts/deployment/build-release.sh --pull
 *Run on your **control host**.*
 
 A release build uses every core and several GB of RAM for minutes, adding
-latency to co-located recorders and strategies. If you have a
-[research host](#research-host) with a compatible OS/glibc, build there once and
+latency to co-located recorders and strategies. If you have a dedicated
+production-tier build host with a compatible OS/glibc, build there once and
 ship the binaries to one or more target hosts:
 
 ```sh
 PYTHONPATH=src python3 scripts/deployment/ship-release.py \
-  --build-host-config "$MONTE_CONTROL_REPO/deploy/hosts/fal1/research-host.json" \
+  --build-host-config "$MONTE_CONTROL_REPO/deploy/hosts/build0/production-host.json" \
   --host-config "$MONTE_CONTROL_REPO/deploy/hosts/fal0/production-host.json" \
   --host-config "$MONTE_CONTROL_REPO/deploy/hosts/tok0/production-host.json" \
   --services-config "$MONTE_CONTROL_REPO/deploy/hosts/fal0/production-services.json"
@@ -334,16 +335,25 @@ Preview the plan, then add `--execute` (with committed configs in
 services config works here since `ship-release.py` reads only the shared user
 and repo path.
 
+- **Build-host trust boundary:** Any host that builds `monte_bot` for
+  production sits in the production trusted computing base because those
+  binaries run with every strategy's keys. Use a production-tier builder (same
+  operator access boundary as prod hosts) or build in place on a prod host —
+  do not use a shared lower-trust research host as the sole builder unless you
+  rebuild independently and compare `SHA256SUMS`.
 - The build host runs `build-release.sh --pull --stage`, refusing uncommitted
-  changes or untracked files under `crates/`, and packages the binaries and
-  commit hash. (Research jobs running on the build host slow down during the
-  build.)
-- The bundle transfers through your control host, so target hosts need no SSH
-  access to each other.
-- Each target checks every binary with `ldd`, fast-forwards its checkout to the
-  bundle's commit (requiring that commit on the target's configured `branch` at
-  `origin`), and renames the binaries into `target/release`. Any failed check or
-  diverged checkout leaves the target unchanged.
+  changes or untracked files under `crates/`, and packages the binaries,
+  `COMMIT`, and `SHA256SUMS` over `bin/*`.
+- The bundle transfers through your control host, which records its SHA-256 on
+  download, verifies it has not changed before each target upload, and prints
+  `bundle_sha256` in the summary. Target hosts need no SSH access to each other.
+- Each target verifies `SHA256SUMS` with `sha256sum -c` (and confirms every
+  file in `bin/` is listed), checks every binary with `ldd`, fast-forwards its
+  checkout to the bundle's commit (requiring that commit on the target's
+  configured `branch` at `origin`), and renames the binaries into
+  `target/release`. Any failed check or diverged checkout leaves the target
+  unchanged. (`SHA256SUMS` catches corruption and transit tampering, not a
+  compromised build host.)
 - Nothing is restarted automatically; restart services when ready.
 - Set `"build_release": false` in target host configs so `hosts.py` does not
   build on them either.
@@ -491,6 +501,7 @@ Defined by `NATIVE_ID_RECORDERS` in
 | `monte-hourly-market-stats.timer` | Hourly stats on Data Dashboard | When `market_stats_job.enabled` and host `market_stats_job` is unset/true |
 | `monte-live-viewer.service` | LiveViewer | When `viewer_service.enabled` |
 | `/etc/needrestart/conf.d/monte.conf` | Prevent OS upgrades from restarting `monte-*` | Yes, where `needrestart` is installed |
+| `/etc/tmpfiles.d/monte-wallets.conf` | Provision `/run/monte-wallets` (`0700 monte:monte`) at boot | Yes, and applied immediately via `systemd-tmpfiles --create` |
 
 - The minimum needed to record is the env file, recorders, and spool ingestion.
   The Data Dashboard reads locally finalized segments from Postgres without
@@ -506,12 +517,13 @@ Defined by `NATIVE_ID_RECORDERS` in
 Set `viewer_service.enabled: true` in `production-services.json` to generate
 `monte-live-viewer.service`.
 
-- **Not read-only:** anyone reaching its HTTP port can send strategy controls
-  (mode, drawdown limits, high-water mark reset). Keep it bound to loopback or
-  behind an authenticating proxy.
-- **Behind a proxy:** forward the browser's original `Host` header or list the
-  proxy origin in `viewer_service.allowed_origins`; otherwise requests carrying
-  an `Origin` header receive `403`.
+- **Not read-only by default:** anyone reaching its HTTP port can send strategy
+  controls (mode, drawdown limits, high-water mark reset) unless
+  `viewer_service.read_only: true` is set. Keep it bound to loopback or behind
+  an authenticating proxy.
+- **Behind a proxy:** list the proxy origin in `viewer_service.allowed_origins`
+  (otherwise requests with a non-loopback `Host` receive `421` and requests
+  carrying a proxy `Origin` receive `403`).
 - **Independent restarts:** restarting LiveViewer does not affect recorders or
   strategies:
 
@@ -522,11 +534,20 @@ Set `viewer_service.enabled: true` in `production-services.json` to generate
 
 - **Memory cap:** the unit sets `MemoryMax=2G` so a runaway viewer is restarted
   by systemd without starving co-located recorders.
-- **Config mapping:** `subjects`, `bind`, `book_depth`, and `allowed_origins`
-  map to `LIVE_VIEWER_*` env vars, and `nats_url` maps to `NATS_URL`. Leave
-  `strategy_subjects` unset unless overriding defaults (validation rejects a
-  list that omits `strategy.*.log`). The binary refuses to start if legacy
-  `MARKET_DATA_VIEWER_*` variables are set.
+- **Config mapping:** `subjects`, `bind`, `book_depth`, `allowed_origins`, and
+  `read_only` map to `LIVE_VIEWER_*` env vars, and `nats_url` maps to
+  `NATS_URL`. Set `viewer_service.read_only: true` (`LIVE_VIEWER_READ_ONLY=true`
+  and `--read-only`) when the managed viewer should refuse strategy control
+  requests. If binding a non-loopback address without read-only mode, set
+  `LIVE_VIEWER_CONTROL_TOKEN` in `/etc/monte/monte.env` (never in
+  `production-services.json`, since systemd units are `0644`); explicit tokens
+  are never embedded in the served HTML, so browser controls require the
+  authenticating reverse proxy to inject `X-Control-Token` (or direct HTTP
+  clients passing the header). Leave `strategy_subjects` unset unless
+  overriding defaults (validation rejects a list that omits `strategy.*.log`).
+  The binary refuses to start if legacy `MARKET_DATA_VIEWER_*` variables are
+  set, or if bound to a non-loopback address without read-only mode or
+  `LIVE_VIEWER_CONTROL_TOKEN`.
 
 For flags and UI usage, see [LiveViewer](../core-workflow/live-viewer/README.md).
 
@@ -543,9 +564,9 @@ never executes code from the checkout or installs from `monte`-writable paths
   (`/tmp/monte-deploy-<random>`) on the target host. Uploaded configs are
   deleted immediately after install whether or not the step succeeds.
 - Before installing, `root` takes ownership (`chown -R root:root`), installs
-  each unit, script, and recorded-instruments file by exact name (never by
-  glob), and deletes the staging directory. Non-plain recorder unit names fail
-  before anything runs.
+  each unit, script, `tmpfiles.d` config, and recorded-instruments file by exact
+  name (never by glob), and deletes the staging directory. Non-plain recorder
+  unit names fail before anything runs.
 - `ship-release.py` stages release bundles the same way and feeds them to `monte`
   over stdin.
 

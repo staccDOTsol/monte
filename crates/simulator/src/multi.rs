@@ -3,7 +3,7 @@ use crate::{
     SimulatedOrderLogRecord, SimulatorClock, SimulatorTimeline, supports_venue_time,
 };
 use monte_core::{InstrumentId, Timestamp};
-use monte_engine::MarketDataPacket;
+use monte_engine::{MarketDataPacket, SourceExchange};
 use monte_execution::{
     BatchSendError, CancelOrderRequest, ExecutionError, ExecutionVenue, OrderEvent, OrderRequest,
     ReplaceOrderRequest, SubmitOrderRequest,
@@ -42,6 +42,14 @@ impl MultiInstrumentOrderBookExchangeSimulator {
                 return Err(ExecutionError::new(format!(
                     "simulator for instrument {instrument} cannot run on venue time, which \
                      only Hyperliquid, Binance perps, Bitget, Bybit, and OKX support"
+                )));
+            }
+            if config.lighter_account_type.is_some()
+                && SourceExchange::from_instrument(&instrument) != SourceExchange::Lighter
+            {
+                return Err(ExecutionError::new(format!(
+                    "simulator for instrument {instrument} cannot set account_type, which \
+                     is only supported on Lighter"
                 )));
             }
             if simulators
@@ -118,9 +126,31 @@ impl MultiInstrumentOrderBookExchangeSimulator {
         }
     }
 
+    /// Earliest scheduled timestamp across all simulated instruments, or
+    /// `Some(0)` if any instrument already has an event ready to poll.
+    pub fn next_event_timestamp(&self) -> Option<Timestamp> {
+        self.simulators
+            .values()
+            .filter_map(OrderBookExchangeSimulator::next_event_timestamp)
+            .min()
+    }
+
     pub fn advance_to(&mut self, timestamp: Timestamp) {
         for simulator in self.simulators.values_mut() {
             simulator.advance_to(timestamp);
+        }
+    }
+
+    /// Advance every simulator to `timestamp` and apply any updates in `packet`
+    /// targeting a simulated instrument, restamped onto `timestamp`.
+    pub fn on_market_data_packet_at(&mut self, packet: &MarketDataPacket, timestamp: Timestamp) {
+        self.advance_to(timestamp);
+        for update in packet.updates() {
+            if let Some(simulator) = self.simulators.get_mut(update.instrument()) {
+                let mut restamped = update.clone();
+                restamped.set_timestamp(timestamp);
+                simulator.on_market_data_update(&restamped);
+            }
         }
     }
 

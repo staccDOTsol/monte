@@ -1,0 +1,13 @@
+[package]
+name = "monte-kash-quote"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+monte-core.workspace = true
+monte-execution.workspace = true
+
+[lints]
+workspace = true

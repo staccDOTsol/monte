@@ -23,6 +23,7 @@ mod price_for_size;
 mod time_clock;
 mod trade_attr_impulse;
 mod trade_packet_accumulator_impulse;
+mod tree_ensemble;
 mod volume_clocked_ema;
 mod weighted_ema;
 mod whirlpool_sqrt;
@@ -52,6 +53,57 @@ pub(crate) use time_clock::build_time_clock_signal;
 pub use time_clock::time_clock_interval_ns;
 pub(crate) use trade_attr_impulse::build_trade_attr_impulse_signal;
 pub(crate) use trade_packet_accumulator_impulse::build_trade_packet_accumulator_impulse_signal;
+pub(crate) use tree_ensemble::build_tree_ensemble_signal;
 pub(crate) use volume_clocked_ema::build_volume_clocked_ema_signal;
 pub(crate) use weighted_ema::build_weighted_ema_signal;
 pub(crate) use whirlpool_sqrt::build_whirlpool_sqrt_signal;
+
+/// Deduplicates `on_signal_update` and `on_signal_valid_update` calls within a
+/// single dependency propagation pass.
+#[derive(Clone, Copy, Debug, Default)]
+struct PropagationGate {
+    last_propagation_id: Option<u64>,
+}
+
+impl PropagationGate {
+    /// Returns `true` on the first call for a propagation pass and `false` on
+    /// subsequent calls within the same pass.
+    fn enter(&mut self, ctx: &crate::SignalContext) -> bool {
+        let propagation_id = ctx.propagation_id();
+        if self.last_propagation_id == Some(propagation_id) {
+            return false;
+        }
+        self.last_propagation_id = Some(propagation_id);
+        true
+    }
+}
+
+/// Returns `true` when `clock` is valid, finite, and nonzero.
+fn clock_active(ctx: &crate::SignalContext, clock: &crate::Dependency) -> bool {
+    ctx.valid_finite_number(clock)
+        .is_some_and(|value| value != 0.0)
+}
+
+/// Standard EMA smoothing factor `2 / (max(length, 2) + 1)`.
+///
+/// Callers must pass a finite `length` (e.g. from `SignalContext::valid_finite_number`).
+fn ema_alpha(length: f64) -> f64 {
+    debug_assert!(length.is_finite());
+    2.0 / (length.max(2.0) + 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ema_alpha;
+
+    #[test]
+    fn ema_alpha_clamps_lengths_below_two_and_scales_above() {
+        let clamped = 2.0 / 3.0;
+        assert_eq!(ema_alpha(-5.0), clamped);
+        assert_eq!(ema_alpha(0.0), clamped);
+        assert_eq!(ema_alpha(1.5), clamped);
+        assert_eq!(ema_alpha(2.0), clamped);
+        assert_eq!(ema_alpha(3.0), 0.5);
+        assert_eq!(ema_alpha(9.0), 0.2);
+    }
+}

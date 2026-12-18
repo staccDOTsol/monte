@@ -110,6 +110,7 @@ impl Default for ValidationRegistry {
             "MarketDataCounter",
             "Now",
             "WhirlpoolSqrt",
+            "TreeEnsemble",
         ])
     }
 }
@@ -296,11 +297,20 @@ pub(crate) fn validate_lookaheads(
     for (index, lookahead) in lookaheads.iter().enumerate() {
         let path = format!("lookaheads[{index}]");
         match &lookahead.id {
-            Some(id) if lookahead_ids.insert(id.clone()) => {}
-            Some(id) => errors.push(ValidationError::new(
-                format!("{path}.id"),
-                format!("duplicate lookahead id {id}"),
-            )),
+            Some(id) => {
+                if !is_valid_component_id(id) {
+                    errors.push(ValidationError::new(
+                        format!("{path}.id"),
+                        "lookahead id must have the form LookaheadName:identifier",
+                    ));
+                }
+                if !lookahead_ids.insert(id.clone()) {
+                    errors.push(ValidationError::new(
+                        format!("{path}.id"),
+                        format!("duplicate lookahead id {id}"),
+                    ));
+                }
+            }
             None => errors.push(ValidationError::new(
                 format!("{path}.id"),
                 "missing lookahead id",
@@ -317,7 +327,7 @@ pub(crate) fn validate_lookaheads(
 
         match lookahead_type.as_str() {
             "TimeLookahead" => {
-                validate_lookahead_signal_ref(
+                validate_signal_ref_param(
                     &lookahead.params,
                     &path,
                     "signal",
@@ -327,7 +337,7 @@ pub(crate) fn validate_lookaheads(
                 validate_positive_param(&lookahead.params, &path, "seconds", errors);
             }
             "TradeCountLookahead" | "BBOPriceChangeLookahead" | "BBOQuantityChangeLookahead" => {
-                validate_lookahead_signal_ref(
+                validate_signal_ref_param(
                     &lookahead.params,
                     &path,
                     "signal",
@@ -338,7 +348,7 @@ pub(crate) fn validate_lookaheads(
                 validate_positive_integer_param(&lookahead.params, &path, "length", errors);
             }
             "VolumeLookahead" => {
-                validate_lookahead_signal_ref(
+                validate_signal_ref_param(
                     &lookahead.params,
                     &path,
                     "signal",
@@ -350,7 +360,7 @@ pub(crate) fn validate_lookaheads(
             }
             "SignalLookahead" => {
                 for field in ["observation_signal", "clock_signal", "threshold_signal"] {
-                    validate_lookahead_signal_ref(
+                    validate_signal_ref_param(
                         &lookahead.params,
                         &path,
                         field,
@@ -717,13 +727,19 @@ pub(crate) fn validate_samplers(
     let mut sampler_ids = BTreeSet::new();
     for (index, sampler) in samplers.iter().enumerate() {
         let path = format!("samplers[{index}]");
-        if let Some(id) = &sampler.id
-            && !sampler_ids.insert(id.clone())
-        {
-            errors.push(ValidationError::new(
-                format!("{path}.id"),
-                format!("duplicate sampler id {id}"),
-            ));
+        if let Some(id) = &sampler.id {
+            if !is_valid_component_id(id) {
+                errors.push(ValidationError::new(
+                    format!("{path}.id"),
+                    "sampler id must have the form SamplerName:identifier",
+                ));
+            }
+            if !sampler_ids.insert(id.clone()) {
+                errors.push(ValidationError::new(
+                    format!("{path}.id"),
+                    format!("duplicate sampler id {id}"),
+                ));
+            }
         }
 
         let Some(sampler_type) = &sampler.sampler_type else {
@@ -779,14 +795,14 @@ pub(crate) fn validate_samplers(
                 validate_positive_param(&sampler.params, &path, "interval_ms", errors);
             }
             "EOPSignalSampler" => {
-                validate_sampler_signal_ref(
+                validate_signal_ref_param(
                     &sampler.params,
                     &path,
                     "input_signal",
                     signal_ids,
                     errors,
                 );
-                validate_sampler_signal_ref(
+                validate_signal_ref_param(
                     &sampler.params,
                     &path,
                     "threshold",
@@ -809,7 +825,7 @@ pub(crate) fn validate_samplers(
                 }
             }
             "ImpulseSampler" => {
-                validate_sampler_signal_ref(
+                validate_signal_ref_param(
                     &sampler.params,
                     &path,
                     "input_signal",
@@ -822,30 +838,7 @@ pub(crate) fn validate_samplers(
     }
 }
 
-fn validate_sampler_signal_ref(
-    params: &Map<String, Value>,
-    owner: &str,
-    field: &str,
-    signal_ids: &BTreeSet<SignalId>,
-    errors: &mut Vec<ValidationError>,
-) {
-    let path = format!("{owner}.{field}");
-    match params.get(field) {
-        Some(Value::String(value)) => {
-            let id = SignalId::from(value.as_str());
-            if !signal_ids.contains(&id) {
-                errors.push(ValidationError::new(
-                    path,
-                    format!("unknown signal {value}"),
-                ));
-            }
-        }
-        Some(_) => errors.push(ValidationError::new(path, "must be a string")),
-        None => errors.push(ValidationError::new(path, "missing string field")),
-    }
-}
-
-fn validate_lookahead_signal_ref(
+fn validate_signal_ref_param(
     params: &Map<String, Value>,
     owner: &str,
     field: &str,
@@ -1018,15 +1011,10 @@ pub(crate) fn validate_venues(
 
 /// `private_key_env` names an environment variable.
 fn validate_private_key_env(venue: &VenueConfig, errors: &mut Vec<ValidationError>) {
-    let Some(name) = venue.configured_private_key_env() else {
-        return;
-    };
-    if !is_env_name(name) {
-        errors.push(ValidationError::new(
-            "venue.private_key_env",
-            "must name an environment variable: letters, digits, and underscores",
-        ));
-    }
+    validate_env_names(
+        &[(venue.configured_private_key_env(), "venue.private_key_env")],
+        errors,
+    );
 }
 
 /// Venues signing with one key must not collide on its nonces (see
@@ -1066,7 +1054,7 @@ fn validate_separate_signing_keys(
             format!("{}.private_key_env", paths[paths.len() - 1]),
             format!(
                 "{} all sign with {name}, and their nonces would collide; give each venue \
-                 that sends its own transactions (Perpl, Crystal, Kuru2 direct) or trades \
+                 that sends its own transactions (Perpl, Crystal, Kuru2 direct, Univ3, Univ4) or trades \
                  HelloTrade, Hyperliquid, Kraken, Lighter, or Coinbase its own key. A Kuru2 venue through Relay may share \
                  one",
                 paths.join(", ")
@@ -1199,11 +1187,13 @@ pub(crate) fn validate_venue(venue: &VenueConfig, errors: &mut Vec<ValidationErr
         VenueConfig::Perpl(config) => validate_perpl_venue(config, errors),
         VenueConfig::Binance(config) => validate_binance_venue(config, errors),
         VenueConfig::Bybit(config) => validate_bybit_venue(config, errors),
+        VenueConfig::Univ3(config) => crate::clmm_validation::validate_univ3_venue(config, errors),
+        VenueConfig::Univ4(config) => crate::clmm_validation::validate_univ4_venue(config, errors),
     }
 }
 
 /// The venue's instrument, which must be one of its own: `VENUE.SYMBOL`.
-fn validate_venue_instrument(
+pub(crate) fn validate_venue_instrument(
     instrument: Option<&InstrumentId>,
     prefix: &str,
     venue: &str,
@@ -1226,7 +1216,10 @@ fn validate_venue_instrument(
 
 /// Optional limits such as timeouts and gas caps: unset takes the default,
 /// but zero is a mistake, not "none".
-fn validate_nonzero_options(values: &[(Option<u64>, &str)], errors: &mut Vec<ValidationError>) {
+pub(crate) fn validate_nonzero_options(
+    values: &[(Option<u64>, &str)],
+    errors: &mut Vec<ValidationError>,
+) {
     for (value, path) in values {
         if *value == Some(0) {
             errors.push(ValidationError::new(*path, "must be positive"));
@@ -1235,7 +1228,7 @@ fn validate_nonzero_options(values: &[(Option<u64>, &str)], errors: &mut Vec<Val
 }
 
 /// The per-order caps every live venue enforces; unset leaves one unchecked.
-fn validate_order_caps(
+pub(crate) fn validate_order_caps(
     max_order_quantity: Option<f64>,
     max_order_quote_notional: Option<f64>,
     errors: &mut Vec<ValidationError>,
@@ -1310,14 +1303,7 @@ fn validate_hyperliquid_venue(venue: &HyperliquidVenueConfig, errors: &mut Vec<V
         ));
     }
     // Hyperliquid takes whole leverage; its cap is checked at startup.
-    if let Some(leverage) = validate_positive_option(venue.leverage, "venue.leverage", errors)
-        && (leverage.fract() != 0.0 || leverage > f64::from(u32::MAX))
-    {
-        errors.push(ValidationError::new(
-            "venue.leverage",
-            "must be a whole number, e.g. 5",
-        ));
-    }
+    validate_whole_leverage(venue.leverage, errors);
     if let Some(account) = venue.account_address.as_deref()
         && !is_address(account)
     {
@@ -1354,12 +1340,10 @@ fn validate_kraken_venue(venue: &KrakenVenueConfig, errors: &mut Vec<ValidationE
             ));
         }
     }
-    if venue.api_key_env.as_deref().is_some_and(|name| !is_env_name(name)) {
-        errors.push(ValidationError::new(
-            "venue.api_key_env",
-            "must name an environment variable: letters, digits, and underscores",
-        ));
-    }
+    validate_env_names(
+        &[(venue.api_key_env.as_deref(), "venue.api_key_env")],
+        errors,
+    );
     validate_nonzero_options(
         &[(venue.shutdown_grace_secs, "venue.shutdown_grace_secs")],
         errors,
@@ -1612,7 +1596,7 @@ fn validate_env_names(fields: &[(Option<&str>, &str)], errors: &mut Vec<Validati
     }
 }
 
-fn is_address(value: &str) -> bool {
+pub(crate) fn is_address(value: &str) -> bool {
     value
         .strip_prefix("0x")
         .is_some_and(|digits| digits.len() == 40 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -1696,17 +1680,13 @@ fn validate_perpl_venue(venue: &PerplVenueConfig, errors: &mut Vec<ValidationErr
                  comes from api_key_env and api_secret_env",
             ));
         }
-        for (name, field) in [
-            (venue.api_key_env.as_deref(), "venue.api_key_env"),
-            (venue.api_secret_env.as_deref(), "venue.api_secret_env"),
-        ] {
-            if name.is_some_and(|name| !is_env_name(name)) {
-                errors.push(ValidationError::new(
-                    field,
-                    "must name an environment variable: letters, digits, and underscores",
-                ));
-            }
-        }
+        validate_env_names(
+            &[
+                (venue.api_key_env.as_deref(), "venue.api_key_env"),
+                (venue.api_secret_env.as_deref(), "venue.api_secret_env"),
+            ],
+            errors,
+        );
     } else {
         for (set, field) in [
             (venue.account_address.is_some(), "venue.account_address"),
@@ -1889,20 +1869,20 @@ fn validate_kuru2_gas(venue: &KuruVenueConfig, direct: bool, errors: &mut Vec<Va
             "must be a number of gwei, 0 or more",
         ));
     }
-    if let (Some(Some(max_fee)), Some(Some(priority_fee))) = (max_fee, priority_fee)
-        && priority_fee > max_fee
-    {
-        errors.push(ValidationError::new(
+    // Keep in sync with `monte_venues::evm::fees::DEFAULT_MAX_FEE_PER_GAS_WEI` (500 gwei).
+    match (max_fee, priority_fee) {
+        (Some(Some(max)), Some(Some(prio))) if prio > max => errors.push(ValidationError::new(
             "venue.max_priority_fee_per_gas_gwei",
             "is above venue.max_fee_per_gas_gwei",
-        ));
+        )),
+        (None, Some(Some(prio))) if prio > 500.0 => errors.push(ValidationError::new(
+            "venue.max_priority_fee_per_gas_gwei",
+            "is above the default max fee ceiling (500 gwei); set venue.max_fee_per_gas_gwei explicitly",
+        )),
+        _ => {}
     }
     if !direct {
-        for key in [
-            "gas",
-            "max_fee_per_gas_gwei",
-            "max_priority_fee_per_gas_gwei",
-        ] {
+        for key in ["gas", "max_fee_per_gas_gwei", "max_priority_fee_per_gas_gwei"] {
             if venue.params.contains_key(key) {
                 errors.push(ValidationError::new(
                     format!("venue.{key}"),
@@ -2363,7 +2343,7 @@ fn validate_quoter_levels(quoter: &QuoterConfig, owner: &str, errors: &mut Vec<V
     }
 }
 
-fn validate_required_string_option(
+pub(crate) fn validate_required_string_option(
     value: Option<&str>,
     path: &str,
     errors: &mut Vec<ValidationError>,

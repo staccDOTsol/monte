@@ -10,7 +10,6 @@
 //! resubscribes on a gap to trigger a fresh full `book` snapshot, and writes a
 //! periodic minute book image so replay can seed close to any start time.
 
-mod book;
 mod config;
 mod parse;
 #[cfg(test)]
@@ -22,6 +21,7 @@ use crate::level_events::ArchivedTradeSide;
 use crate::live_publish::{
     BestEffortNatsPublisher, LiveBatcher, LiveEnvelopeHeader, new_publisher_session_id,
 };
+use crate::local_book::{PrevSequenceCheck, SequencedLocalBook};
 use crate::recorded_instruments::RECORDED_INSTRUMENTS_ENV;
 use crate::recorder_common::{
     IMAGE_TICK, ShutdownSignal, next_image_ns, now_timestamp_ns, optional_long_value,
@@ -31,7 +31,6 @@ use crate::recorder_websocket::{ReadyFrames, connect_websocket};
 use crate::rotating_writer::{RotatingAvroWriter, RotatingWriterSpec};
 use anyhow::{Context, Result, bail};
 use apache_avro::{Codec, Schema, types::Value};
-use book::{LocalBook, SequenceCheck};
 use config::{Config, MarketConfig};
 use dotenvy::dotenv;
 use futures_util::{Sink, SinkExt, StreamExt};
@@ -448,6 +447,7 @@ impl App {
             return Ok(());
         };
         market.book.reset(&snap.bids, &snap.asks, snap.update_id);
+        market.last_book_received_ns = Some(received_timestamp_ns);
         market.next_image_ns = Some(next_image_ns(received_timestamp_ns));
         let (bids, asks) = market.book.image();
         market.append_event(
@@ -472,25 +472,26 @@ impl App {
         }
         match market
             .book
-            .check_sequence(delta.prev_update_id, delta.update_id)
+            .check_prev_sequence(Some(delta.prev_update_id), delta.update_id)
         {
-            None | Some(SequenceCheck::Stale) => return Ok(()),
-            Some(SequenceCheck::Gap {
-                expected_pu,
-                got_pu,
+            None | Some(PrevSequenceCheck::Stale) => return Ok(()),
+            Some(PrevSequenceCheck::Gap {
+                expected_prev,
+                got_prev,
             }) => {
+                let got_pu = got_prev.unwrap_or(-1);
                 market.consecutive_gaps += 1;
                 if market.consecutive_gaps >= MAX_CONSECUTIVE_GAPS {
                     bail!(
                         "CDC {} book hit {} consecutive sequence gaps \
-                         (expected pu={expected_pu}, got pu={got_pu}, u={})",
+                         (expected pu={expected_prev}, got pu={got_pu}, u={})",
                         delta.instrument_name,
                         market.consecutive_gaps,
                         delta.update_id
                     );
                 }
                 eprintln!(
-                    "CDC {} book sequence gap ({}/{}): expected pu={expected_pu}, \
+                    "CDC {} book sequence gap ({}/{}): expected pu={expected_prev}, \
                      got pu={got_pu} (u={}); resubscribing",
                     delta.instrument_name,
                     market.consecutive_gaps,
@@ -499,6 +500,7 @@ impl App {
                 );
                 market.book.invalidate();
                 market.next_image_ns = None;
+                market.last_book_received_ns = None;
                 // Emit an empty snapshot marker so live and replay consumers
                 // unseed the book until the resubscribe snapshot arrives.
                 market.append_event(
@@ -516,8 +518,9 @@ impl App {
                 }
                 return Ok(());
             }
-            Some(SequenceCheck::Apply) => {
+            Some(PrevSequenceCheck::Apply) => {
                 market.consecutive_gaps = 0;
+                market.last_book_received_ns = Some(received_timestamp_ns);
             }
         }
         let timestamp_ns = delta.timestamp_ns;
@@ -573,14 +576,16 @@ impl App {
             {
                 continue;
             }
+            let Some(last_received_ns) = market.last_book_received_ns else {
+                continue;
+            };
             market.next_image_ns = Some(next_image_ns(now_ns));
             let (bids, asks) = market.book.image();
             // Synthetic minute image: timestamp_ns == received_timestamp_ns so
             // replay::venue_time returns None, and event_timestamp_ns is None.
-            market.append_event(
+            market.append_minute_image(
                 now_ns,
-                None,
-                now_ns,
+                last_received_ns,
                 market.book.last_update_id(),
                 CdcPayload::Snapshot { bids, asks },
             )?;
@@ -615,9 +620,10 @@ impl App {
 
 struct MarketRuntime {
     config: MarketConfig,
-    book: LocalBook,
+    book: SequencedLocalBook,
     consecutive_gaps: u32,
     next_image_ns: Option<i64>,
+    last_book_received_ns: Option<i64>,
     live: LiveBatcher,
     writer: BackgroundAvroWriter,
 }
@@ -672,9 +678,10 @@ impl MarketRuntime {
         )?;
         Ok(Self {
             config,
-            book: LocalBook::default(),
+            book: SequencedLocalBook::default(),
             consecutive_gaps: 0,
             next_image_ns: None,
+            last_book_received_ns: None,
             live,
             writer,
         })
@@ -688,10 +695,50 @@ impl MarketRuntime {
         source_sequence: Option<i64>,
         payload: CdcPayload,
     ) -> Result<()> {
-        let updates = payload.live_updates(ArchivedTradeSide::Aggressor);
-        let sequence_number = self.live.add(
+        self.append_event_with_live_time(
+            timestamp_ns,
+            event_timestamp_ns,
+            received_timestamp_ns,
             timestamp_ns,
             received_timestamp_ns,
+            source_sequence,
+            payload,
+        )
+    }
+
+    fn append_minute_image(
+        &mut self,
+        now_ns: i64,
+        live_received_ns: i64,
+        source_sequence: Option<i64>,
+        payload: CdcPayload,
+    ) -> Result<()> {
+        self.append_event_with_live_time(
+            now_ns,
+            None,
+            now_ns,
+            live_received_ns,
+            live_received_ns,
+            source_sequence,
+            payload,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn append_event_with_live_time(
+        &mut self,
+        timestamp_ns: i64,
+        event_timestamp_ns: Option<i64>,
+        received_timestamp_ns: i64,
+        live_timestamp_ns: i64,
+        live_received_timestamp_ns: i64,
+        source_sequence: Option<i64>,
+        payload: CdcPayload,
+    ) -> Result<()> {
+        let updates = payload.live_updates(ArchivedTradeSide::Aggressor);
+        let sequence_number = self.live.add(
+            live_timestamp_ns,
+            live_received_timestamp_ns,
             source_sequence,
             updates,
         );
