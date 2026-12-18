@@ -10,11 +10,16 @@ use crate::recorder_common::{
     json_scalar_to_string, market_data_root_env, now_timestamp_ns, parse_decimal_f64,
     parse_segment_duration_env, rest_client, run_seconds_env, timestamp_ms_to_ns,
 };
-use crate::recorder_websocket::{ReadyFrames, connect_websocket};
+use crate::recorder_websocket::{
+    DEFAULT_SILENCE_LIMIT, connect_websocket, drain_ready_frames, skip_interval,
+};
 use crate::replay::hyperliquid::{HyperliquidBookState, HyperliquidLevel};
 use crate::rotating_writer::{RotatingAvroWriter, RotatingWriterSpec};
 use monte_core::InstrumentId;
 use monte_venues::hyperliquid::{self, MarketDefinition};
+mod l2;
+
+use self::l2::{L2StreamBook, WsL2, WsL2Diff, decompress_diff};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use apache_avro::{Codec, Schema, types::Value};
 use dotenvy::dotenv;
@@ -70,6 +75,7 @@ impl App {
                     MarketRuntime {
                         config: market.clone(),
                         instrument: market.instrument(),
+                        l2_book: None,
                         book: HyperliquidBookState::default(),
                         live: LiveBatcher::new(
                             publisher.clone(),
@@ -116,35 +122,29 @@ impl App {
             .with_context(|| format!("failed to connect {}", self.config.ws_url))?;
 
         for market in self.markets.values() {
-            for channel in ["l2Book", "bbo", "trades"] {
-                ws.send(Message::Text(
-                    json!({
-                        "method": "subscribe",
-                        "subscription": {
-                            "type": channel,
-                            "coin": market.config.coin,
-                        }
-                    })
-                    .to_string()
-                    .into(),
-                ))
-                .await
-                .with_context(|| format!("failed to subscribe {channel} {}", market.config.coin))?;
-            }
+            self.subscribe_market(&mut ws, &market.config).await?;
         }
 
         let stop_at = self
             .config
             .run_seconds
             .map(|duration| Instant::now() + duration);
+        let mut heartbeat = skip_interval(Duration::from_secs(20));
         let mut rotate_tick = tokio::time::interval(Duration::from_secs(1));
         rotate_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut last_message = Instant::now();
         // Editing the recorded instruments file adds its new coins.
         let mut config_refresh =
             spawn_config_watcher(&[RECORDED_INSTRUMENTS_ENV], Config::from_env)?;
         loop {
             tokio::select! {
                 _ = rotate_tick.tick() => {
+                    if last_message.elapsed() > DEFAULT_SILENCE_LIMIT {
+                        bail!(
+                            "Hyperliquid websocket silent for {}s",
+                            DEFAULT_SILENCE_LIMIT.as_secs()
+                        );
+                    }
                     self.close_expired_writers(now_timestamp_ns()?)?;
                 }
                 refresh = recv_refresh(&mut config_refresh) => {
@@ -162,36 +162,21 @@ impl App {
                         std::future::pending::<()>().await;
                     }
                 } => break,
+                _ = heartbeat.tick() => {
+                    ws.send(Message::Text(r#"{"method":"ping"}"#.into()))
+                        .await
+                        .context("failed to send Hyperliquid ping")?;
+                }
                 message = ws.next() => {
-                    // Drain every frame already ready on the socket before releasing
-                    // held Avro rows; each frame flushes its own live envelope.
-                    let mut ready = ReadyFrames::new();
-                    let mut frame = (message, receive_clock.last_read_ns());
-                    loop {
-                        let (message, received_timestamp_ns) = frame;
-                        let Some(message) = message else {
-                            bail!("Hyperliquid websocket closed");
-                        };
-                        match message.context("Hyperliquid websocket error")? {
-                            Message::Text(text) => self.handle_text(&text, received_timestamp_ns)?,
-                            Message::Binary(bytes) => {
-                                let text = std::str::from_utf8(&bytes)
-                                    .context("Hyperliquid websocket binary message is not UTF-8")?;
-                                self.handle_text(text, received_timestamp_ns)?;
-                            }
-                            Message::Ping(payload) => {
-                                ws.send(Message::Pong(payload)).await.context("failed to send pong")?;
-                            }
-                            Message::Close(frame) => {
-                                bail!("Hyperliquid websocket closed by the venue: {frame:?}")
-                            }
-                            Message::Pong(_) | Message::Frame(_) => {}
-                        }
-                        let Some(next) = ready.next(&mut ws, &receive_clock) else {
-                            break;
-                        };
-                        frame = (next.message, next.received_ns);
-                    }
+                    last_message = Instant::now();
+                    drain_ready_frames(
+                        &mut ws,
+                        &receive_clock,
+                        message,
+                        "Hyperliquid",
+                        |text, received_timestamp_ns| self.handle_text(text, received_timestamp_ns),
+                    )
+                    .await?;
                 }
             }
             // Publish what the frames, timers and snapshots just handled gathered.
@@ -231,14 +216,15 @@ impl App {
     where
         S: Sink<Message, Error = WsError> + Unpin,
     {
-        for channel in ["l2Book", "bbo", "trades"] {
+        for (channel, subscription) in [
+            ("l2", json!({ "type": "l2", "c": market.coin })),
+            ("bbo", json!({ "type": "bbo", "coin": market.coin })),
+            ("trades", json!({ "type": "trades", "coin": market.coin })),
+        ] {
             ws.send(Message::Text(
                 json!({
                     "method": "subscribe",
-                    "subscription": {
-                        "type": channel,
-                        "coin": market.coin,
-                    }
+                    "subscription": subscription,
                 })
                 .to_string()
                 .into(),
@@ -256,6 +242,7 @@ impl App {
             MarketRuntime {
                 config: market.clone(),
                 instrument: market.instrument(),
+                l2_book: None,
                 book: HyperliquidBookState::default(),
                 live: LiveBatcher::new(
                     self.publisher.clone(),
@@ -312,6 +299,13 @@ impl App {
         // fails and falls through to the general `WsEnvelope` path below.
         if let Some(rest) = text.strip_prefix(r#"{"channel":""#) {
             if let Some(data) = rest
+                .strip_prefix(r#"l2","data":"#)
+                .and_then(|body| body.strip_suffix('}'))
+                && let Ok(parsed) = serde_json::from_str::<WsL2<'_>>(data)
+            {
+                return self.apply_l2(parsed, received_timestamp_ns);
+            }
+            if let Some(data) = rest
                 .strip_prefix(r#"l2Book","data":"#)
                 .and_then(|body| body.strip_suffix('}'))
                 && let Ok(parsed) = serde_json::from_str::<WsL2Book<'_>>(data)
@@ -337,11 +331,54 @@ impl App {
             .with_context(|| format!("bad Hyperliquid message {text}"))?;
         match &*envelope.channel {
             "subscriptionResponse" => Ok(()),
+            "l2" => self.handle_l2(envelope.data(), received_timestamp_ns),
             "l2Book" => self.handle_l2_book(envelope.data(), received_timestamp_ns),
             "bbo" => self.handle_bbo(envelope.data(), received_timestamp_ns),
             "trades" => self.handle_trades(envelope.data(), received_timestamp_ns),
             _ => Ok(()),
         }
+    }
+
+    fn handle_l2(&mut self, data: &str, received_timestamp_ns: i64) -> Result<()> {
+        let data: WsL2<'_> =
+            serde_json::from_str(data).context("failed to decode Hyperliquid l2")?;
+        self.apply_l2(data, received_timestamp_ns)
+    }
+
+    fn apply_l2(&mut self, data: WsL2<'_>, received_timestamp_ns: i64) -> Result<()> {
+        match data {
+            WsL2::Snapshot(book) => self.apply_l2_book(book, received_timestamp_ns),
+            WsL2::Uncompressed(diff) => self.apply_l2_diff(diff, received_timestamp_ns),
+            WsL2::Compressed(encoded) => {
+                let decompressed = decompress_diff(&encoded)?;
+                let diff: WsL2Diff<'_> = serde_json::from_slice(&decompressed)
+                    .context("failed to decode decompressed Hyperliquid l2 diff")?;
+                self.apply_l2_diff(diff, received_timestamp_ns)
+            }
+        }
+    }
+
+    fn apply_l2_diff(&mut self, diff: WsL2Diff<'_>, received_timestamp_ns: i64) -> Result<()> {
+        let Some(market) = self.markets.get_mut(&*diff.coin) else {
+            return Ok(());
+        };
+        let Some(l2_book) = market.l2_book.as_mut() else {
+            bail!(
+                "Hyperliquid l2 diff arrived before snapshot for {}",
+                &*diff.coin
+            );
+        };
+        let timestamp_ns = timestamp_ms_to_ns(VENUE, diff.time)?;
+        l2_book.apply_diff(VENUE, &diff.removed, &diff.levels)?;
+        let (bids, asks) = l2_book.to_levels();
+        let event = HyperliquidEvent {
+            timestamp_ns,
+            received_timestamp_ns,
+            payload: HyperliquidPayload::L2Book { bids, asks },
+        };
+        market.append_event(event)?;
+        market.live.flush();
+        Ok(())
     }
 
     fn handle_l2_book(&mut self, data: &str, received_timestamp_ns: i64) -> Result<()> {
@@ -356,22 +393,22 @@ impl App {
         };
         let timestamp_ns = timestamp_ms_to_ns(VENUE, data.time)?;
         let [raw_bids, raw_asks] = data.levels;
+        let bids = raw_bids
+            .iter()
+            .map(level_from_ws)
+            .collect::<Result<Vec<_>>>()?;
+        let asks = raw_asks
+            .iter()
+            .map(level_from_ws)
+            .collect::<Result<Vec<_>>>()?;
+        market.l2_book = Some(L2StreamBook::from_snapshot(&bids, &asks));
         // Unlike trades, book snapshots are not dropped as older than the
-        // lookback: a quiet market's initial l2Book may carry an older venue
-        // timestamp, and dropping it leaves the book unseeded.
+        // lookback: a quiet market's initial l2 snapshot may carry an older
+        // venue timestamp, and dropping it leaves the book unseeded.
         let event = HyperliquidEvent {
             timestamp_ns,
             received_timestamp_ns,
-            payload: HyperliquidPayload::L2Book {
-                bids: raw_bids
-                    .iter()
-                    .map(level_from_ws)
-                    .collect::<Result<Vec<_>>>()?,
-                asks: raw_asks
-                    .iter()
-                    .map(level_from_ws)
-                    .collect::<Result<Vec<_>>>()?,
-            },
+            payload: HyperliquidPayload::L2Book { bids, asks },
         };
         market.append_event(event)?;
         market.live.flush();
@@ -450,6 +487,9 @@ struct MarketRuntime {
     config: MarketConfig,
     /// The instrument ID the live stream's updates name.
     instrument: InstrumentId,
+    /// The raw `l2` channel book state (untouched by `bbo`), so index-based
+    /// removals in `WsL2Diff.r` always refer to the previous `l2` message.
+    l2_book: Option<L2StreamBook>,
     /// The book as replay builds it, so the live stream publishes every
     /// change a replayed book shows, `bbo` corrections included.
     book: HyperliquidBookState,

@@ -1,7 +1,13 @@
 """Composer interface recovery and the audit decision gate.
 
-The hosted Composer recovers a callable interface for a deployed program.
-Modules in this package are the part of that client and of the 2026-10
-audit ledger that can live in monte. They do not build, sign, or send
-transactions.
+Call :func:`monte.composer.review_run`. It pins the binary, checks whether a
+learned shape covers the receipt, and classifies the accounting. The package
+does not build, sign, or send transactions, and it is not a venue adapter.
 """
+
+from monte.composer.harness import findings
+from monte.composer.review import review_run
+from monte.composer.rpc import support_v1
+from monte.composer.verdict import summarize_simulation
+
+__all__ = ["findings", "review_run", "summarize_simulation", "support_v1"]

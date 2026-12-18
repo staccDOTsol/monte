@@ -18,6 +18,11 @@ from monte.market_data.legacy_market import (
     segment_market_dir,
     sidecar_instrument,
 )
+from monte.market_data.segment_paths import (
+    parse_avro_window as parse_avro_window,
+    resolve_contained_path,
+    validate_path_component,
+)
 from monte._hashing import file_sha256
 
 JsonObject = dict[str, Any]
@@ -39,7 +44,13 @@ class PartitionKey:
         return f"{self.exchange}.{self.instrument}"
 
     def catalog_dir(self, root: Path) -> Path:
-        return root / self.exchange / self.instrument / self.channel / self.date
+        parts = (
+            validate_path_component(self.exchange, label="partition exchange"),
+            validate_path_component(self.instrument, label="partition instrument"),
+            validate_path_component(self.channel, label="partition channel"),
+            validate_path_component(self.date, label="partition date"),
+        )
+        return resolve_contained_path(root, "/".join(parts))
 
 
 @dataclass(frozen=True)
@@ -328,21 +339,6 @@ def header_symbol(path: Path | None) -> str | None:
     instrument = header_instrument(path)
     return None if instrument is None else instrument.split(".", 1)[1]
 
-
-def parse_avro_window(path: Path) -> tuple[int, int | None] | None:
-    if path.suffix != ".avro":
-        return None
-    stem = path.stem
-    if "_" in stem:
-        start_raw, end_raw = stem.split("_", 1)
-        try:
-            return int(start_raw), int(end_raw)
-        except ValueError:
-            return None
-    try:
-        return int(stem), None
-    except ValueError:
-        return None
 
 
 def normalize_symbol(value: str) -> str:

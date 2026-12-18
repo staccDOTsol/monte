@@ -43,7 +43,17 @@ from monte.strategy import (
     StrategySimulationBatch,
 )
 from monte._hashing import canonical_json_digest
-from monte._subprocess import run_labelled
+from monte._subprocess import (
+    DEFAULT_SERVICE_USER,
+    as_service_user,
+    join_remote_commands_in_dir as _join_remote_commands_in_dir,
+    run_labelled,
+    scp_from_argv,
+    scp_to_argv,
+    ssh_argv,
+    staged_remote_upload,
+    validate_service_user,
+)
 from monte._config import optional_str as _optional_str, read_json as _read_json
 
 JsonObject = dict[str, Any]
@@ -177,6 +187,7 @@ class HistoricalResearchClient:
         fetch_runner: Runner | None = None,
     ) -> subprocess.CompletedProcess[str]:
         payload = signal_sampling_spec_dict(spec)
+        cli_output_path = output_path if output_path is not None else (spec._output_path if isinstance(spec, SignalSamplingSpec) else None)
         if output_path is not None:
             payload["output_path"] = str(output_path)
         if "output_path" not in payload:
@@ -204,6 +215,7 @@ class HistoricalResearchClient:
 
         return SignalSampling.run_json(
             json.dumps(payload, separators=(",", ":")),
+            output_path=cli_output_path,
             binary_path=self.config.signal_sampling_binary_path,
             env=env,
         )
@@ -219,7 +231,8 @@ class RemoteHistoricalResearchConfig:
 
     host: str
     colo: str
-    user: str | None = "root"
+    user: str | None = None
+    service_user: str = DEFAULT_SERVICE_USER
     ssh_port: int = 22
     ssh_args: tuple[str, ...] = ("-o", "BatchMode=yes")
     repo_path: str | Path = "/srv/monte"
@@ -234,6 +247,7 @@ class RemoteHistoricalResearchConfig:
 
     def __post_init__(self) -> None:
         _resolve_colo_roots(self)
+        validate_service_user(self.service_user)
 
     @classmethod
     def from_deployment_files(
@@ -247,10 +261,17 @@ class RemoteHistoricalResearchConfig:
         under the services config's market data and catalog roots."""
         host_config = _read_json(Path(host_config_path))
         services_config = _read_json(Path(services_config_path))
+        raw_service_user = services_config.get("user")
+        service_user = (
+            DEFAULT_SERVICE_USER
+            if raw_service_user is None
+            else str(raw_service_user)
+        )
         return cls(
             host=str(host_config["host"]),
             colo=colo,
-            user=_optional_str(host_config.get("ssh_user", "root")),
+            user=_optional_str(host_config.get("ssh_user")),
+            service_user=service_user,
             ssh_port=int(host_config.get("ssh_port", 22)),
             ssh_args=tuple(
                 str(arg)
@@ -318,8 +339,11 @@ class RemoteHistoricalResearchClient:
                 f"{json.dumps(payload, indent=2, sort_keys=True)}\n",
                 encoding="utf-8",
             )
-            runner(self._ssh_argv(f"mkdir -p {shlex.quote(remote_dir)}"))
-            runner(self._scp_to_argv(spec_path, remote_spec_path))
+            self._upload_remote_files(
+                runner,
+                [remote_dir],
+                [(spec_path, remote_spec_path)],
+            )
 
         if prefetch:
             runner(
@@ -339,12 +363,13 @@ class RemoteHistoricalResearchClient:
                 )
             )
 
+        remote_cmd = self._remote_signal_sampling_command(remote_spec_path, remote_output_path)
         remote_start = time.perf_counter()
         runner(
             self._ssh_argv(
                 _join_remote_commands_in_dir(
                     str(self.config.repo_path),
-                    [self._remote_signal_sampling_command(remote_spec_path)],
+                    [remote_cmd],
                 )
             )
         )
@@ -367,7 +392,7 @@ class RemoteHistoricalResearchClient:
             flush=True,
         )
         return subprocess.CompletedProcess(
-            args=self._ssh_argv(self._remote_signal_sampling_command(remote_spec_path)),
+            args=self._ssh_argv(remote_cmd),
             returncode=0,
             stdout=f"remote sampling copied to {local_output_path}\n",
             stderr="",
@@ -511,10 +536,11 @@ class RemoteHistoricalResearchClient:
                 f"{json.dumps(payload, indent=2, sort_keys=True)}\n",
                 encoding="utf-8",
             )
-            runner(self._ssh_argv(f"mkdir -p {shlex.quote(remote_dir)}"))
+            uploads: list[tuple[Path, str]] = []
             if strategy_payload is not None:
-                runner(self._scp_to_argv(strategy_path, remote_strategy_path))
-            runner(self._scp_to_argv(spec_path, remote_spec_path))
+                uploads.append((strategy_path, remote_strategy_path))
+            uploads.append((spec_path, remote_spec_path))
+            self._upload_remote_files(runner, [remote_dir], uploads)
 
             if prefetch:
                 runner(
@@ -645,24 +671,17 @@ class RemoteHistoricalResearchClient:
                 f"{json.dumps(payload, indent=2, sort_keys=True)}\n",
                 encoding="utf-8",
             )
-            runner(
-                self._ssh_argv(
-                    "mkdir -p "
-                    + " ".join(
-                        shlex.quote(path)
-                        for path in [
-                            remote_dir,
-                            *(
-                                _posix_join(remote_dir, case_dir)
-                                for case_dir in remote_case_dirs.values()
-                            ),
-                        ]
-                    )
-                )
+            self._upload_remote_files(
+                runner,
+                [
+                    remote_dir,
+                    *(
+                        _posix_join(remote_dir, case_dir)
+                        for case_dir in remote_case_dirs.values()
+                    ),
+                ],
+                [*strategy_uploads, (spec_path, remote_spec_path)],
             )
-            for local_strategy_path, remote_strategy_path in strategy_uploads:
-                runner(self._scp_to_argv(local_strategy_path, remote_strategy_path))
-            runner(self._scp_to_argv(spec_path, remote_spec_path))
 
             if prefetch:
                 runner(
@@ -779,10 +798,11 @@ class RemoteHistoricalResearchClient:
         )
         return prefix + " ".join(shlex.quote(str(arg)) for arg in args)
 
-    def _remote_signal_sampling_command(self, remote_spec_path: str) -> str:
+    def _remote_signal_sampling_command(self, remote_spec_path: str, remote_output_path: str | None = None) -> str:
+        suffix = f" --output-path {shlex.quote(remote_output_path)}" if remote_output_path is not None else ""
         return (
             f"MARKET_DATA_ROOT={shlex.quote(str(self.config.market_data_root))} "
-            f"{self.config.signal_sampling_command} --spec {shlex.quote(remote_spec_path)}"
+            f"{self.config.signal_sampling_command} --spec {shlex.quote(remote_spec_path)}{suffix}"
         )
 
     def _remote_simulation_command(
@@ -797,26 +817,20 @@ class RemoteHistoricalResearchClient:
             f"> {shlex.quote(remote_summary_path)}"
         )
 
+    def _raw_ssh_argv(self, command: str) -> list[str]:
+        return ssh_argv(self.config.ssh_target, command, ssh_args=self.config.ssh_args, ssh_port=self.config.ssh_port)
+
     def _ssh_argv(self, command: str) -> list[str]:
-        argv = ["ssh", *self.config.ssh_args]
-        if self.config.ssh_port != 22:
-            argv.extend(["-p", str(self.config.ssh_port)])
-        argv.extend([self.config.ssh_target, command])
-        return argv
+        return self._raw_ssh_argv(as_service_user(command, user=self.config.service_user))
+
+    def _upload_remote_files(self, runner: Runner, remote_dirs: Sequence[str], uploads: Sequence[tuple[Path, str]]) -> None:
+        staged_remote_upload(runner=runner, raw_ssh_argv=self._raw_ssh_argv, scp_to_argv=self._scp_to_argv, service_user=self.config.service_user, remote_dirs=remote_dirs, uploads=uploads)
 
     def _scp_to_argv(self, local_path: str | Path, remote_path: str) -> list[str]:
-        argv = ["scp", "-C", *self.config.ssh_args]
-        if self.config.ssh_port != 22:
-            argv.extend(["-P", str(self.config.ssh_port)])
-        argv.extend([str(local_path), f"{self.config.ssh_target}:{remote_path}"])
-        return argv
+        return scp_to_argv(local_path, self.config.ssh_target, remote_path, ssh_args=self.config.ssh_args, ssh_port=self.config.ssh_port)
 
     def _scp_from_argv(self, remote_path: str, local_path: str | Path) -> list[str]:
-        argv = ["scp", "-C", *self.config.ssh_args]
-        if self.config.ssh_port != 22:
-            argv.extend(["-P", str(self.config.ssh_port)])
-        argv.extend([f"{self.config.ssh_target}:{remote_path}", str(local_path)])
-        return argv
+        return scp_from_argv(self.config.ssh_target, remote_path, local_path, ssh_args=self.config.ssh_args, ssh_port=self.config.ssh_port)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1161,13 +1175,6 @@ def _posix_join(*parts: str) -> str:
         *(part.strip("/") for part in cleaned[1:] if part.strip("/")),
     )
 
-
-def _join_remote_commands(commands: Sequence[str]) -> str:
-    return " && ".join(f"({command})" for command in commands)
-
-
-def _join_remote_commands_in_dir(directory: str, commands: Sequence[str]) -> str:
-    return f"cd {shlex.quote(directory)} && {_join_remote_commands(commands)}"
 
 
 def _remote_tar_command(

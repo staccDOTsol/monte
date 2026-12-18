@@ -304,6 +304,19 @@ pub fn venue_capabilities(venue: &str) -> VenueCapabilities {
             fills_report_fees: false,
             ..NO_ADAPTER
         },
+        // Uniswap v3 and v4 on Monad trade through the owner-only
+        // `MonteClmmExecutor` contract: each order is assigned a `u64` cloid
+        // before sending, resting limit orders are single-sided concentrated-
+        // liquidity positions that must sit outside the current tick
+        // (`requires_post_only: true`), `replaceLimit` atomically burns and
+        // mints (reverting and keeping the parent if the new range crosses),
+        // swaps and burns report exact fees/rebates, and `cancelAll` cancels
+        // every active position on the pool in one transaction.
+        "UNIV3" | "UNIV4" => VenueCapabilities {
+            requires_post_only: true,
+            cancel_all: true,
+            ..NO_ADAPTER
+        },
         _ => NO_ADAPTER,
     }
 }
@@ -504,6 +517,26 @@ mod tests {
                 false,
                 false,
                 false,
+            ),
+            (
+                "UNIV3",
+                true,
+                ModifySupport::Supported,
+                true,
+                ModifyPipelining::None,
+                true,
+                true,
+                true,
+            ),
+            (
+                "UNIV4",
+                true,
+                ModifySupport::Supported,
+                true,
+                ModifyPipelining::None,
+                true,
+                true,
+                true,
             ),
         ];
         for (
