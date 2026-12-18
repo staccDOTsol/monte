@@ -168,6 +168,10 @@ Set up with a `research-host.json` in the host's folder
 - It can also run the hourly market stats job, with
   `"market_stats_job": true` in its host config, fetching each day from
   object storage.
+- Because a research host holds no trading keys and may have wider SSH access
+  than prod hosts, do not use it as the sole `--build-host-config` for
+  production `ship-release.py` runs; build on a production-tier builder (or in
+  place on a prod host), or rebuild independently and compare `SHA256SUMS`.
 
 ## A Host That Does Both
 
@@ -318,10 +322,14 @@ The usual path. The host replays with whatever its `target/release` holds.
    client.sample_signals(spec, output_path="target/samples/fit.csv")
    ```
 
-   The client SSHes in as the host config's `ssh_user`, fetches the
-   partitions the spec needs, runs the binary, and copies the output back.
+   The client SSHes in as the host config's `ssh_user` (or SSH's default user
+   when omitted), stages uploaded specs in an owner-only temporary directory,
+   runs every remote command as the service user (`sudo -u monte -H`) so root
+   never executes code or binaries from `/srv/monte`, fetches the partitions
+   the spec needs, runs the binary, and copies the output back.
    `run_simulation` and `run_simulation_batch` do the same for strategy
-   simulations.
+   simulations. Existing hosts that ran research jobs as root before this
+   change need a one-time `chown -R monte:monte /data/historical_outputs`.
 
 ### In your own checkout
 
@@ -349,7 +357,7 @@ control host that sends it. In your own checkout:
 | --- | --- | --- |
 | `MONTE_CARGO_PROFILE` | `release` for replays of real data; unset for tests | `SignalSampling.run`, `StrategySimulation` |
 | `MARKET_DATA_ROOT` | The colo's tree, such as `/data/market_data/fal`, or wherever you fetched it | `signal_sampling`, `strategy_simulation` |
-| `RCLONE_CONFIG` | `/etc/monte/rclone.conf` on a host, or your own copy | `historical_research.py prefetch`, rclone |
+| `RCLONE_CONFIG` | Your own copy (such as `$MONTE_CONTROL_REPO/deploy/rclone.conf`); `/etc/monte/rclone.conf` is `0600 monte:monte` for service jobs and `RemoteHistoricalResearchClient` | `historical_research.py prefetch`, rclone |
 | `PYTHONPATH` | `src` | Every Python entry point |
 | `SIGNAL_SAMPLING_ROOT` | A directory for outputs, if a spec has no `output_path` | `SignalSampling.run` |
 | `MONTE_CONTROL_REPO` | Your clone of the control repo, such as `~/git/monte-control` | `hosts.py`, `ship-release.py`, `services.py validate`, research scripts |

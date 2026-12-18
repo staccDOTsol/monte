@@ -21,6 +21,7 @@ changes the recorder.
 | [Hyperliquid](hyperliquid.md) | Hyperliquid | Levels | [Yes](../order-entry/hyperliquid.md) |
 | [Lighter](lighter.md) | Lighter | Levels | [Yes](../order-entry/lighter.md) |
 | [Uniswap v3 (UNIV3)](univ3.md) | Monad | Levels, drawn from each pool | No |
+| [Solana CPMM quote](solana-cpmm.md) | Solana | One level from a bonding-curve account | No |
 | [Uniswap v4 (UNIV4)](univ4.md) | Monad | Levels, drawn from each pool | No |
 | [Binance](binance.md) | Off-chain | Levels | [Yes](../order-entry/binance.md) |
 | [Bitget](bitget.md) | Off-chain | Levels | No |

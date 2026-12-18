@@ -141,11 +141,15 @@ def describe_type(idl_type: IdlType, idl: Mapping[str, Any] | None = None, depth
     if "array" in idl_type and isinstance(idl_type["array"], list):
         length = idl_type["array"][1]
         if isinstance(length, int) and not isinstance(length, bool):
+            if not 0 <= length <= 512:
+                # Too long to edit item by item. Clamping the length would
+                # accept a value with the wrong number of items.
+                return FieldModel(kind="raw", label=label)
             return FieldModel(
                 kind="array",
                 label=label,
                 inner=describe_type(idl_type["array"][0], idl, depth + 1),
-                length=min(length, 512),
+                length=length,
             )
     if "defined" in idl_type:
         defined = idl_type["defined"]

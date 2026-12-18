@@ -57,17 +57,22 @@ with `--ui-from-source`:
 ```sh
 ssh -N -L 4222:127.0.0.1:4222 prod
 
-cargo run -p monte-live-viewer --bin live_viewer -- \
-  --nats-url nats://127.0.0.1:4222 --ui-from-source --read-only
+NATS_URL=nats://dev-readonly:<password>@127.0.0.1:4222 \
+  cargo run -p monte-live-viewer --bin live_viewer -- \
+  --ui-from-source --read-only
 ```
 
 - `--ui-from-source` reads the page's files (`crates/live_viewer/src/ui/` and
   `apps/live-viewer/market-filters.*`) from the source tree the binary was
   built from on every page load, so a CSS, JavaScript, or HTML edit shows on
   the next browser refresh. Backend changes still need a rebuild.
-- Keep `--read-only` whenever the viewer reads a production NATS. Strategy
-  controls are sent over NATS to the running strategy processes; `--read-only` refuses them.
-  Other NATS clients can still request data through the same tunnel.
+- Use the subscribe-only `dev-readonly` NATS user (`--include-dev-readonly` in
+  `scripts/deployment/nats-auth.py`; credentials in
+  `/etc/monte/nats-dev-readonly.env` on the host) and keep `--read-only` on the
+  viewer. Even if another local process connects through the tunnel with that
+  URL, NATS denies all publishes (`publish: { deny: ">" }`). Pass `NATS_URL` via
+  the environment rather than `--nats-url` so the password does not appear in
+  `ps`.
 
 ## Private Vercel Frontend
 
@@ -91,8 +96,13 @@ MARKET_DATA_WITH_CREDENTIALS=true
 Hetzner viewer service:
 
 ```sh
-LIVE_VIEWER_ALLOWED_ORIGINS=https://viewer.example.com
+LIVE_VIEWER_ALLOWED_ORIGINS=https://viewer.example.com,https://md-api.example.com
 ```
+
+List the backend's public origin (`https://md-api.example.com`) as well when
+Cloudflare Tunnel forwards `Host: md-api.example.com`, or configure the tunnel
+to rewrite `Host` to `127.0.0.1:8787`; otherwise the `Host` allowlist rejects
+requests with `421`.
 
 Protect both hostnames with Cloudflare Access. CORS is only a browser
 boundary; Access is what blocks direct unauthenticated requests to the

@@ -26,6 +26,7 @@ import sys
 import tempfile
 from tempfile import TemporaryDirectory
 
+from monte._subprocess import with_cleanup as with_cleanup
 from . import cpu_isolation, recorded_instruments, segment_compaction
 from .cpu_weights import DROPIN_FILE_NAME, DROPINS
 from .market_stats_job import (
@@ -33,7 +34,7 @@ from .market_stats_job import (
     retire_market_stats_job_command,
     with_market_stats_job_mode,
 )
-from .services import DeploymentConfig, generate_deployment
+from .services import DeploymentConfig, WALLET_LOCK_TMPFILES_NAME, generate_deployment
 
 REMOTE_STAGING_PARENT = "/tmp"
 STAGING_PREFIX = "monte-deploy-"
@@ -146,10 +147,6 @@ def check_commit_command(repo_path: str, commit: str) -> str:
         "exit 1; fi"
     )
 
-
-def with_cleanup(command: str, cleanup: str) -> str:
-    """Run `cleanup` whether or not `command` succeeds, keeping its status."""
-    return f"({command}); status=$?; {cleanup}; exit $status"
 
 
 @dataclass(frozen=True)
@@ -275,9 +272,13 @@ def install_services_commands(
             else []
         ),
         (
-            f"test -f {shlex.quote(services_config.env_file)} || "
-            f"{become}install -m 0640 -o root -g {shlex.quote(services_config.group)} "
+            f"{become}test -f {shlex.quote(services_config.env_file)} || "
+            f"{become}install -m 0600 -o root -g root "
             f"{bundle_dir}/etc/monte.env.example {shlex.quote(services_config.env_file)}"
+        ),
+        (
+            f"{become}chown root:root {shlex.quote(services_config.env_file)} && "
+            f"{become}chmod 0600 {shlex.quote(services_config.env_file)}"
         ),
         env_file_roots_check(services_config, become),
         *(
@@ -298,6 +299,9 @@ def install_services_commands(
         ),
         # Which CPUs the slices and any busy-polling strategies run on.
         *cpu_isolation.install_commands(services_config, become, bundle_dir),
+        f"{become}install -D -m 0644 {bundle_dir}/etc/tmpfiles.d/{WALLET_LOCK_TMPFILES_NAME} "
+        f"/etc/tmpfiles.d/{WALLET_LOCK_TMPFILES_NAME}",
+        f"{become}systemd-tmpfiles --create /etc/tmpfiles.d/{WALLET_LOCK_TMPFILES_NAME}",
         f"{become}systemctl daemon-reload",
         f"{become}systemctl enable --now monte-spool-ingest.timer",
         f"{become}systemctl enable --now monte-catalog-upload.timer",

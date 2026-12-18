@@ -9,11 +9,13 @@
 //!    open order until all are settled.
 //! 5. Confirm the account's position (perps) or base balance (spot) matches
 //!    what the counted fills add up to; any mismatch is fatal.
+//! 6. Re-arm OKX's `cancel-all-after` dead-man switch before resuming trading.
 
-use super::{Session, VENUE, open_session};
+use super::{DEAD_MAN_SWITCH_TIMEOUT_SECS, Session, VENUE, open_session};
 use crate::live_session::{
-    SessionEnd, disconnected, drain_commands_during_recovery, fatal as session_fatal,
-    position_confirmed, read_frame, reject_command_during_recovery, retry_until,
+    SessionEnd, balance_confirmed, disconnected, drain_commands_during_recovery,
+    fatal as session_fatal, position_confirmed, read_frame, reject_command_during_recovery,
+    retry_until_or_shutdown,
 };
 use crate::okx::MarketKind;
 use crate::worker::now_timestamp_ns;
@@ -42,19 +44,19 @@ impl Session {
 
         // Reconnect while rejecting any strategy commands that arrive in the
         // meantime (and timing each rejected command locally).
-        let socket = tokio::select! {
-            result = retry_until(reconnect_deadline, "OKX reconnect", || async {
-                open_session(&url, &creds, kind, &inst_id).await
-            }) => match result {
-                Ok(socket) => socket,
-                Err(error) => {
-                    return Err(session_fatal(ExecutionError::new(format!(
-                        "OKX reconnect failed: {error}"
-                    ))));
-                }
-            },
-            end = self.reject_commands_until_closed() => return Err(end),
-        };
+        let socket = retry_until_or_shutdown(
+            reconnect_deadline,
+            "OKX reconnect",
+            &mut self.commands,
+            &self.output,
+            VENUE,
+            || async { open_session(&url, &creds, kind, &inst_id).await },
+        )
+        .await
+        .ok_or(SessionEnd::Shutdown)?
+        .map_err(|error| {
+            session_fatal(ExecutionError::new(format!("OKX reconnect failed: {error}")))
+        })?;
         self.socket = socket;
         self.last_frame = Instant::now();
 
@@ -64,15 +66,22 @@ impl Session {
         self.settle_open_orders(&inst_id, settle_deadline).await?;
         self.confirm_account_state(settle_deadline).await?;
 
+        self.drain_dead_man_refresh().await;
+        if let Err(error) = self
+            .rest
+            .cancel_all_after(DEAD_MAN_SWITCH_TIMEOUT_SECS)
+            .await
+        {
+            return Err(SessionEnd::Fatal {
+                error: ExecutionError::new(format!(
+                    "OKX could not re-arm dead-man switch after recovery: {error}"
+                )),
+                connected: true,
+            });
+        }
+
         eprintln!("{VENUE} recovered");
         Ok(())
-    }
-
-    async fn reject_commands_until_closed(&mut self) -> SessionEnd {
-        while let Some(command) = self.commands.recv().await {
-            self.reject_during_recovery(command);
-        }
-        SessionEnd::Shutdown
     }
 
     fn reject_ready_commands(&mut self) -> Result<(), SessionEnd> {
@@ -252,30 +261,14 @@ impl Session {
                     self.reject_ready_commands()?;
                     let read = self.rest.base_balance(&base).await;
                     let past_deadline = Instant::now() >= deadline;
-                    match read {
-                        Ok(actual) if (actual - expected).abs() <= tol => {
-                            return Ok(());
-                        }
-                        Ok(actual) if past_deadline => {
-                            return Err(SessionEnd::Fatal {
-                                error: ExecutionError::new(format!(
-                                    "OKX {base} balance is {actual}, but fills add up to {expected}"
-                                )),
-                                connected: true,
-                            });
-                        }
-                        Err(error) if past_deadline => {
-                            return Err(SessionEnd::Fatal {
-                                error: ExecutionError::new(format!(
-                                    "cannot confirm OKX {base} balance: {error}"
-                                )),
-                                connected: true,
-                            });
-                        }
-                        Ok(_) => self.wait_poll().await?,
+                    match balance_confirmed(VENUE, &base, read, expected, tol, past_deadline) {
+                        Ok(true) => return Ok(()),
+                        Ok(false) => self.wait_poll().await?,
                         Err(error) => {
-                            eprintln!("OKX balance read failed: {error}");
-                            self.wait_poll().await?;
+                            return Err(SessionEnd::Fatal {
+                                error,
+                                connected: true,
+                            });
                         }
                     }
                 }

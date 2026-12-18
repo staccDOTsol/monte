@@ -11,10 +11,18 @@
 
 use crate::{
     binance, bitget, bybit, cdc, coinbase, crystal, gate, hellotrade, hyperliquid, kraken, kucoin,
-    kuru,
-    kuru2, lighter, okx, perpl,
+    kuru, kuru2, lighter, okx, perpl, univ3, univ4,
 };
 use monte_execution::FeeBps;
+
+/// Lighter's default fees by account tier
+/// (`docs.lighter.xyz/developers/reference/account-types`, 2026-12):
+/// - Premium (no LIT staked): 0.4 bps maker / 2.8 bps taker.
+/// - Standard: 0 / 0 bps.
+/// - Plus: 1.5 / 1.5 bps (0.015%).
+pub const LIGHTER_PREMIUM_FEE_BPS: FeeBps = FeeBps::from_const_bps(0.4, 2.8);
+pub const LIGHTER_STANDARD_FEE_BPS: FeeBps = FeeBps::from_const_bps(0.0, 0.0);
+pub const LIGHTER_PLUS_FEE_BPS: FeeBps = FeeBps::from_const_bps(1.5, 1.5);
 
 const fn bps(maker: f64, taker: f64) -> Option<FeeBps> {
     Some(FeeBps::from_const_bps(maker, taker))
@@ -57,11 +65,9 @@ pub fn default_fee_bps(instrument: &str) -> Option<FeeBps> {
         // (blog.kraken.com/product/pro/new-kraken-pro-fee-tiers).
         kraken::VENUE => bps(40.0, 80.0),
         hyperliquid::VENUE => hyperliquid_fees(symbol, perp),
-        // A Premium account with no LIT staked, the tier we trade on: a
-        // Standard account pays nothing but waits 300 ms on every cancel and
-        // takes 60 requests a minute. 2026-11.
-        // https://docs.lighter.xyz/trading/trading-fees
-        lighter::VENUE => bps(0.4, 2.8),
+        // Default to Premium (no LIT staked); Standard and Plus are selected
+        // via simulator `account_type` (see LIGHTER_*_FEE_BPS above).
+        lighter::VENUE => Some(LIGHTER_PREMIUM_FEE_BPS),
         // Tier 0 (docs.kuru.io/matching-engine/fees), 2026-11. A market may
         // cap fees lower; the account's tier sets them under the cap.
         kuru::definition::CURRENT_VENUE | kuru2::definition::VENUE => bps(1.0, 2.0),
@@ -75,8 +81,23 @@ pub fn default_fee_bps(instrument: &str) -> Option<FeeBps> {
         // Tier 0, charged on every fill at execution; higher tiers are
         // rebated the next day.
         hellotrade::market::VENUE => bps(0.0, 2.0),
+        // Uniswap v3 and v4 pools encode their LP fee in pips as the symbol
+        // suffix (`<chain>.<BASE><QUOTE>_<pips>`). Swappers pay the fee; LPs
+        // earn it as a negative maker fee (rebate), before any protocol cut.
+        univ3::definition::VENUE | univ4::definition::VENUE => clmm_pool_fees(symbol),
         _ => None,
     }
+}
+
+/// Parse the `_<pips>` suffix from a UNIV3/UNIV4 symbol (`143.MONUSDC_500`).
+fn clmm_pool_fees(symbol: &str) -> Option<FeeBps> {
+    let (_, pips_str) = symbol.rsplit_once('_')?;
+    let pips: u32 = pips_str.parse().ok()?;
+    if pips >= univ4::PIPS_DENOMINATOR {
+        return None;
+    }
+    let fee_bps = f64::from(pips) / 100.0;
+    FeeBps::new(-fee_bps, fee_bps).ok()
 }
 
 /// Tier 0 (hyperliquid.gitbook.io/hyperliquid-docs/trading/fees), 2026-11.
@@ -131,6 +152,8 @@ mod tests {
             ("CRYSTAL.MONUSDC", (-0.5, 3.5)),
             ("PERPL.MONAUSDP", (0.45, 3.45)),
             ("HELLOTRADE.BTCUSDCP", (0.0, 2.0)),
+            ("UNIV3.143.MONUSDC_3000", (-30.0, 30.0)),
+            ("UNIV4.143.MONUSDC_500", (-5.0, 5.0)),
         ] {
             assert_eq!(fees(instrument), Some(expected), "{instrument}");
         }
@@ -145,7 +168,12 @@ mod tests {
 
     #[test]
     fn non_trading_and_unknown_venues_have_no_default() {
-        for instrument in ["DB.EQUSM.AAPL", "NOWHERE.BTCUSD", "BTCUSD"] {
+        for instrument in [
+            "DB.EQUSM.AAPL",
+            "NOWHERE.BTCUSD",
+            "BTCUSD",
+            "UNIV3.143.MONUSDC_10000",
+        ] {
             assert_eq!(fees(instrument), None, "{instrument}");
         }
     }
