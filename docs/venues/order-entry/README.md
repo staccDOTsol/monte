@@ -29,6 +29,12 @@ adapter.
 | [Uniswap v3 (UNIV3)](univ3.md) | Monad | Spot (CLMM) |
 | [Uniswap v4 (UNIV4)](univ4.md) | Monad | Spot (CLMM) |
 
+Solana flash execution is not a row in this table. It has no recording and no
+measured queue model, so it is not a `SourceExchange`. Submits for `KAMINO`,
+`ORCA`, `RAYDIUM`, and `METEORA` go through `SolanaFlashVenue` in
+`crates/execution/src/solana.rs`, which implements `ExecutionVenue` and
+compiles one unsigned transaction v1. See [Solana flash loop](../../solana/flash-loop.md).
+
 ## Comparison
 
 |  | Kuru2 | Perpl | HelloTrade | Crystal | Hyperliquid | Lighter | Kraken | OKX | Binance | Bybit | Coinbase | Univ3 / Univ4 |

@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 monte-actors.workspace = true
 monte-core.workspace = true
+monte-solana.workspace = true
 libc.workspace = true
 serde.workspace = true
 
