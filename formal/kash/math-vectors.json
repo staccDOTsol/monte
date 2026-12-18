@@ -1,0 +1,1460 @@
+{
+  "schema_version": "1.0.0",
+  "source": "@kashdao/protocol-sdk@0.4.2 pythag-math/kash-curve.ts + KashLongtail Lean 4 formalization",
+  "constants": {
+    "WAD": "1000000000000000000",
+    "BPS": "10000",
+    "USDC_TO_WAD": "1000000000000",
+    "MIN_SEED_USDC": "20000000",
+    "PROTOCOL_FEE_BPS": "100",
+    "SELL_FEE_BPS": "50",
+    "MAX_OUTCOMES": 100
+  },
+  "genesis": [
+    {
+      "id": "gen_2_min_seed",
+      "input": {
+        "n": 2,
+        "raw_seed_usdc": "20000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50
+      },
+      "output": {
+        "n": 2,
+        "supplies_wad": [
+          "20000000000000000000",
+          "20000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "20000000000000000000",
+        "aggregate": "400000000000000000000000000000000000000",
+        "norm": "20000000000000000000",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "20000000",
+        "fees_usdc": "0",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "capital_shares_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "single_winner_payout_per_wad": [
+          "1000000000000000000",
+          "1000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "1000000000000000000",
+        "kset_min_resolved_payout_per_wad": "1000000000000000000"
+      }
+    },
+    {
+      "id": "gen_2_10k",
+      "input": {
+        "n": 2,
+        "raw_seed_usdc": "10000000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50
+      },
+      "output": {
+        "n": 2,
+        "supplies_wad": [
+          "10000000000000000000000",
+          "10000000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "10000000000000000000000",
+        "aggregate": "100000000000000000000000000000000000000000000",
+        "norm": "10000000000000000000000",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "10000000000",
+        "fees_usdc": "0",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "capital_shares_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "single_winner_payout_per_wad": [
+          "1000000000000000000",
+          "1000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "1000000000000000000",
+        "kset_min_resolved_payout_per_wad": "1000000000000000000"
+      }
+    },
+    {
+      "id": "gen_3_100_odd_weight",
+      "input": {
+        "n": 3,
+        "raw_seed_usdc": "100000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50
+      },
+      "output": {
+        "n": 3,
+        "supplies_wad": [
+          "100000000000000000000",
+          "100000000000000000000",
+          "100000000000000000000"
+        ],
+        "weights_wad": [
+          "333333333333333333",
+          "333333333333333333",
+          "333333333333333334"
+        ],
+        "reserve_wad": "100000000000000000000",
+        "aggregate": "10000000000000000000000000000000000000000",
+        "norm": "100000000000000000000",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "100000000",
+        "fees_usdc": "0",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "333333333333333333",
+          "333333333333333333",
+          "333333333333333334"
+        ],
+        "capital_shares_wad": [
+          "333333333333333333",
+          "333333333333333333",
+          "333333333333333334"
+        ],
+        "single_winner_payout_per_wad": [
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "577350269189625764",
+        "kset_floor_from_lambda_per_wad": "577350269189625764",
+        "kset_cancel_payout_per_wad": "1000000000000000000",
+        "kset_min_resolved_payout_per_wad": "1000000000000000000"
+      }
+    },
+    {
+      "id": "gen_7_500_odd_weight",
+      "input": {
+        "n": 7,
+        "raw_seed_usdc": "500000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50
+      },
+      "output": {
+        "n": 7,
+        "supplies_wad": [
+          "500000000000000000000",
+          "500000000000000000000",
+          "500000000000000000000",
+          "500000000000000000000",
+          "500000000000000000000",
+          "500000000000000000000",
+          "500000000000000000000"
+        ],
+        "weights_wad": [
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142858"
+        ],
+        "reserve_wad": "500000000000000000000",
+        "aggregate": "250000000000000000000000000000000000000000",
+        "norm": "500000000000000000000",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "500000000",
+        "fees_usdc": "0",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142858"
+        ],
+        "capital_shares_wad": [
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142857",
+          "142857142857142858"
+        ],
+        "single_winner_payout_per_wad": [
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "377964473009227227",
+        "kset_floor_from_lambda_per_wad": "377964473009227227",
+        "kset_cancel_payout_per_wad": "1000000000000000000",
+        "kset_min_resolved_payout_per_wad": "1000000000000000000"
+      }
+    },
+    {
+      "id": "gen_10_1k",
+      "input": {
+        "n": 10,
+        "raw_seed_usdc": "1000000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50
+      },
+      "output": {
+        "n": 10,
+        "supplies_wad": [
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000",
+          "1000000000000000000000"
+        ],
+        "weights_wad": [
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000"
+        ],
+        "reserve_wad": "1000000000000000000000",
+        "aggregate": "1000000000000000000000000000000000000000000",
+        "norm": "1000000000000000000000",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "1000000000",
+        "fees_usdc": "0",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000"
+        ],
+        "capital_shares_wad": [
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000",
+          "100000000000000000"
+        ],
+        "single_winner_payout_per_wad": [
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000",
+          "1000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "316227766016837933",
+        "kset_floor_from_lambda_per_wad": "316227766016837933",
+        "kset_cancel_payout_per_wad": "1000000000000000000",
+        "kset_min_resolved_payout_per_wad": "1000000000000000000"
+      }
+    }
+  ],
+  "buy_sell_sequences": [
+    {
+      "id": "binary_100_mixed_sequence",
+      "initial_n": 2,
+      "initial_seed_usdc": "100000000",
+      "fee_bps": 100,
+      "sell_fee_bps": 50,
+      "steps": [
+        {
+          "action": "buy",
+          "outcome": 0,
+          "gross_usdc": "50000000",
+          "protocol_fee_usdc": "500000",
+          "net_input_wad": "49500000000000000000",
+          "quote": {
+            "quote_aggregate": "22350250000000000000000000000000000000000",
+            "discriminant": "34700500000000000000000000000000000000000",
+            "tokens_wad": "86280702167454801549"
+          },
+          "state_after": {
+            "n": 2,
+            "supplies_wad": [
+              "186280702167454801549",
+              "100000000000000000000"
+            ],
+            "weights_wad": [
+              "500000000000000000",
+              "500000000000000000"
+            ],
+            "reserve_wad": "149500000000000000000",
+            "aggregate": "22350249999999999999838962678907486399700",
+            "norm": "149499999999999999999",
+            "lambda_wad": "1000000000000000000",
+            "balance_usdc": "150000000",
+            "fees_usdc": "500000",
+            "fee_bps": 100,
+            "sell_fee_bps": 50,
+            "marginal_prices_wad": [
+              "623012381830952513",
+              "334448160535117056"
+            ],
+            "capital_shares_wad": [
+              "776288855829353140",
+              "223711144170646860"
+            ],
+            "single_winner_payout_per_wad": [
+              "802552267951023553",
+              "1495000000000000000"
+            ],
+            "kset_floor_exact_lower_per_wad": "707106781186547524",
+            "kset_floor_from_lambda_per_wad": "707106781186547524",
+            "kset_cancel_payout_per_wad": "957460542366069569",
+            "kset_min_resolved_payout_per_wad": "802552267951023553"
+          }
+        },
+        {
+          "action": "buy",
+          "outcome": 1,
+          "gross_usdc": "25000000",
+          "protocol_fee_usdc": "250000",
+          "net_input_wad": "24750000000000000000",
+          "quote": {
+            "quote_aggregate": "30363062499999999999781229013314635911096",
+            "discriminant": "26025624999999999999884532668814299022792",
+            "tokens_wad": "61324595149034854163"
+          },
+          "state_after": {
+            "n": 2,
+            "supplies_wad": [
+              "186280702167454801549",
+              "161324595149034854163"
+            ],
+            "weights_wad": [
+              "500000000000000000",
+              "500000000000000000"
+            ],
+            "reserve_wad": "174250000000000000000",
+            "aggregate": "30363062499999999999674695541600825614984",
+            "norm": "174249999999999999999",
+            "lambda_wad": "1000000000000000000",
+            "balance_usdc": "175000000",
+            "fees_usdc": "750000",
+            "fee_bps": 100,
+            "sell_fee_bps": 50,
+            "marginal_prices_wad": [
+              "534521383550802873",
+              "462911320370257831"
+            ],
+            "capital_shares_wad": [
+              "571426218946129035",
+              "428573781053870965"
+            ],
+            "single_winner_payout_per_wad": [
+              "935416272177029125",
+              "1080120485280154591"
+            ],
+            "kset_floor_exact_lower_per_wad": "707106781186547524",
+            "kset_floor_from_lambda_per_wad": "707106781186547524",
+            "kset_cancel_payout_per_wad": "997432703921060704",
+            "kset_min_resolved_payout_per_wad": "935416272177029125"
+          }
+        },
+        {
+          "action": "sell",
+          "outcome": 0,
+          "tokens_wad": "10000000000000000000",
+          "quote": {
+            "quote_aggregate": "28550255478325451984184695541600825614984",
+            "release_wad": "5281791515902459740",
+            "net_wad": "5255382558322947442",
+            "gross_usdc": "5255382",
+            "protocol_fee_usdc": "52553",
+            "net_usdc": "5202829"
+          },
+          "state_after": {
+            "n": 2,
+            "supplies_wad": [
+              "176280702167454801549",
+              "161324595149034854163"
+            ],
+            "weights_wad": [
+              "500000000000000000",
+              "500000000000000000"
+            ],
+            "reserve_wad": "168994618000000000000",
+            "aggregate": "28550255478325451984184695541600825614984",
+            "norm": "168968208484097540259",
+            "lambda_wad": "1000156298727076491",
+            "balance_usdc": "169797171",
+            "fees_usdc": "802553",
+            "fee_bps": 100,
+            "sell_fee_bps": 50,
+            "marginal_prices_wad": [
+              "521720198724261770",
+              "477456118596085582"
+            ],
+            "capital_shares_wad": [
+              "544213798371122812",
+              "455786201628877188"
+            ],
+            "single_winner_payout_per_wad": [
+              "958667715309339351",
+              "1047544039046739444"
+            ],
+            "kset_floor_exact_lower_per_wad": "707217301076354137",
+            "kset_floor_from_lambda_per_wad": "707217301076354136",
+            "kset_cancel_payout_per_wad": "999176317320347352",
+            "kset_min_resolved_payout_per_wad": "958667715309339351"
+          }
+        },
+        {
+          "action": "buy",
+          "outcome": 0,
+          "gross_usdc": "200000000",
+          "protocol_fee_usdc": "2000000",
+          "net_input_wad": "198000000000000000000",
+          "quote": {
+            "quote_aggregate": "134642957306060289354180175267101454791916",
+            "discriminant": "243260289612120578708688884808816231153265",
+            "tokens_wad": "316933540948171958336"
+          },
+          "state_after": {
+            "n": 2,
+            "supplies_wad": [
+              "493214243115626759885",
+              "161324595149034854163"
+            ],
+            "weights_wad": [
+              "500000000000000000",
+              "500000000000000000"
+            ],
+            "reserve_wad": "366994618000000000000",
+            "aggregate": "134642957306060289353743548718445061821896",
+            "norm": "366937266172380329072",
+            "lambda_wad": "1000156298727076491",
+            "balance_usdc": "369797171",
+            "fees_usdc": "2802553",
+            "fee_bps": 100,
+            "sell_fee_bps": 50,
+            "marginal_prices_wad": [
+              "672173934552429187",
+              "219860211611899385"
+            ],
+            "capital_shares_wad": [
+              "903353188608147927",
+              "96646811391852073"
+            ],
+            "single_winner_payout_per_wad": [
+              "744087631536552276",
+              "2274883241832797459"
+            ],
+            "kset_floor_exact_lower_per_wad": "707217301076354137",
+            "kset_floor_from_lambda_per_wad": "707217301076354136",
+            "kset_cancel_payout_per_wad": "892034146164328572",
+            "kset_min_resolved_payout_per_wad": "744087631536552276"
+          }
+        },
+        {
+          "action": "sell",
+          "outcome": 1,
+          "tokens_wad": "5000000000000000000",
+          "quote": {
+            "quote_aggregate": "133848834330315115082928548718445061821896",
+            "release_wad": "1083866033075167372",
+            "net_wad": "1078446702909791536",
+            "gross_usdc": "1078446",
+            "protocol_fee_usdc": "10784",
+            "net_usdc": "1067662"
+          },
+          "state_after": {
+            "n": 2,
+            "supplies_wad": [
+              "493214243115626759885",
+              "156324595149034854163"
+            ],
+            "weights_wad": [
+              "500000000000000000",
+              "500000000000000000"
+            ],
+            "reserve_wad": "365916172000000000000",
+            "aggregate": "133848834330315115082928548718445061821896",
+            "norm": "365853569519712510735",
+            "lambda_wad": "1000171113487753236",
+            "balance_usdc": "368729509",
+            "fees_usdc": "2813337",
+            "fee_bps": 100,
+            "sell_fee_bps": 50,
+            "marginal_prices_wad": [
+              "674174970292857132",
+              "213680222665297886"
+            ],
+            "capital_shares_wad": [
+              "908712768509427036",
+              "91287231490572964"
+            ],
+            "single_winner_payout_per_wad": [
+              "741901064512073273",
+              "2340746007697299712"
+            ],
+            "kset_floor_exact_lower_per_wad": "707227776694090319",
+            "kset_floor_from_lambda_per_wad": "707227776694090318",
+            "kset_cancel_payout_per_wad": "887855192958155018",
+            "kset_min_resolved_payout_per_wad": "741901064512073273"
+          }
+        }
+      ]
+    }
+  ],
+  "extreme_skew": [
+    {
+      "id": "skew_10x",
+      "seed_usdc": "20000000",
+      "buy_outcome_0_usdc": "1000000000",
+      "tokens_0_minted_wad": "1408215669988254960120",
+      "state": {
+        "n": 2,
+        "supplies_wad": [
+          "1428215669988254960120",
+          "20000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "1010000000000000000000",
+        "aggregate": "1020099999999999999998678053380891395207200",
+        "norm": "1009999999999999999999",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "1020000000",
+        "fees_usdc": "10000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "707037460390225227",
+          "9900990099009900"
+        ],
+        "capital_shares_wad": [
+          "999803940790118616",
+          "196059209881384"
+        ],
+        "single_winner_payout_per_wad": [
+          "707176108779359500",
+          "50500000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "716938450489235127",
+        "kset_min_resolved_payout_per_wad": "707176108779359500"
+      },
+      "skew_ratio_s0_over_s1_wad": "71410783499412748006",
+      "kset_marginal_cost_per_wad": "716938450489235127",
+      "kset_cost_minus_floor_wad": "9831669302687603",
+      "favorite_win_payout_per_wad": "707176108779359500",
+      "underdog_win_payout_per_wad": "50500000000000000000"
+    },
+    {
+      "id": "skew_100x",
+      "seed_usdc": "20000000",
+      "buy_outcome_0_usdc": "10000000000",
+      "tokens_0_minted_wad": "14008984282548754783888",
+      "state": {
+        "n": 2,
+        "supplies_wad": [
+          "14028984282548754783888",
+          "20000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "9920000000000000000000",
+        "aggregate": "98406399999999999999987624754835982792198272",
+        "norm": "9919999999999999999999",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "10020000000",
+        "fees_usdc": "100000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "707106062628465462",
+          "1008064516129032"
+        ],
+        "capital_shares_wad": [
+          "999997967611862644",
+          "2032388137356"
+        ],
+        "single_winner_payout_per_wad": [
+          "707107499745359781",
+          "496000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "708114127144594494",
+        "kset_min_resolved_payout_per_wad": "707107499745359781"
+      },
+      "skew_ratio_s0_over_s1_wad": "701449214127437739194",
+      "kset_marginal_cost_per_wad": "708114127144594494",
+      "kset_cost_minus_floor_wad": "1007345958046970",
+      "favorite_win_payout_per_wad": "707107499745359781",
+      "underdog_win_payout_per_wad": "496000000000000000000"
+    },
+    {
+      "id": "skew_1000x",
+      "seed_usdc": "20000000",
+      "buy_outcome_0_usdc": "100000000000",
+      "tokens_0_minted_wad": "140015425517973843874516",
+      "state": {
+        "n": 2,
+        "supplies_wad": [
+          "140035425517973843874516",
+          "20000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "99020000000000000000000",
+        "aggregate": "9804960399999999999999946198370738167377117128",
+        "norm": "99019999999999999999999",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "100020000000",
+        "fees_usdc": "1000000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "707106773974822479",
+          "100989699050696"
+        ],
+        "capital_shares_wad": [
+          "999999979602161372",
+          "20397838628"
+        ],
+        "single_winner_payout_per_wad": [
+          "707106788398272642",
+          "4951000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "707207763673873175",
+        "kset_min_resolved_payout_per_wad": "707106788398272642"
+      },
+      "skew_ratio_s0_over_s1_wad": "7001771275898692193725",
+      "kset_marginal_cost_per_wad": "707207763673873175",
+      "kset_cost_minus_floor_wad": "100982487325651",
+      "favorite_win_payout_per_wad": "707106788398272642",
+      "underdog_win_payout_per_wad": "4951000000000000000000"
+    },
+    {
+      "id": "skew_10000x",
+      "seed_usdc": "20000000",
+      "buy_outcome_0_usdc": "1000000000000",
+      "tokens_0_minted_wad": "1400079710877764591219552",
+      "state": {
+        "n": 2,
+        "supplies_wad": [
+          "1400099710877764591219552",
+          "20000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "990020000000000000000000",
+        "aggregate": "980139600399999999999998640329333612007333540352",
+        "norm": "990019999999999999999999",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "1000020000000",
+        "fees_usdc": "10000000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "707106781114404048",
+          "10100806044322"
+        ],
+        "capital_shares_wad": [
+          "999999999795947435",
+          "204052565"
+        ],
+        "single_winner_payout_per_wad": [
+          "707106781258691000",
+          "49501000000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "707116881920448370",
+        "kset_min_resolved_payout_per_wad": "707106781258691000"
+      },
+      "skew_ratio_s0_over_s1_wad": "70004985543888229560977",
+      "kset_marginal_cost_per_wad": "707116881920448370",
+      "kset_cost_minus_floor_wad": "10100733900846",
+      "favorite_win_payout_per_wad": "707106781258691000",
+      "underdog_win_payout_per_wad": "49501000000000000000000"
+    }
+  ],
+  "max_outcomes_100": {
+    "id": "max_outcomes_100_full",
+    "n": 100,
+    "initial_seed_usdc": "100000000",
+    "weight_0_wad": "10000000000000000",
+    "weight_99_wad": "10000000000000000",
+    "genesis_aggregate": "10000000000000000000000000000000000000000",
+    "genesis_lambda_wad": "1000000000000000000",
+    "genesis_kset_floor_per_wad": "100000000000000000",
+    "after_buy_0_500usdc_tokens_wad": "5766216838815285389160",
+    "after_buy_99_250usdc_tokens_wad": "5865578345810236695863",
+    "after_sell_0_50tok_net_usdc": "3421827",
+    "final_reserve_wad": "839043610000000000000",
+    "final_aggregate": "703965033161184714610660508947307642068203",
+    "final_lambda_wad": "1000020701325771741",
+    "final_supply_0_wad": "5816216838815285389160",
+    "final_supply_1_wad": "100000000000000000000",
+    "final_supply_99_wad": "5965578345810236695863",
+    "final_marginal_price_0_wad": "69322471189630705",
+    "final_marginal_price_1_wad": "1191882509039176",
+    "final_marginal_price_99_wad": "71102684866740856",
+    "capital_share_0_wad": "480540605322550039",
+    "capital_share_1_wad": "142052510123898",
+    "capital_share_99_wad": "505538248685307957",
+    "capital_shares_sum_wad": "1000000000000000000",
+    "kset_floor_1_winner_per_wad": "100002070132577174",
+    "kset_cancel_payout_per_wad": "257229641942210809",
+    "kset_floor_5_winners_per_wad": "223611426707143967",
+    "multi_winner_5_sum_supply_wad": "12081795184625522085023",
+    "multi_winner_5_kset_payout_per_wad": "347234660569196837"
+  },
+  "sell_fee_lambda_drift": [
+    {
+      "id": "lambda_drift_sellfee_50bps",
+      "seed_usdc": "1000000000",
+      "fee_bps": 100,
+      "sell_fee_bps": 50,
+      "rounds": [
+        {
+          "round": 1,
+          "lambda_before_wad": "1000000000000000000",
+          "bought_tokens_wad": "862807021674548015498",
+          "lambda_after_buy_wad": "1000000000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "492525000000000000000",
+          "sell_net_usdc": "487599750",
+          "lambda_after_sell_wad": "1002475000000000000",
+          "lambda_gain_wad": "2475000000000000",
+          "reserve_after_wad": "1002475000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 2,
+          "lambda_before_wad": "1002475000000000000",
+          "bought_tokens_wad": "860845191641102418976",
+          "lambda_after_buy_wad": "1002475000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "492525000000000000000",
+          "sell_net_usdc": "487599750",
+          "lambda_after_sell_wad": "1004950000000000000",
+          "lambda_gain_wad": "2475000000000000",
+          "reserve_after_wad": "1004950000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 3,
+          "lambda_before_wad": "1004950000000000000",
+          "bought_tokens_wad": "858892564687135736762",
+          "lambda_after_buy_wad": "1004950000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "492525000000000000000",
+          "sell_net_usdc": "487599750",
+          "lambda_after_sell_wad": "1007425000000000000",
+          "lambda_gain_wad": "2475000000000000",
+          "reserve_after_wad": "1007425000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 4,
+          "lambda_before_wad": "1007425000000000000",
+          "bought_tokens_wad": "856949074929144476371",
+          "lambda_after_buy_wad": "1007425000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "492525000000000000000",
+          "sell_net_usdc": "487599750",
+          "lambda_after_sell_wad": "1009900000000000000",
+          "lambda_gain_wad": "2475000000000000",
+          "reserve_after_wad": "1009900000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 5,
+          "lambda_before_wad": "1009900000000000000",
+          "bought_tokens_wad": "855014657118188008138",
+          "lambda_after_buy_wad": "1009900000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "492525000000000000000",
+          "sell_net_usdc": "487599750",
+          "lambda_after_sell_wad": "1012375000000000000",
+          "lambda_gain_wad": "2475000000000000",
+          "reserve_after_wad": "1012375000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "id": "lambda_drift_sellfee_150bps",
+      "seed_usdc": "1000000000",
+      "fee_bps": 100,
+      "sell_fee_bps": 150,
+      "rounds": [
+        {
+          "round": 1,
+          "lambda_before_wad": "1000000000000000000",
+          "bought_tokens_wad": "862807021674548015498",
+          "lambda_after_buy_wad": "1000000000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "487575000000000000000",
+          "sell_net_usdc": "482699250",
+          "lambda_after_sell_wad": "1007425000000000000",
+          "lambda_gain_wad": "7425000000000000",
+          "reserve_after_wad": "1007425000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 2,
+          "lambda_before_wad": "1007425000000000000",
+          "bought_tokens_wad": "856949074929144476371",
+          "lambda_after_buy_wad": "1007425000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "487575000000000000000",
+          "sell_net_usdc": "482699250",
+          "lambda_after_sell_wad": "1014850000000000000",
+          "lambda_gain_wad": "7425000000000000",
+          "reserve_after_wad": "1014850000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 3,
+          "lambda_before_wad": "1014850000000000000",
+          "bought_tokens_wad": "851172779468506651573",
+          "lambda_after_buy_wad": "1014850000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "487575000000000000000",
+          "sell_net_usdc": "482699250",
+          "lambda_after_sell_wad": "1022275000000000000",
+          "lambda_gain_wad": "7425000000000000",
+          "reserve_after_wad": "1022275000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 4,
+          "lambda_before_wad": "1022275000000000000",
+          "bought_tokens_wad": "845476407017946489967",
+          "lambda_after_buy_wad": "1022275000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "487575000000000000000",
+          "sell_net_usdc": "482699250",
+          "lambda_after_sell_wad": "1029700000000000000",
+          "lambda_gain_wad": "7425000000000000",
+          "reserve_after_wad": "1029700000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        },
+        {
+          "round": 5,
+          "lambda_before_wad": "1029700000000000000",
+          "bought_tokens_wad": "839858278281443511751",
+          "lambda_after_buy_wad": "1029700000000000000",
+          "sell_release_wad": "494999999999999999999",
+          "sell_net_wad": "487575000000000000000",
+          "sell_net_usdc": "482699250",
+          "lambda_after_sell_wad": "1037125000000000000",
+          "lambda_gain_wad": "7425000000000000",
+          "reserve_after_wad": "1037125000000000000000",
+          "aggregate_after": "1000000000000000000000000000000000000000000"
+        }
+      ]
+    }
+  ],
+  "cancellation": [
+    {
+      "id": "cancel_3_outcome_skewed_crossover",
+      "state": {
+        "n": 3,
+        "supplies_wad": [
+          "1710626493422804440261",
+          "1428491862069924429861",
+          "100000000000000000000"
+        ],
+        "weights_wad": [
+          "333333333333333333",
+          "333333333333333333",
+          "333333333333333334"
+        ],
+        "reserve_wad": "1288000000000000000000",
+        "aggregate": "1658943999999999999998894157435267807094642",
+        "norm": "1287999999999999999999",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "1300000000",
+        "fees_usdc": "12000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "442708719829918332",
+          "369692510887661601",
+          "25879917184265010"
+        ],
+        "capital_shares_wad": [
+          "587973031840335379",
+          "410017657819271375",
+          "2009310340393246"
+        ],
+        "single_winner_payout_per_wad": [
+          "752940519132748755",
+          "901650218807443666",
+          "12880000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "577350269189625764",
+        "kset_floor_from_lambda_per_wad": "577350269189625764",
+        "kset_cancel_payout_per_wad": "838281147901844943",
+        "kset_min_resolved_payout_per_wad": "752940519132748755"
+      },
+      "snapshot_refund_per_wad": [
+        "442708719829918332",
+        "369692510887661601",
+        "25879917184265010"
+      ],
+      "full_supply_refunds_usdc": [
+        "757309265",
+        "528102743",
+        "2587991"
+      ],
+      "sum_full_refunds_usdc": "1287999999",
+      "available_usdc": "1288000000",
+      "conservation_slack_usdc": "1",
+      "single_winner_payout_per_wad": [
+        "752940519132748755",
+        "901650218807443666",
+        "12880000000000000000"
+      ],
+      "single_winner_crossover_prob_wad": [
+        "587973031840335379",
+        "410017657819271375",
+        "2009310340393246"
+      ],
+      "multi_winner_01_sum_supply_wad": "3139118355492728870122",
+      "multi_winner_01_payout_per_wad": "410306287988886690",
+      "outcome_0_cancel_beats_multi_win_01": true,
+      "outcome_1_cancel_beats_multi_win_01": false,
+      "kset_cancel_payout_per_wad": "838281147901844943",
+      "kset_floor_exact_lower_per_wad": "577350269189625764"
+    },
+    {
+      "id": "cancel_binary_full_drain",
+      "initial_available_usdc": "248000000",
+      "claim_user_0_usdc": "207965461",
+      "claim_genesis_0_usdc": "34994215",
+      "claim_genesis_1_usdc": "5040322",
+      "remaining_available_usdc": "2",
+      "remaining_reserve_wad": "2000000000000"
+    }
+  ],
+  "multi_winner": [
+    {
+      "id": "mw_k1_fav",
+      "n": 5,
+      "k": 1,
+      "winning_indices": [
+        0
+      ],
+      "winning_mask": "1",
+      "supplies_wad": [
+        "2181815757574410772914",
+        "2179999999999999999999",
+        "1209597040340294483476",
+        "200000000000000000000",
+        "200000000000000000000"
+      ],
+      "reserve_wad": "1487000000000000000000",
+      "aggregate": "2211168999999999999998362621079971302618794",
+      "sum_winning_supply_wad": "2181815757574410772914",
+      "payout_per_winning_wad": "681542423936447301",
+      "kset_payout_per_wad": "681542423936447301",
+      "kset_multi_winner_floor_wad": "447213595499957939",
+      "strictly_above_floor": true
+    },
+    {
+      "id": "mw_k1_dog",
+      "n": 5,
+      "k": 1,
+      "winning_indices": [
+        4
+      ],
+      "winning_mask": "16",
+      "supplies_wad": [
+        "2181815757574410772914",
+        "2179999999999999999999",
+        "1209597040340294483476",
+        "200000000000000000000",
+        "200000000000000000000"
+      ],
+      "reserve_wad": "1487000000000000000000",
+      "aggregate": "2211168999999999999998362621079971302618794",
+      "sum_winning_supply_wad": "200000000000000000000",
+      "payout_per_winning_wad": "7435000000000000000",
+      "kset_payout_per_wad": "7435000000000000000",
+      "kset_multi_winner_floor_wad": "447213595499957939",
+      "strictly_above_floor": true
+    },
+    {
+      "id": "mw_k2_top2",
+      "n": 5,
+      "k": 2,
+      "winning_indices": [
+        0,
+        1
+      ],
+      "winning_mask": "3",
+      "supplies_wad": [
+        "2181815757574410772914",
+        "2179999999999999999999",
+        "1209597040340294483476",
+        "200000000000000000000",
+        "200000000000000000000"
+      ],
+      "reserve_wad": "1487000000000000000000",
+      "aggregate": "2211168999999999999998362621079971302618794",
+      "sum_winning_supply_wad": "4361815757574410772913",
+      "payout_per_winning_wad": "340913069842022641",
+      "kset_payout_per_wad": "681826139684045283",
+      "kset_multi_winner_floor_wad": "632455532033675866",
+      "strictly_above_floor": true
+    },
+    {
+      "id": "mw_k3_mixed",
+      "n": 5,
+      "k": 3,
+      "winning_indices": [
+        0,
+        2,
+        4
+      ],
+      "winning_mask": "21",
+      "supplies_wad": [
+        "2181815757574410772914",
+        "2179999999999999999999",
+        "1209597040340294483476",
+        "200000000000000000000",
+        "200000000000000000000"
+      ],
+      "reserve_wad": "1487000000000000000000",
+      "aggregate": "2211168999999999999998362621079971302618794",
+      "sum_winning_supply_wad": "3591412797914705256390",
+      "payout_per_winning_wad": "414043186810327701",
+      "kset_payout_per_wad": "1242129560430983105",
+      "kset_multi_winner_floor_wad": "774596669241483377",
+      "strictly_above_floor": true
+    },
+    {
+      "id": "mw_k5_all",
+      "n": 5,
+      "k": 5,
+      "winning_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "winning_mask": "31",
+      "supplies_wad": [
+        "2181815757574410772914",
+        "2179999999999999999999",
+        "1209597040340294483476",
+        "200000000000000000000",
+        "200000000000000000000"
+      ],
+      "reserve_wad": "1487000000000000000000",
+      "aggregate": "2211168999999999999998362621079971302618794",
+      "sum_winning_supply_wad": "5971412797914705256389",
+      "payout_per_winning_wad": "249019796541160187",
+      "kset_payout_per_wad": "1245098982705800939",
+      "kset_multi_winner_floor_wad": "1000000000000000000",
+      "strictly_above_floor": true
+    }
+  ],
+  "tranches": [
+    {
+      "id": "tranche_itm_winning_fav",
+      "total_units_wad": "100000000000000000000",
+      "senior_cap_per_unit_wad": "1000000000000000000",
+      "total_redeemed_usdc": "145000000",
+      "senior_holders_wad": [
+        "33333333333333333333",
+        "33333333333333333333",
+        "33333333333333333334"
+      ],
+      "junior_holders_wad": [
+        "70000000000000000000",
+        "30000000000000000000"
+      ],
+      "senior_cap_total_usdc": "100000000",
+      "senior_pool_usdc": "100000000",
+      "junior_pool_usdc": "45000000",
+      "senior_claims_usdc": [
+        "33333333",
+        "33333333",
+        "33333333"
+      ],
+      "junior_claims_usdc": [
+        "31500000",
+        "13500000"
+      ],
+      "sum_senior_claims_usdc": "99999999",
+      "sum_junior_claims_usdc": "45000000",
+      "senior_dust_usdc": "1",
+      "junior_dust_usdc": "0",
+      "total_claimed_le_redeemed": true
+    },
+    {
+      "id": "tranche_partial_cap_shortfall",
+      "total_units_wad": "100000000000000000000",
+      "senior_cap_per_unit_wad": "1000000000000000000",
+      "total_redeemed_usdc": "73456789",
+      "senior_holders_wad": [
+        "11111111111111111111",
+        "22222222222222222222",
+        "66666666666666666667"
+      ],
+      "junior_holders_wad": [
+        "50000000000000000000",
+        "50000000000000000000"
+      ],
+      "senior_cap_total_usdc": "100000000",
+      "senior_pool_usdc": "73456789",
+      "junior_pool_usdc": "0",
+      "senior_claims_usdc": [
+        "8161865",
+        "16323730",
+        "48971192"
+      ],
+      "junior_claims_usdc": [
+        "0",
+        "0"
+      ],
+      "sum_senior_claims_usdc": "73456787",
+      "sum_junior_claims_usdc": "0",
+      "senior_dust_usdc": "2",
+      "junior_dust_usdc": "0",
+      "total_claimed_le_redeemed": true
+    },
+    {
+      "id": "tranche_zero_loser",
+      "total_units_wad": "100000000000000000000",
+      "senior_cap_per_unit_wad": "1000000000000000000",
+      "total_redeemed_usdc": "0",
+      "senior_holders_wad": [
+        "100000000000000000000"
+      ],
+      "junior_holders_wad": [
+        "100000000000000000000"
+      ],
+      "senior_cap_total_usdc": "100000000",
+      "senior_pool_usdc": "0",
+      "junior_pool_usdc": "0",
+      "senior_claims_usdc": [
+        "0"
+      ],
+      "junior_claims_usdc": [
+        "0"
+      ],
+      "sum_senior_claims_usdc": "0",
+      "sum_junior_claims_usdc": "0",
+      "senior_dust_usdc": "0",
+      "junior_dust_usdc": "0",
+      "total_claimed_le_redeemed": true
+    },
+    {
+      "id": "tranche_underdog_convex_10x",
+      "total_units_wad": "50000000000000000000",
+      "senior_cap_per_unit_wad": "707106781186547524",
+      "total_redeemed_usdc": "500000000",
+      "senior_holders_wad": [
+        "17000000000000000000",
+        "33000000000000000000"
+      ],
+      "junior_holders_wad": [
+        "10000000000000000000",
+        "15000000000000000000",
+        "25000000000000000000"
+      ],
+      "senior_cap_total_usdc": "35355339",
+      "senior_pool_usdc": "35355339",
+      "junior_pool_usdc": "464644661",
+      "senior_claims_usdc": [
+        "12020815",
+        "23334523"
+      ],
+      "junior_claims_usdc": [
+        "92928932",
+        "139393398",
+        "232322330"
+      ],
+      "sum_senior_claims_usdc": "35355338",
+      "sum_junior_claims_usdc": "464644660",
+      "senior_dust_usdc": "1",
+      "junior_dust_usdc": "1",
+      "total_claimed_le_redeemed": true
+    }
+  ],
+  "ltv_and_freeze_cliff": [
+    {
+      "id": "kset_and_single_leg_freeze_cliff",
+      "market_state": {
+        "n": 2,
+        "supplies_wad": [
+          "4093995603319573668933",
+          "1000000000000000000000"
+        ],
+        "weights_wad": [
+          "500000000000000000",
+          "500000000000000000"
+        ],
+        "reserve_wad": "2980000000000000000000",
+        "aggregate": "8880399999999999999997343366536649344679244",
+        "norm": "2979999999999999999999",
+        "lambda_wad": "1000000000000000000",
+        "balance_usdc": "3000000000",
+        "fees_usdc": "20000000",
+        "fee_bps": 100,
+        "sell_fee_bps": 50,
+        "marginal_prices_wad": [
+          "686912013979794239",
+          "167785234899328859"
+        ],
+        "capital_shares_wad": [
+          "943696229899554075",
+          "56303770100445925"
+        ],
+        "single_winner_payout_per_wad": [
+          "727895261436943912",
+          "2980000000000000000"
+        ],
+        "kset_floor_exact_lower_per_wad": "707106781186547524",
+        "kset_floor_from_lambda_per_wad": "707106781186547524",
+        "kset_cancel_payout_per_wad": "854697248879123098",
+        "kset_min_resolved_payout_per_wad": "727895261436943912"
+      },
+      "collateral_tokens_wad": "500000000000000000000",
+      "kset_floor_wad": "353553390593273762200",
+      "kset_floor_usdc": "353553390",
+      "kset_alpha_bps": 9000,
+      "kset_max_debt_usdc": "318198051",
+      "single_leg_outcome": 0,
+      "sell_quote_release_wad": "342121648305173803284",
+      "sell_quote_net_wad": "340411040063647934268",
+      "sell_quote_gross_usdc": "340411040",
+      "sell_quote_proto_fee_usdc": "3404110",
+      "sell_quote_net_usdc": "337006930",
+      "t_start": 1000,
+      "t_liq": 4600,
+      "freeze_time": 5200,
+      "ltv0_bps": 6000,
+      "ramp_schedule": [
+        {
+          "t": 1000,
+          "max_ltv_bps": 6000,
+          "max_debt_usdc": "202204158",
+          "amm_exit_open": true
+        },
+        {
+          "t": 1900,
+          "max_ltv_bps": 4500,
+          "max_debt_usdc": "151653118",
+          "amm_exit_open": true
+        },
+        {
+          "t": 2800,
+          "max_ltv_bps": 3000,
+          "max_debt_usdc": "101102079",
+          "amm_exit_open": true
+        },
+        {
+          "t": 3700,
+          "max_ltv_bps": 1500,
+          "max_debt_usdc": "50551039",
+          "amm_exit_open": true
+        },
+        {
+          "t": 4599,
+          "max_ltv_bps": 1,
+          "max_debt_usdc": "33700",
+          "amm_exit_open": true
+        },
+        {
+          "t": 4600,
+          "max_ltv_bps": 0,
+          "max_debt_usdc": "0",
+          "amm_exit_open": true
+        },
+        {
+          "t": 5200,
+          "max_ltv_bps": 0,
+          "max_debt_usdc": "0",
+          "amm_exit_open": false
+        }
+      ]
+    }
+  ],
+  "perp_manipulation_floor": [
+    {
+      "id": "thin_20_seed_pump_50_to_80",
+      "reserve_wad": "20000000000000000000",
+      "pi0_bps": 5000,
+      "pi1_bps": 8000,
+      "fee_bps": 100,
+      "sell_fee_bps": 50,
+      "twap_slots": 60,
+      "perp_oi_usdc": "1000000000",
+      "r1_wad": "31622776601683793319",
+      "delta_r_wad": "11622776601683793319",
+      "delta_r_linear_lower_bound_wad": "6000000000000000000",
+      "attacker_gross_buy_wad": "11740178385539185171",
+      "attacker_round_trip_burn_wad": "291162294050564563",
+      "max_one_slot_twap_extract_wad": "5000000000000000000",
+      "one_slot_attack_unprofitable": false
+    },
+    {
+      "id": "deep_100k_pump_50_to_80",
+      "reserve_wad": "100000000000000000000000",
+      "pi0_bps": 5000,
+      "pi1_bps": 8000,
+      "fee_bps": 100,
+      "sell_fee_bps": 50,
+      "twap_slots": 60,
+      "perp_oi_usdc": "50000000000",
+      "r1_wad": "158113883008418966599944",
+      "delta_r_wad": "58113883008418966599944",
+      "delta_r_linear_lower_bound_wad": "30000000000000000000000",
+      "attacker_gross_buy_wad": "58700891927695925858530",
+      "attacker_round_trip_burn_wad": "1455811470252822809256",
+      "max_one_slot_twap_extract_wad": "250000000000000000000",
+      "one_slot_attack_unprofitable": true
+    },
+    {
+      "id": "deep_100k_pump_50_to_95",
+      "reserve_wad": "100000000000000000000000",
+      "pi0_bps": 5000,
+      "pi1_bps": 9500,
+      "fee_bps": 100,
+      "sell_fee_bps": 50,
+      "twap_slots": 60,
+      "perp_oi_usdc": "50000000000",
+      "r1_wad": "316227766016837933199889",
+      "delta_r_wad": "216227766016837933199889",
+      "delta_r_linear_lower_bound_wad": "45000000000000000000000",
+      "attacker_gross_buy_wad": "218411884865492861818070",
+      "attacker_round_trip_burn_wad": "5416723950606655719520",
+      "max_one_slot_twap_extract_wad": "375000000000000000000",
+      "one_slot_attack_unprofitable": true
+    }
+  ],
+  "cascade_band": [
+    {
+      "id": "kash_feasible_band_25bps",
+      "f_bps": 25,
+      "phi_bps": 10,
+      "w": 2,
+      "kr": 0,
+      "n": 1,
+      "shock_r_bps": 150,
+      "eff_shock_bps": 100,
+      "kash_outer_band_bps": 250,
+      "c_tri_bps": 50,
+      "secondary_tri_cost_bps": 80,
+      "cascade_breakeven_shock_bps_num": 720,
+      "cascade_breakeven_shock_bps_den": 4,
+      "inside_kash_outer_band": true,
+      "below_tax_choke": true,
+      "positive_net_burn_pnl": true,
+      "all_band_conditions_hold": true
+    },
+    {
+      "id": "kash_choked_high_tax_100bps",
+      "f_bps": 100,
+      "phi_bps": 10,
+      "w": 2,
+      "kr": 0,
+      "n": 1,
+      "shock_r_bps": 150,
+      "eff_shock_bps": 100,
+      "kash_outer_band_bps": 250,
+      "c_tri_bps": 200,
+      "secondary_tri_cost_bps": 230,
+      "cascade_breakeven_shock_bps_num": 1920,
+      "cascade_breakeven_shock_bps_den": 4,
+      "inside_kash_outer_band": true,
+      "below_tax_choke": false,
+      "positive_net_burn_pnl": true,
+      "all_band_conditions_hold": false
+    },
+    {
+      "id": "kash_outside_250bps_band",
+      "f_bps": 120,
+      "phi_bps": 20,
+      "w": 2,
+      "kr": 0,
+      "n": 1,
+      "shock_r_bps": 300,
+      "eff_shock_bps": 100,
+      "kash_outer_band_bps": 250,
+      "c_tri_bps": 240,
+      "secondary_tri_cost_bps": 300,
+      "cascade_breakeven_shock_bps_num": 2560,
+      "cascade_breakeven_shock_bps_den": 4,
+      "inside_kash_outer_band": false,
+      "below_tax_choke": true,
+      "positive_net_burn_pnl": true,
+      "all_band_conditions_hold": false
+    }
+  ]
+}

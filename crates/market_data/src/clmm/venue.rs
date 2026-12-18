@@ -9,7 +9,7 @@
 //! events. A mismatch at a check is logged and the chain wins. The archive
 //! holds the events as logged and each pool's whole state every minute; the
 //! live stream carries the book [`PoolBook`] draws.
-use super::book::PoolBook;
+use super::book::{DEPTH_TICKS, PoolBook};
 use super::pool::PoolState;
 use super::{ClmmMarket, EventContext, PoolChange};
 use crate::avro_files::discover_avro_files_at_or_before;
@@ -18,12 +18,12 @@ use crate::onchain::resolve::ResolveAt;
 use crate::onchain::source::{STATE_LAG_DELAYS, retry_state_lag};
 use crate::onchain::{
     BlockOutput, BlockRef, DatasetSpec, Datasets, HeldMarkets, MarketKey, OnchainVenue, Seed,
-    SeedBlock,
+    SeedBlock, block_is_recent_for_verify,
 };
-use monte_engine::MarketDataUpdate;
 use anyhow::{Context, Result};
 use apache_avro::Schema;
 use apache_avro::types::Value as AvroValue;
+use monte_engine::MarketDataUpdate;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value as JsonValue, json};
@@ -91,11 +91,14 @@ pub(crate) trait ClmmProtocol: 'static {
     fn row_block(row: &Self::Row) -> i64;
     fn row_log_index(row: &Self::Row) -> i64;
 
-    /// The pool's whole state after `block`, from the chain.
+    /// The pool's state after `block`, from the chain: every initialized tick
+    /// when `half_width` is `None`, or only ticks within
+    /// `slot0.tick ± half_width` when `Some`.
     async fn read_pool(
         rpc: &EvmRpcClient,
         pool: &Self::Market,
         block: &JsonValue,
+        half_width: Option<i32>,
     ) -> Result<PoolState>;
     fn to_snapshot(
         pool: &PoolState,
@@ -141,12 +144,32 @@ pub(crate) struct PoolVenue<P: ClmmProtocol> {
 #[derive(Clone)]
 pub(crate) struct PoolStates {
     books: Vec<PoolBook>,
+    /// Pools held after an error applying a log or resetting from the chain.
+    /// Held pools emit no rows, live updates, or snapshots until `verify`
+    /// successfully reloads them from the chain.
+    held: Vec<bool>,
 }
 
 impl PoolStates {
+    fn from_books(books: Vec<PoolBook>, held: Vec<bool>) -> Self {
+        debug_assert_eq!(books.len(), held.len());
+        Self { books, held }
+    }
+
+    pub(crate) fn is_held(&self, index: usize) -> bool {
+        self.held.get(index).copied().unwrap_or(false)
+    }
+
+    fn hold(&mut self, index: usize) {
+        if let Some(slot) = self.held.get_mut(index) {
+            *slot = true;
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn new(books: Vec<PoolBook>) -> Self {
-        Self { books }
+        let held = vec![false; books.len()];
+        Self::from_books(books, held)
     }
 
     #[cfg(test)]
@@ -177,17 +200,25 @@ impl<P: ClmmProtocol> PoolVenue<P> {
     }
 
     /// One pool's state after block `number`, read from the chain.
-    async fn read_one(&self, pool: &P::Market, number: u64) -> Result<PoolState> {
+    async fn read_one(
+        &self,
+        pool: &P::Market,
+        number: u64,
+        half_width: Option<i32>,
+    ) -> Result<PoolState> {
         let block = at_block(number);
-        retry_state_lag(|| P::read_pool(&self.rpc, pool, &block), &STATE_LAG_DELAYS)
-            .await
-            .with_context(|| {
-                format!(
-                    "reading {} {} at block {number}",
-                    P::VENUE,
-                    pool.instrument()
-                )
-            })
+        retry_state_lag(
+            || P::read_pool(&self.rpc, pool, &block, half_width),
+            &STATE_LAG_DELAYS,
+        )
+        .await
+        .with_context(|| {
+            format!(
+                "reading {} {} at block {number}",
+                P::VENUE,
+                pool.instrument()
+            )
+        })
     }
 
     /// Each pool's newest archived snapshot block, which is how far recording
@@ -207,6 +238,77 @@ impl<P: ClmmProtocol> PoolVenue<P> {
             });
         }
         Ok(frontiers)
+    }
+
+    fn apply_log(
+        &self,
+        state: &mut PoolStates,
+        index: usize,
+        block: &BlockRef,
+        timestamp_ns: u64,
+        log: &RpcLog,
+        output: &mut BlockOutput,
+    ) -> Result<()> {
+        let Some(event) = P::decode(log)? else {
+            return Ok(());
+        };
+        let ctx = EventContext {
+            timestamp_ns,
+            block_number: block.number,
+            transaction_index: parse_hex_u64(&log.transaction_index)?,
+            log_index: parse_hex_u64(&log.log_index)?,
+            transaction_hash: log.transaction_hash.to_ascii_lowercase(),
+        };
+        let row = apache_avro::to_value(P::to_row(&event, &ctx))?;
+        let change = P::change(&event)?;
+        let updates = state.books[index].apply(&change, &ctx)?;
+        output.rows.push((index, row));
+        output
+            .live
+            .extend(updates.into_iter().map(|update| (index, update)));
+        Ok(())
+    }
+
+    pub(crate) fn reconcile_pool(
+        pool: &P::Market,
+        book: &mut PoolBook,
+        chain: PoolState,
+        was_held: bool,
+        block: u64,
+    ) -> bool {
+        if !was_held && *book.pool() == chain {
+            return false;
+        }
+        if !was_held {
+            eprintln!(
+                "{} {}: pool state differs from the chain after block {}; taking the chain's",
+                P::VENUE,
+                pool.instrument(),
+                block
+            );
+        }
+        match book.reset(chain) {
+            Ok(()) => {
+                if was_held {
+                    eprintln!(
+                        "{} {}: recovered held pool from the chain after block {}",
+                        P::VENUE,
+                        pool.instrument(),
+                        block
+                    );
+                }
+                false
+            }
+            Err(err) => {
+                eprintln!(
+                    "{} {}: holding pool after error resetting from the chain at block {}: {err:#}",
+                    P::VENUE,
+                    pool.instrument(),
+                    block
+                );
+                true
+            }
+        }
     }
 }
 
@@ -251,7 +353,7 @@ impl<P: ClmmProtocol> OnchainVenue for PoolVenue<P> {
                 PoolBook::new(pool.clmm(), PoolState::empty()).expect("an empty pool draws")
             })
             .collect();
-        PoolStates { books }
+        PoolStates::from_books(books, vec![false; self.pools.len()])
     }
 
     /// A pool's state is on chain, so recovery reads it there. A bounded
@@ -277,18 +379,33 @@ impl<P: ClmmProtocol> OnchainVenue for PoolVenue<P> {
             return Ok(None);
         };
         let mut books = Vec::with_capacity(self.pools.len());
+        let mut held = vec![false; self.pools.len()];
         let mut ahead = Vec::new();
         for (index, (pool, frontier)) in self.pools.iter().zip(frontiers).enumerate() {
             let number = frontier.unwrap_or(oldest);
             if number > oldest {
                 ahead.push((index, number));
             }
-            let state = self.read_one(pool, number).await?;
-            books.push(PoolBook::new(pool.clmm(), state)?);
+            let state = self.read_one(pool, number, None).await?;
+            match PoolBook::new(pool.clmm(), state) {
+                Ok(book) => books.push(book),
+                Err(err) => {
+                    eprintln!(
+                        "{} {}: holding pool after error seeding at block {number}: {err:#}",
+                        P::VENUE,
+                        pool.instrument(),
+                    );
+                    books.push(
+                        PoolBook::new(pool.clmm(), PoolState::empty())
+                            .expect("an empty pool draws"),
+                    );
+                    held[index] = true;
+                }
+            }
         }
         Ok(Some(Seed {
             at: SeedBlock::At(oldest),
-            state: PoolStates { books },
+            state: PoolStates::from_books(books, held),
             ahead,
         }))
     }
@@ -300,38 +417,24 @@ impl<P: ClmmProtocol> OnchainVenue for PoolVenue<P> {
         logs: &[RpcLog],
         held: &HeldMarkets,
     ) -> Result<BlockOutput> {
+        let timestamp_ns = u64::try_from(block.timestamp_ns)?;
         let mut output = BlockOutput::default();
         for log in logs {
-            let Some(index) = P::pool_of(&self.pools, log).filter(|index| !held.contains(*index))
+            let Some(index) = P::pool_of(&self.pools, log)
+                .filter(|index| !held.contains(*index) && !state.is_held(*index))
             else {
                 continue;
             };
-            let Some(event) = P::decode(log)? else {
-                continue;
-            };
-            let ctx = EventContext {
-                timestamp_ns: u64::try_from(block.timestamp_ns)?,
-                block_number: block.number,
-                transaction_index: parse_hex_u64(&log.transaction_index)?,
-                log_index: parse_hex_u64(&log.log_index)?,
-                transaction_hash: log.transaction_hash.to_ascii_lowercase(),
-            };
-            let row = apache_avro::to_value(P::to_row(&event, &ctx))?;
-            output.rows.push((index, row));
-            let updates = P::change(&event)
-                .and_then(|change| state.books[index].apply(&change, &ctx))
-                .with_context(|| {
-                    format!(
-                        "{} {} block {} log {}",
-                        P::VENUE,
-                        self.pools[index].instrument(),
-                        ctx.block_number,
-                        ctx.log_index
-                    )
-                })?;
-            output
-                .live
-                .extend(updates.into_iter().map(|update| (index, update)));
+            if let Err(err) = self.apply_log(state, index, block, timestamp_ns, log, &mut output) {
+                eprintln!(
+                    "{} {}: holding pool after error in block {} log {}: {err:#}",
+                    P::VENUE,
+                    self.pools[index].instrument(),
+                    block.number,
+                    log.log_index,
+                );
+                state.hold(index);
+            }
         }
         Ok(output)
     }
@@ -343,6 +446,9 @@ impl<P: ClmmProtocol> OnchainVenue for PoolVenue<P> {
         at: &BlockRef,
         timestamp_ns: i64,
     ) -> Result<Option<AvroValue>> {
+        if state.is_held(market) {
+            return Ok(None);
+        }
         let snapshot = P::to_snapshot(
             state.books[market].pool(),
             timestamp_ns,
@@ -360,22 +466,81 @@ impl<P: ClmmProtocol> OnchainVenue for PoolVenue<P> {
         market: usize,
         timestamp_ns: i64,
     ) -> Option<MarketDataUpdate> {
+        if state.is_held(market) {
+            return None;
+        }
         let snapshot = state.books[market].book_snapshot(u64::try_from(timestamp_ns).ok()?);
         Some(MarketDataUpdate::recorder_book_snapshot(snapshot))
     }
 
+    /// Compare each active pool's header and `DEPTH_TICKS` window with the
+    /// chain. Old blocks are skipped, checks run concurrently across pools,
+    /// and a failed check is logged rather than stopping recording. Only a
+    /// pool that is held or drifted fetches a full state to reconcile its
+    /// book, keeping out-of-window liquidity ticks intact.
     async fn verify(&self, state: &mut PoolStates, at: &BlockRef) -> Result<()> {
-        for (pool, book) in self.pools.iter().zip(&mut state.books) {
-            let chain = self.read_one(pool, at.number).await?;
-            if *book.pool() != chain {
-                eprintln!(
-                    "{} {}: pool state differs from the chain after block {}; taking the \
-                     chain's",
+        if !block_is_recent_for_verify(at) {
+            return Ok(());
+        }
+        let mut active = Vec::new();
+        let mut needs_full = Vec::new();
+        for index in 0..self.pools.len() {
+            if state.is_held(index) {
+                needs_full.push(index);
+            } else {
+                active.push(index);
+            }
+        }
+        let checks = active
+            .iter()
+            .map(|&index| self.read_one(&self.pools[index], at.number, Some(DEPTH_TICKS)));
+        let results = futures_util::future::join_all(checks).await;
+
+        for (index, result) in active.into_iter().zip(results) {
+            let pool = &self.pools[index];
+            match result {
+                Ok(chain) => {
+                    if !state.books[index]
+                        .pool()
+                        .matches_window(&chain, DEPTH_TICKS)
+                    {
+                        needs_full.push(index);
+                    }
+                }
+                Err(error) => eprintln!(
+                    "{} {}: verify after block {} failed: {error:#}",
                     P::VENUE,
                     pool.instrument(),
                     at.number
-                );
-                book.reset(chain)?;
+                ),
+            }
+        }
+        if needs_full.is_empty() {
+            return Ok(());
+        }
+        let repairs = needs_full
+            .iter()
+            .map(|&index| self.read_one(&self.pools[index], at.number, None));
+        let repair_results = futures_util::future::join_all(repairs).await;
+        for (index, result) in needs_full.into_iter().zip(repair_results) {
+            let pool = &self.pools[index];
+            match result {
+                Ok(full_chain) => {
+                    let was_held = state.is_held(index);
+                    state.held[index] = Self::reconcile_pool(
+                        pool,
+                        &mut state.books[index],
+                        full_chain,
+                        was_held,
+                        at.number,
+                    );
+                }
+                Err(error) => eprintln!(
+                    "{} {}: full-state repair after block {} failed: {error:#}",
+                    P::VENUE,
+                    pool.instrument(),
+                    at.number
+                ),
             }
         }
         Ok(())

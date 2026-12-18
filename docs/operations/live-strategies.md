@@ -22,6 +22,7 @@ Related docs:
   - [Run](#run)
   - [Smoke Test](#smoke-test)
   - [Records](#records)
+- [Live Simulation Mode](#live-simulation-mode)
 - [Live Mode](#live-mode)
   - [Strategy Directory](#strategy-directory)
   - [Secrets](#secrets)
@@ -48,9 +49,10 @@ config:
 ```mermaid
 flowchart LR
     Dry["1. --dry-run (offline config check)"] --> Shadow["2. --shadow-live (live NATS, local acks)"]
-    Shadow --> Pre["3. --live --max-messages 0 (venue startup checks)"]
-    Pre --> Live["4. --live (starts Stopped)"]
-    Live -->|enable in LiveViewer| Normal["5. Normal (quoting live)"]
+    Shadow --> Sim["3. --live-sim (live NATS, simulated fills & PnL)"]
+    Sim --> Pre["4. --live --max-messages 0 (venue startup checks)"]
+    Pre --> Live["5. --live (starts Stopped)"]
+    Live -->|enable in LiveViewer| Normal["6. Normal (quoting live)"]
 ```
 
 | Step | Command flags | Connects to NATS? | Touches venue? | Sends real orders? |
@@ -58,8 +60,9 @@ flowchart LR
 | 1. Offline check | `--dry-run` | No | No | No |
 | 2. Shadow smoke test | `--shadow-live --max-messages 0` | No | No | No |
 | 3. Shadow run | `--shadow-live` | Yes | No | No (local acks, no fills) |
-| 4. Venue pre-check | `--live --max-messages 0` | No | Yes (wallet lock, cancels resting orders, reads position) | No |
-| 5. Live run | `--live` | Yes | Yes | Only after setting mode to `Normal` in LiveViewer |
+| 4. Live simulation | `--live-sim` | Yes | No | No (queue-simulated fills, latencies & fees) |
+| 5. Venue pre-check | `--live --max-messages 0` | No | Yes (wallet lock, cancels resting orders, reads position) | No |
+| 6. Live run | `--live` | Yes | Yes | Only after setting mode to `Normal` in LiveViewer |
 
 Key guarantees:
 - **Loads `Stopped` by default** and sends nothing until an operator enables
@@ -76,12 +79,13 @@ Key guarantees:
 | Mode | Flag | Orders |
 | --- | --- | --- |
 | Shadow | `--shadow-live` | Never sent. A local client acknowledges them. |
+| Live simulation | `--live-sim` | Never sent. Executed locally against the live NATS order book by `MultiInstrumentOrderBookExchangeSimulator` with queue modeling, latencies, and venue fees. |
 | Live | `--live` | Signed and sent to the venue `runtime.json` names: on chain, over HelloTrade's, Hyperliquid's, Kraken's, OKX's, Binance's, or Bybit's websocket, or over Coinbase's or Lighter's REST API. |
 
-- Both modes share the runtime config, signal graph, actor logic, post-trade
-  action records, and `VenueEventLoop::process_live_packet` path; only the
-  execution client differs.
-- Both load in `Stopped` unless `--initial-strategy-mode normal` is passed.
+- All three live-stream modes share the runtime config, signal graph, actor
+  logic, post-trade action records, and `VenueEventLoop::process_live_packet`
+  path; only the execution client differs.
+- All start in `Stopped` unless `--initial-strategy-mode normal` is passed.
 - There is no per-venue flag: `--live` reads each venue's `type` from
   `runtime.json` (`Kuru2`, `Crystal`, `Perpl`, `HelloTrade`, `Hyperliquid`,
   `Kraken`, `Lighter`, `Okx`, `Binance`, `Bybit`, or `Coinbase`). Retired KURU1
@@ -148,6 +152,56 @@ subjects such as `md.okx.>` alongside `md.*.*.default`.
 Action records go to the run's [output files](#output-files). Fill records stay
 empty because shadow mode creates no fills.
 
+## Live Simulation Mode
+
+Runs a strategy through the full live loop (`LiveRuntime`, feed validity checks,
+LiveViewer telemetry, operator controls, fill markouts, and post-trade logs)
+against live NATS market data while executing orders in Monte's order-book
+exchange simulator (`MultiInstrumentOrderBookExchangeSimulator`). No signing
+keys, wallet locks, or exchange connections are used.
+
+```sh
+target/release/monte_bot \
+  --config /path/to/runtime.json \
+  --strategy /path/to/strategy.json \
+  --live-sim \
+  --sim-config /path/to/sim.json \
+  --nats-url nats://127.0.0.1:4222 \
+  --initial-strategy-mode normal
+```
+
+Optional `--sim-config` JSON (defaults to `50 ms` latencies and each venue's
+default maker/taker fees from `monte_venues::fees` when omitted):
+
+```json
+{
+  "default_submit_latency_to_md_ms": 60,
+  "default_cancel_latency_to_md_ms": 60,
+  "default_modify_latency_to_md_ms": 60,
+  "simulators": [
+    {
+      "instrument": "LIGHTER.ETHUSDCP",
+      "submit_latency_to_md_ms": 60,
+      "cancel_latency_to_md_ms": 60
+    }
+  ],
+  "fees_bps": { "LIGHTER.ETHUSDCP": { "maker": 0.4, "taker": 2.8 } },
+  "starting_positions": { "LIGHTER.ETHUSDCP": 0.0 },
+  "size_steps": { "LIGHTER.ETHUSDCP": 0.0001 },
+  "min_order_notionals": { "LIGHTER.ETHUSDCP": 10.0 }
+}
+```
+
+- **Isolation from live bots:** `--live-sim` appends `_sim` to `strategy_id`,
+  giving it separate default NATS status/control/log subjects and a separate
+  default `/data/post_trade/<strategy_name>` directory so paper-trading
+  commands and simulated fills cannot collide with a live run. Non-zero
+  `--prod-strategy-id` values are refused under `--live-sim`.
+- **Known limits:** simulated orders never impact the real order book, on-chain
+  KURU2 gas is not metered in live-sim, and venue order size rules are not
+  queried from exchange APIs (pass `size_steps` / `min_order_notionals` in
+  `--sim-config` to enforce them).
+
 ## Live Mode
 
 Every venue runs on one live loop (live stream, control and status, post-trade
@@ -192,12 +246,14 @@ are uniform across venues:
 | `BINANCE_API_KEY`, `BINANCE_API_SECRET` | Binance | Yes, or `api_*_env` | |
 | `BYBIT_API_KEY`, `BYBIT_API_SECRET` | Bybit | Yes, or `api_*_env` | |
 | `PERPL_API_KEY`, `PERPL_API_SECRET` | Perpl (`forwarded`) | Yes, or `api_*_env` | |
-| `RPC_URL` | Kuru2, Crystal, Perpl | Yes | |
-| `MAX_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl | No | Network gas price |
-| `MAX_PRIORITY_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl | No | Network gas price |
+| `RPC_URL` | Kuru2, Crystal, Perpl, Univ3, Univ4 | Yes (`https://` required) | |
+| `RECONCILE_RPC_URL` | Kuru2 | Yes (`https://`, independent host from `RPC_URL`; optional with `--disable-kuru2-reconcile`) | |
+| `MAX_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl, Univ3, Univ4 | No | `eth_gasPrice`, capped at 500 gwei |
+| `MAX_PRIORITY_FEE_PER_GAS_WEI` | Kuru2, Crystal, Perpl, Univ3, Univ4 | No | 2 gwei (capped at `max_fee_per_gas`) |
 
-- On-chain strategies need `STRATEGY_PRIVATE_KEY` and `RPC_URL` (or for Perpl
-  `forwarded`, `PERPL_API_KEY`, `PERPL_API_SECRET`, and `RPC_URL`);
+- On-chain strategies need `STRATEGY_PRIVATE_KEY` and an `https://` `RPC_URL`
+  (Kuru2 also requires an independent `https://` `RECONCILE_RPC_URL`; Perpl
+  `forwarded` uses `PERPL_API_KEY`, `PERPL_API_SECRET`, and `RPC_URL`);
   HelloTrade, Hyperliquid, and Lighter strategies need only the key (on
   Lighter, the API key's private key); Kraken needs `KRAKEN_API_KEY` and
   `STRATEGY_PRIVATE_KEY` (the base64 API secret); Coinbase needs
@@ -205,9 +261,14 @@ are uniform across venues:
   OKX, Binance, and Bybit use their own API credential variables instead of
   `STRATEGY_PRIVATE_KEY`.
 - **Monad gas fees** (`gas_limit * min(max_fee, base_fee + priority_fee)`):
-  - Neither gas variable set: pay network gas price (`eth_gasPrice`, refreshed
-    every second).
-  - `MAX_FEE_PER_GAS_WEI` alone: pay network price, capped.
+  - Neither gas variable set: `max_fee` follows `eth_gasPrice` (refreshed every
+    second), capped at a 500 gwei default ceiling, and `priority_fee` defaults
+    to 2 gwei (never above `max_fee`).
+  - `MAX_FEE_PER_GAS_WEI` alone: `max_fee` follows `eth_gasPrice` up to the
+    configured cap, with the 2 gwei default priority fee (never above `max_fee`).
+  - `MAX_PRIORITY_FEE_PER_GAS_WEI` alone: `max_fee` follows `eth_gasPrice`
+    between the configured tip and the 500 gwei default ceiling (startup
+    rejects a tip above 500 gwei unless `MAX_FEE_PER_GAS_WEI` is also set).
   - Both set: fixed fees (startup rejects priority fee above max fee).
 - Optional venue-specific tuning variables are listed in
   [Order Entry](../venues/order-entry/README.md).
@@ -271,11 +332,16 @@ Bybit, or Coinbase, startup:
   KURU2: no orders rest after 2 startup cancels
   ```
 
-Startup **refuses without cancelling anything** when it detects:
+Startup **refuses to start** when it detects:
 - **An order in another market:** indicates a shared or misconfigured wallet
-  (KURU2 reads only its own market, so it cannot catch this).
-- **A pending transaction:** an earlier run's in-flight transaction could land
-  after startup cancels and place an untracked order. Reconcile it first.
+  (KURU2 reads only its own market, so it cannot catch this). Startup cancels
+  and confirms its own market's resting orders first so they are not left
+  unmanaged, leaves the foreign-market order untouched, and then refuses to
+  trade. Fatal-error sweeps on Crystal and Perpl filter to their own market so
+  a foreign-market order never blocks cancelling the strategy's own quotes.
+- **A pending transaction:** startup refuses without cancelling anything,
+  because an earlier run's in-flight transaction could land after startup
+  cancels and place an untracked order. Reconcile it first.
 
 **Graceful shutdown** cancels every open order. Venues with cancel-all support
 (`cancel_all` in `crates/core/src/venue_capabilities.rs`, currently HelloTrade,
@@ -338,7 +404,8 @@ KURU2.WETHUSDC: starting from the account's position 0.006
   shared fallback). Two strategies on one wallet race on nonces and net their
   positions into one balance.
 - Live startup takes an exclusive lock on the signer address under
-  `/run/lock/monte-wallets` (override with `MONTE_WALLET_LOCK_DIR`). A
+  `/run/monte-wallets` (provisioned `0700` for `monte` via
+  `/etc/tmpfiles.d/monte-wallets.conf`; override with `MONTE_WALLET_LOCK_DIR`). A
   second strategy or `--live --max-messages 0` check using the same key refuses
   to start and names the lock holder.
 - KURU2 also locks its AccountCore `account_id` because multiple keys can be

@@ -300,6 +300,64 @@ where
     ))
 }
 
+/// Default time a recorder websocket may go without any inbound frame before
+/// failing so the service supervisor restarts it.
+pub(crate) const DEFAULT_SILENCE_LIMIT: std::time::Duration =
+    std::time::Duration::from_secs(if cfg!(test) { 2 } else { 60 });
+
+/// Build a [`tokio::time::Interval`] whose first tick fires after `period`
+/// (never immediately at tick 0) and skips missed ticks instead of bursting.
+pub(crate) fn skip_interval(period: std::time::Duration) -> tokio::time::Interval {
+    let mut timer = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
+    timer.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    timer
+}
+
+/// Handle `first_message` and drain every additional frame already buffered in
+/// `ws` before returning, answering pings and passing each text/UTF-8-binary
+/// payload to `on_text`.
+pub(crate) async fn drain_ready_frames(
+    ws: &mut RecorderWebSocket,
+    receive_clock: &ReceiveClock,
+    first_message: Option<Result<Message, WsError>>,
+    venue: &str,
+    mut on_text: impl FnMut(&str, i64) -> anyhow::Result<()>,
+) -> anyhow::Result<()> {
+    use anyhow::{Context, bail};
+    use futures_util::SinkExt;
+
+    let mut ready = ReadyFrames::new();
+    let mut frame = (first_message, receive_clock.last_read_ns());
+    loop {
+        let (message, received_timestamp_ns) = frame;
+        let Some(message) = message else {
+            bail!("{venue} websocket closed");
+        };
+        match message.with_context(|| format!("{venue} websocket error"))? {
+            Message::Text(text) => on_text(&text, received_timestamp_ns)?,
+            Message::Binary(bytes) => {
+                let text = std::str::from_utf8(&bytes)
+                    .with_context(|| format!("{venue} websocket binary message is not UTF-8"))?;
+                on_text(text, received_timestamp_ns)?;
+            }
+            Message::Ping(payload) => {
+                ws.send(Message::Pong(payload))
+                    .await
+                    .with_context(|| format!("failed to send {venue} pong"))?;
+            }
+            Message::Close(frame) => {
+                bail!("{venue} websocket closed by the venue: {frame:?}");
+            }
+            Message::Pong(_) | Message::Frame(_) => {}
+        }
+        let Some(next) = ready.next(ws, receive_clock) else {
+            break;
+        };
+        frame = (next.message, next.received_ns);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -405,5 +463,61 @@ mod tests {
 
         ws.close(None).await.unwrap();
         server.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn drain_ready_frames_coalesces_text_binary_replies_ping_and_errors_on_close() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (tcp, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(tcp).await.unwrap();
+            ws.feed(Message::Text("alpha".into())).await.unwrap();
+            ws.feed(Message::Binary(b"beta".to_vec().into()))
+                .await
+                .unwrap();
+            ws.feed(Message::Ping(b"hi".to_vec().into())).await.unwrap();
+            ws.flush().await.unwrap();
+            assert_eq!(
+                ws.next().await.unwrap().unwrap(),
+                Message::Pong(b"hi".to_vec().into())
+            );
+            ws.send(Message::Close(None)).await.unwrap();
+        });
+
+        let (mut ws, clock) = connect_websocket(&format!("ws://{addr}")).await.unwrap();
+        let first = ws.next().await;
+        let mut seen = Vec::new();
+        drain_ready_frames(&mut ws, &clock, first, "TestVenue", |text, ts| {
+            seen.push((text.to_string(), ts));
+            Ok(())
+        })
+        .await
+        .unwrap();
+        assert_eq!(seen.len(), 2);
+        assert_eq!(seen[0].0, "alpha");
+        assert_eq!(seen[1].0, "beta");
+        assert_eq!(seen[0].1, seen[1].1);
+
+        let closed = ws.next().await;
+        let err = drain_ready_frames(&mut ws, &clock, closed, "TestVenue", |_, _| Ok(()))
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("TestVenue"), "{err:#}");
+        server.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn skip_interval_waits_full_period_before_first_tick() {
+        let period = Duration::from_millis(80);
+        let mut timer = skip_interval(period);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(25), timer.tick())
+                .await
+                .is_err()
+        );
+        tokio::time::timeout(Duration::from_millis(250), timer.tick())
+            .await
+            .unwrap();
     }
 }
