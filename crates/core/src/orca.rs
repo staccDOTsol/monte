@@ -78,9 +78,9 @@ fn mul_shr(a: u128, b: u128, shift: u32) -> u128 {
     let a = [a as u64, (a >> 64) as u64];
     let b = [b as u64, (b >> 64) as u64];
     let mut limb = [0u64; 4];
-    for i in 0..2 {
-        for j in 0..2 {
-            let prod = u128::from(a[i]) * u128::from(b[j]);
+    for (i, &a_i) in a.iter().enumerate() {
+        for (j, &b_j) in b.iter().enumerate() {
+            let prod = u128::from(a_i) * u128::from(b_j);
             let idx = i + j;
             let (sum, carry0) = limb[idx].overflowing_add(prod as u64);
             limb[idx] = sum;
