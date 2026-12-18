@@ -23,6 +23,7 @@ changes the recorder.
 | [Uniswap v3 (UNIV3)](univ3.md) | Monad | Levels, drawn from each pool | No |
 | [Solana CPMM quote](solana-cpmm.md) | Solana | One level from a bonding-curve account | No |
 | [Uniswap v4 (UNIV4)](univ4.md) | Monad | Levels, drawn from each pool | No |
+| [Solana AMMs](solana-amm.md) | Solana | Mint identity from the pool account. Not recorded | No |
 | [Binance](binance.md) | Off-chain | Levels | [Yes](../order-entry/binance.md) |
 | [Bitget](bitget.md) | Off-chain | Levels | No |
 | [Bybit](bybit.md) | Off-chain | Levels | [Yes](../order-entry/bybit.md) |

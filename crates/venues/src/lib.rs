@@ -22,6 +22,7 @@ pub mod okx;
 pub mod perpl;
 pub mod resting_at_startup;
 pub mod signing;
+pub mod solana;
 pub mod solana_cpmm;
 pub mod strategy_key;
 mod units;
