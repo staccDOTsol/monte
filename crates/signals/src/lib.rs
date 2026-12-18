@@ -54,6 +54,7 @@ use signals::{
     build_price_for_size_signal, build_time_clock_signal, build_trade_attr_impulse_signal,
     build_trade_packet_accumulator_impulse_signal, build_tree_ensemble_signal,
     build_volume_clocked_ema_signal, build_weighted_ema_signal,
+    build_whirlpool_sqrt_signal,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -219,6 +220,7 @@ impl SignalRegistry {
         );
         registry.register("MarketDataCounter", build_market_data_counter_signal);
         registry.register("Now", build_now_signal);
+        registry.register("WhirlpoolSqrt", build_whirlpool_sqrt_signal);
         registry.register("TreeEnsemble", build_tree_ensemble_signal);
         registry
     }

@@ -254,6 +254,31 @@ class Constant(Signal):
 
 
 @dataclass(frozen=True)
+class WhirlpoolSqrt(Signal):
+    """Q64.64 square root of an Orca Whirlpool price at a fixed tick.
+
+    The Rust signal reads [`monte_core::orca::tick_sqrt_q64`]. The tick is a
+    parameter, not a book, so the value does not move when packets arrive.
+    """
+
+    def __init__(self, tick: int) -> None:
+        if isinstance(tick, bool) or not isinstance(tick, int):
+            raise TypeError("tick must be an int")
+        super().__init__(name="WhirlpoolSqrt", params={"tick": tick})
+
+    @property
+    def tick(self) -> int:
+        return self.params["tick"]
+
+    def _readable_str(self) -> str:
+        return f"WhirlpoolSqrt({self.tick})"
+
+    @property
+    def required_instruments(self) -> set[str]:
+        return set()
+
+
+@dataclass(frozen=True)
 class Invalid(Signal):
     """Signal that is always invalid."""
 
@@ -967,4 +992,5 @@ __all__ = [
     "TreeEnsemble",
     "VolumeClockedEMA",
     "WeightedEMA",
+    "WhirlpoolSqrt",
 ]
