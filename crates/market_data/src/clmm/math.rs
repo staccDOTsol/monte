@@ -88,6 +88,7 @@ pub(crate) fn amount0(liquidity: f64, lower: f64, upper: f64) -> f64 {
 /// (2026-12-02) on `github.com/staccDOTsol/cascades-lean`, branch
 /// `v2-upgrade`, from `~/.gemini/antigravity/scratch/cascades-lean` on
 /// Jarett's MacBook Pro. The parent on the remote is `c43370d`.
+#[allow(dead_code)]
 pub(crate) fn seed_capital(
     liquidity: f64,
     sqrt_lower: f64,
@@ -102,6 +103,7 @@ pub(crate) fn seed_capital(
 
 /// Depth-to-capital multiplier `s / (2 * (2 * s - sa - s^2 / sb))`.
 /// Local depth `L * s / 2` divided by [`seed_capital`] is this value.
+#[allow(dead_code)]
 pub(crate) fn depth_to_capital(sqrt_lower: f64, sqrt_upper: f64, sqrt_price: f64) -> f64 {
     let factor = 2.0 * sqrt_price - sqrt_lower - sqrt_price * sqrt_price / sqrt_upper;
     if factor <= 0.0 || sqrt_price <= 0.0 {

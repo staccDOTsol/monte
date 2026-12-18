@@ -84,6 +84,7 @@ impl PoolBook {
     ///
     /// The range is that tick: sqrt prices `1.0001^(tick/2)` through the next
     /// tick. See [`seed_capital`]. An empty pool is zero.
+    #[allow(dead_code)]
     pub(crate) fn active_seed_capital(&self) -> f64 {
         let Some((lower, price, upper)) = self.active_sqrts() else {
             return 0.0;
@@ -92,6 +93,7 @@ impl PoolBook {
     }
 
     /// [`depth_to_capital`] of the same range. Local depth over seed capital.
+    #[allow(dead_code)]
     pub(crate) fn active_depth_to_capital(&self) -> f64 {
         let Some((lower, price, upper)) = self.active_sqrts() else {
             return 0.0;
@@ -99,6 +101,7 @@ impl PoolBook {
         depth_to_capital(lower, upper, price)
     }
 
+    #[allow(dead_code)]
     fn active_sqrts(&self) -> Option<(f64, f64, f64)> {
         if self.pool.is_empty() || self.pool.liquidity == 0 {
             return None;
