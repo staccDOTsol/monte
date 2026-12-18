@@ -1,13 +1,16 @@
 mod async_sink;
 mod csv;
 mod csv_writer;
+mod receipt_gate;
 mod simulation_csv;
+
+pub use receipt_gate::{ReceiptStanding, fill_has_receipt, receipt_standing, verified_fee_quote};
 
 pub use async_sink::{AsyncPostTradeMetrics, AsyncPostTradeSink};
 pub use csv::{
     CsvPostTradeWriter, PostTradeLogWriter, PostTradeResponseRecord, write_post_trade_csv_logs,
 };
-pub use csv_writer::{CsvFile, CsvRow};
+pub use csv_writer::{CsvFile, CsvRow, write_csv_field};
 pub use simulation_csv::SimulationCsvWriter;
 
 use monte_actors::StrategyMode;
@@ -69,6 +72,18 @@ pub enum ActionType {
     Cancel,
     IocSubmit,
     Modify,
+}
+
+impl ActionType {
+    /// Returns `(submits, cancels)` represented by this action.
+    /// A modify cancels its parent and submits a new order.
+    pub const fn submit_and_cancel_counts(self) -> (usize, usize) {
+        match self {
+            Self::Submit | Self::IocSubmit => (1, 0),
+            Self::Cancel => (0, 1),
+            Self::Modify => (1, 1),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -571,6 +586,14 @@ mod tests {
     use monte_signals::SignalValue;
 
     #[test]
+    fn action_type_submit_and_cancel_counts() {
+        assert_eq!(ActionType::Submit.submit_and_cancel_counts(), (1, 0));
+        assert_eq!(ActionType::IocSubmit.submit_and_cancel_counts(), (1, 0));
+        assert_eq!(ActionType::Cancel.submit_and_cancel_counts(), (0, 1));
+        assert_eq!(ActionType::Modify.submit_and_cancel_counts(), (1, 1));
+    }
+
+    #[test]
     fn action_record_captures_submit_request_context() {
         let request = OrderRequest::Submit(monte_execution::SubmitOrderRequest {
             timestamp: 100,
@@ -583,6 +606,7 @@ mod tests {
             price: 99.98,
             quantity: 1000.0,
             post_only: false,
+            reference_price: None,
         });
         let context = context();
 
@@ -681,6 +705,7 @@ mod tests {
                 price: 98.75,
                 quantity: 500.0,
                 post_only: true,
+                reference_price: None,
             },
         });
 

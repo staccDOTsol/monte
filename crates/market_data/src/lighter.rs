@@ -11,7 +11,9 @@ use crate::recorder_common::{
     parse_segment_duration_env, raw_field, raw_str, rest_client, run_seconds_env,
     timestamp_ms_to_ns, timestamp_us_to_ns,
 };
-use crate::recorder_websocket::{ReadyFrames, connect_websocket};
+use crate::recorder_websocket::{
+    DEFAULT_SILENCE_LIMIT, connect_websocket, drain_ready_frames, skip_interval,
+};
 use crate::rotating_writer::{RotatingAvroWriter, RotatingWriterSpec};
 use monte_core::Side;
 use monte_venues::lighter::{self, MarketDefinition, MarketKind};
@@ -31,6 +33,9 @@ use tokio_tungstenite::tungstenite::{Error as WsError, Message};
 const VENUE: &str = "Lighter";
 const LIGHTER_DATA_DIR_NAME: &str = "lighter";
 const DEFAULT_WS_URL: &str = "wss://mainnet.zklighter.elliot.ai/stream?readonly=true";
+/// Consecutive book sequence gaps on one market before exiting with an error
+/// rather than resubscribing forever.
+const MAX_CONSECUTIVE_GAPS: u32 = 3;
 
 pub async fn run_from_env() -> Result<()> {
     dotenv().ok();
@@ -52,6 +57,9 @@ struct App {
     run_seconds: Option<Duration>,
     schema: &'static Schema,
     markets_by_index: HashMap<i64, MarketRuntime>,
+    /// Market indexes whose order book hit a nonce gap, to unsubscribe and
+    /// resubscribe for a fresh `subscribed/order_book` snapshot.
+    resubscribe: Vec<i64>,
     min_event_timestamp_ns: i64,
     publisher: BestEffortNatsPublisher,
     publisher_session_id: String,
@@ -89,7 +97,8 @@ impl App {
                             recording_start_ns,
                             config.segment_duration,
                         )?,
-                        book_initialized: false,
+                        last_nonce: None,
+                        consecutive_gaps: 0,
                     },
                 ))
             })
@@ -102,6 +111,7 @@ impl App {
             run_seconds: config.run_seconds,
             schema,
             markets_by_index,
+            resubscribe: Vec::new(),
             min_event_timestamp_ns,
             publisher,
             publisher_session_id,
@@ -145,15 +155,19 @@ impl App {
         }
 
         let stop_at = self.run_seconds.map(|duration| Instant::now() + duration);
-        let mut heartbeat = interval(Duration::from_secs(30));
+        let mut heartbeat = skip_interval(Duration::from_secs(20));
         let mut rotate_tick = interval(Duration::from_secs(1));
         rotate_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut last_message = Instant::now();
         // Editing the recorded instruments file adds its new markets.
         let mut config_refresh =
             spawn_config_watcher(&[RECORDED_INSTRUMENTS_ENV], Config::from_env)?;
         loop {
             tokio::select! {
                 _ = rotate_tick.tick() => {
+                    if last_message.elapsed() > DEFAULT_SILENCE_LIMIT {
+                        bail!("Lighter websocket silent for {}s", DEFAULT_SILENCE_LIMIT.as_secs());
+                    }
                     self.close_expired_writers(now_timestamp_ns()?)?;
                 }
                 refresh = recv_refresh(&mut config_refresh) => {
@@ -177,41 +191,58 @@ impl App {
                         .context("failed to send Lighter ping")?;
                 }
                 message = ws.next() => {
-                    // Take every frame that is ready before publishing, so the
-                    // frames of one socket read go out as one envelope per market.
-                    let mut ready = ReadyFrames::new();
-                    let mut frame = (message, receive_clock.last_read_ns());
-                    loop {
-                        let (message, received_timestamp_ns) = frame;
-                        let Some(message) = message else {
-                            bail!("Lighter websocket closed");
-                        };
-                        match message.context("Lighter websocket error")? {
-                            Message::Text(text) => self.handle_text(&text, received_timestamp_ns)?,
-                            Message::Binary(bytes) => {
-                                let text = std::str::from_utf8(&bytes)
-                                    .context("Lighter websocket binary message is not UTF-8")?;
-                                self.handle_text(text, received_timestamp_ns)?;
-                            }
-                            Message::Ping(payload) => {
-                                ws.send(Message::Pong(payload)).await.context("failed to send Lighter pong")?;
-                            }
-                            Message::Close(frame) => {
-                                bail!("Lighter websocket closed by the venue: {frame:?}")
-                            }
-                            Message::Pong(_) | Message::Frame(_) => {}
-                        }
-                        let Some(next) = ready.next(&mut ws, &receive_clock) else {
-                            break;
-                        };
-                        frame = (next.message, next.received_ns);
-                    }
+                    last_message = Instant::now();
+                    drain_ready_frames(
+                        &mut ws,
+                        &receive_clock,
+                        message,
+                        "Lighter",
+                        |text, received_timestamp_ns| self.handle_text(text, received_timestamp_ns),
+                    )
+                    .await?;
                 }
             }
-            // Publish what the frames, timers and snapshots just handled gathered.
+            // Publish what the frames, timers and snapshots just handled gathered
+            // before awaiting any outbound resubscribe frames.
             self.flush_live()?;
+            self.resubscribe_lost_books(&mut ws).await?;
         }
 
+        Ok(())
+    }
+
+    async fn resubscribe_lost_books<S>(&mut self, ws: &mut S) -> Result<()>
+    where
+        S: Sink<Message, Error = WsError> + Unpin,
+    {
+        if self.resubscribe.is_empty() {
+            return Ok(());
+        }
+        let market_indexes = std::mem::take(&mut self.resubscribe);
+        for market_index in market_indexes {
+            ws.send(Message::Text(
+                json!({
+                    "type": "unsubscribe",
+                    "channel": format!("order_book/{market_index}"),
+                })
+                .to_string()
+                .into(),
+            ))
+            .await
+            .with_context(|| {
+                format!("failed to unsubscribe Lighter order_book/{market_index}")
+            })?;
+            ws.send(Message::Text(
+                json!({
+                    "type": "subscribe",
+                    "channel": format!("order_book/{market_index}"),
+                })
+                .to_string()
+                .into(),
+            ))
+            .await
+            .with_context(|| format!("failed to subscribe Lighter order_book/{market_index}"))?;
+        }
         Ok(())
     }
 
@@ -294,7 +325,8 @@ impl App {
                     recording_start_ns,
                     config.segment_duration,
                 )?,
-                book_initialized: false,
+                last_nonce: None,
+                consecutive_gaps: 0,
             },
         );
         Ok(())
@@ -327,15 +359,24 @@ impl App {
     }
 
     fn handle_text(&mut self, text: &str, received_timestamp_ns: i64) -> Result<()> {
-        // Route on the channel read without building the message, then
+        // Route on the channel and type read without building the message, then
         // decode the message straight from its text.
         let route: WsRoute =
             serde_json::from_str(text).with_context(|| format!("bad Lighter message {text}"))?;
+        let message_type = route.message_type.and_then(raw_str);
+        let message_type = message_type.as_deref();
+        if message_type.is_some_and(|kind| kind.starts_with("unsubscribed/")) {
+            return Ok(());
+        }
         let Some(channel) = route.channel.and_then(raw_str) else {
             return Ok(());
         };
         if channel.starts_with("order_book:") {
-            self.handle_order_book(text, received_timestamp_ns)
+            if is_order_book_snapshot(message_type) || message_type == Some("update/order_book") {
+                self.handle_order_book(text, received_timestamp_ns)
+            } else {
+                Ok(())
+            }
         } else if channel.starts_with("trade:") {
             self.handle_trades(text, received_timestamp_ns)
         } else {
@@ -364,26 +405,84 @@ impl App {
         // Unlike trades, book snapshots and updates are not dropped as older
         // than the lookback: a consumer applies each update to the book the
         // records before it built, and dropping the initial snapshot would
-        // leave `book_initialized` false and promote the next delta to a
-        // snapshot.
+        // leave the book unsynced.
         let source_sequence = message.order_book.nonce;
         let offset = message.order_book.offset.or(message.offset);
         let begin_nonce = message.order_book.begin_nonce;
-        let is_snapshot = should_treat_order_book_as_snapshot(
-            market.book_initialized,
-            message.message_type.as_deref(),
-        );
-        let payload = if is_snapshot {
+        let message_type = message.message_type.as_deref();
+        let payload = if is_order_book_snapshot(message_type) {
+            let Some(nonce) = source_sequence else {
+                bail!(
+                    "Lighter {} (market {}) order_book snapshot missing nonce",
+                    market.config.symbol,
+                    market_index,
+                );
+            };
+            market.last_nonce = Some(nonce);
+            self.resubscribe.retain(|&idx| idx != market_index);
             LighterPayload::Snapshot {
                 bids: levels_from_ws(message.order_book.bids, "order_book bid")?,
                 asks: levels_from_ws(message.order_book.asks, "order_book ask")?,
             }
-        } else {
-            LighterPayload::L2Update {
-                changes: level_changes_from_ws(message.order_book.bids, message.order_book.asks)?,
+        } else if message_type == Some("update/order_book") {
+            match check_order_book_nonce(market.last_nonce, begin_nonce, source_sequence) {
+                None | Some(NonceCheck::Stale) => return Ok(()),
+                Some(NonceCheck::Gap {
+                    expected_begin_nonce,
+                    got_begin_nonce,
+                }) => {
+                    market.consecutive_gaps += 1;
+                    if market.consecutive_gaps >= MAX_CONSECUTIVE_GAPS {
+                        bail!(
+                            "Lighter {} (market {}) order_book hit {} consecutive sequence gaps (expected begin_nonce={expected_begin_nonce}, got begin_nonce={got_begin_nonce:?}, nonce={source_sequence:?})",
+                            market.config.symbol,
+                            market_index,
+                            market.consecutive_gaps,
+                        );
+                    }
+                    eprintln!(
+                        "Lighter {} (market {}) order_book sequence gap ({}/{}): expected begin_nonce={expected_begin_nonce}, got begin_nonce={got_begin_nonce:?} (nonce={source_sequence:?}); resubscribing",
+                        market.config.symbol,
+                        market_index,
+                        market.consecutive_gaps,
+                        MAX_CONSECUTIVE_GAPS,
+                    );
+                    market.last_nonce = None;
+                    // Emit an empty snapshot marker so live and replay consumers
+                    // unseed the book until the resubscribe snapshot arrives.
+                    market.append_event(LighterEvent {
+                        timestamp_ns,
+                        received_timestamp_ns,
+                        market_type: market.config.market_type,
+                        symbol: market.config.symbol.clone(),
+                        market_index,
+                        source_sequence: None,
+                        offset: None,
+                        begin_nonce: None,
+                        payload: LighterPayload::Snapshot {
+                            bids: Vec::new(),
+                            asks: Vec::new(),
+                        },
+                    })?;
+                    if !self.resubscribe.contains(&market_index) {
+                        self.resubscribe.push(market_index);
+                    }
+                    return Ok(());
+                }
+                Some(NonceCheck::Apply) => {
+                    market.consecutive_gaps = 0;
+                    market.last_nonce = source_sequence;
+                    LighterPayload::L2Update {
+                        changes: level_changes_from_ws(
+                            message.order_book.bids,
+                            message.order_book.asks,
+                        )?,
+                    }
+                }
             }
+        } else {
+            return Ok(());
         };
-        market.book_initialized = true;
 
         market.append_event(LighterEvent {
             timestamp_ns,
@@ -447,7 +546,9 @@ struct MarketRuntime {
     /// The live envelope the events of the current socket read gather in.
     live: LiveBatcher,
     writer: BackgroundAvroWriter,
-    book_initialized: bool,
+    /// Last applied order-book `nonce`, or `None` while waiting for a snapshot.
+    last_nonce: Option<i64>,
+    consecutive_gaps: u32,
 }
 
 impl MarketRuntime {
@@ -671,11 +772,13 @@ impl TradeExtra for LighterTradeExtra {
     }
 }
 
-/// The field a message is routed on, `Some` when present.
+/// The fields a message is routed on, `Some` when present.
 #[derive(Deserialize)]
 struct WsRoute<'a> {
     #[serde(default, borrow, deserialize_with = "raw_field")]
     channel: Option<&'a RawValue>,
+    #[serde(rename = "type", default, borrow, deserialize_with = "raw_field")]
+    message_type: Option<&'a RawValue>,
 }
 
 #[derive(Deserialize)]
@@ -825,8 +928,49 @@ fn side_from_maker_ask(is_maker_ask: bool) -> Side {
     if is_maker_ask { Side::Buy } else { Side::Sell }
 }
 
-fn should_treat_order_book_as_snapshot(book_initialized: bool, message_type: Option<&str>) -> bool {
-    !book_initialized || message_type != Some("update/order_book")
+fn is_order_book_snapshot(message_type: Option<&str>) -> bool {
+    matches!(message_type, Some("subscribed/order_book") | None)
+}
+
+/// Outcome of checking a Lighter `update/order_book` message's `(begin_nonce, nonce)`
+/// against the last applied order-book `nonce`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NonceCheck {
+    /// Update connects cleanly to the previous `nonce` (`begin_nonce == prev_nonce`).
+    Apply,
+    /// Stale or duplicate update (`nonce <= prev_nonce`); ignore without resyncing.
+    Stale,
+    /// Sequence gap (`begin_nonce != Some(prev_nonce)` or missing `nonce`);
+    /// caller must unseed, invalidate, and resubscribe.
+    Gap {
+        expected_begin_nonce: i64,
+        got_begin_nonce: Option<i64>,
+    },
+}
+
+fn check_order_book_nonce(
+    last_nonce: Option<i64>,
+    begin_nonce: Option<i64>,
+    nonce: Option<i64>,
+) -> Option<NonceCheck> {
+    let prev = last_nonce?;
+    let Some(nonce) = nonce else {
+        return Some(NonceCheck::Gap {
+            expected_begin_nonce: prev,
+            got_begin_nonce: begin_nonce,
+        });
+    };
+    if nonce <= prev {
+        return Some(NonceCheck::Stale);
+    }
+    if begin_nonce == Some(prev) {
+        Some(NonceCheck::Apply)
+    } else {
+        Some(NonceCheck::Gap {
+            expected_begin_nonce: prev,
+            got_begin_nonce: begin_nonce,
+        })
+    }
 }
 
 fn parse_channel_market_index(channel: &str, prefix: &str) -> Result<i64> {

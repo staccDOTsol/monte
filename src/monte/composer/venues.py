@@ -12,6 +12,7 @@ That import is not in this tree, so that candidate is not produced.
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import time
@@ -99,8 +100,9 @@ def discover_pools(
     *,
     api_key: str | None = None,
     now_ms: Callable[[], float] | None = None,
+    venue: str | None = None,
 ) -> list[Pool]:
-    """Deepest supported pools for this exact pair.
+    """Deepest supported pools for this exact pair, on ``venue`` when it is set.
 
     ``fetcher`` is called like ``fetch(url, headers=...)`` and must return an
     object with ``ok`` and ``json()``. When no key is configured the list is
@@ -115,7 +117,7 @@ def discover_pools(
     if not key:
         return []
     clock = now_ms or (lambda: time.time() * 1000)
-    pair = _pair_id(input_mint, output_mint)
+    pair = _pair_id(input_mint, output_mint) + (f"@{venue}" if venue is not None else "")
     now = clock()
     cached = _cache.get(pair)
     if cached is not None and now - cached[0] < (_TTL_MS if cached[1] else _MISS_MS):
@@ -141,10 +143,12 @@ def discover_pools(
                     continue
                 address = item.get("address")
                 source = item.get("source")
-                venue = venue_of_source(source) if isinstance(source, str) else None
+                item_venue = venue_of_source(source) if isinstance(source, str) else None
                 mint_a = _mint_of(item.get("base"))
                 mint_b = _mint_of(item.get("quote"))
-                if not (isinstance(address, str) and _ADDRESS.fullmatch(address) and venue and mint_a and mint_b):
+                if not (isinstance(address, str) and _ADDRESS.fullmatch(address) and item_venue and mint_a and mint_b):
+                    continue
+                if venue is not None and item_venue != venue:
                     continue
                 if not (
                     (mint_a == input_mint and mint_b == output_mint)
@@ -152,11 +156,17 @@ def discover_pools(
                 ):
                     continue
                 liquidity = item.get("liquidity")
-                liq = liquidity if isinstance(liquidity, (int, float)) and liquidity == liquidity else 0
+                liq = (
+                    liquidity
+                    if isinstance(liquidity, (int, float))
+                    and not isinstance(liquidity, bool)
+                    and math.isfinite(liquidity)
+                    else 0
+                )
                 found.append(
                     Pool(
                         address=address,
-                        venue=venue,
+                        venue=item_venue,
                         mint_a=mint_a,
                         mint_b=mint_b,
                         liq_events=max(1, round(liq)),
