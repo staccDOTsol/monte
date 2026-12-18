@@ -1,6 +1,7 @@
 mod error;
 mod event;
 mod fees;
+pub mod kash_flash;
 mod limits;
 pub mod live_wake;
 mod manager;
@@ -8,6 +9,7 @@ mod order;
 mod reject;
 mod replace;
 mod request;
+pub mod solana_v1;
 mod transitions;
 mod venue;
 
